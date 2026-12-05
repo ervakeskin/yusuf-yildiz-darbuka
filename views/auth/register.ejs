@@ -6,6 +6,9 @@
             <h1 class="text-center mb-2">Öğrenci Kaydı</h1>
             <p class="text-center text-muted-2 small mb-4">Kayıt olan herkes "öğrenci" rolü alır ve öğrenci paneline erişir.</p>
             <%- include('../partials/errors') %>
+            <% if (isAuth) { %>
+                <div class="alert alert-info">Şu an <strong><%= fullname %></strong> olarak giriş yaptınız. Yeni hesap açmak için önce sağ üstten <strong>Çıkış</strong> yapın.</div>
+            <% } %>
             <form action="/auth/register" method="POST">
                 <%- include('../partials/csrf') %>
                 <div class="mb-3">

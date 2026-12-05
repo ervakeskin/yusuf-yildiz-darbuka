@@ -1,6 +1,6 @@
 <%- include('../partials/admin-top') %>
 <h1 class="mb-4">Kullanıcılar</h1>
-<table class="table table-hover align-middle datatable">
+<div class="table-responsive"><table class="table table-hover align-middle datatable">
     <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Roller</th><th>Kayıt</th><th class="text-end">İşlem</th></tr></thead>
     <tbody>
         <% users.forEach(u => { %>
@@ -19,7 +19,7 @@
             </tr>
         <% }) %>
     </tbody>
-</table>
+</table></div>
 <%- include('../partials/admin-bottom') %>
 </body>
 </html>

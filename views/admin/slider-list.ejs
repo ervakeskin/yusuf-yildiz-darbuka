@@ -4,7 +4,7 @@
     <a href="/admin/sliders/create" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Yeni Slider</a>
 </div>
 <p class="text-muted-2 small">Aktif slider'lar ana sayfada "sıra" değerine göre gösterilir.</p>
-<table class="table table-hover align-middle datatable">
+<div class="table-responsive"><table class="table table-hover align-middle datatable">
     <thead><tr><th>Resim</th><th>Başlık</th><th>Sıra</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
     <tbody>
         <% sliders.forEach(s => { %>
@@ -23,7 +23,7 @@
             </tr>
         <% }) %>
     </tbody>
-</table>
+</table></div>
 <%- include('../partials/admin-bottom') %>
 </body>
 </html>

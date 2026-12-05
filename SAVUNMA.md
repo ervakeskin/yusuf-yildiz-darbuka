@@ -63,7 +63,9 @@ User.belongsToMany(Role, { through: 'userRoles' });
 2. **Kontrol:** `middlewares/is-auth.js` (giriş yapmış mı?) ve `middlewares/is-admin.js` (rolü admin mi?)
 3. **Uygulama:** `routes/admin.js` başında `router.use(isAuth, isAdmin);` → bu dosyadaki **tüm** route'lar korunur. `routes/student.js` de `router.use(isAuth, isStudent)`.
 
-**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir.
+**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. Giriş yapmışken `/auth/login` açılırsa kim olarak girildiği ve Çıkış butonu gösterilir.
+
+**Geri butonu:** `middlewares/locals.js` → `parentPath()` adresin bir üst seviyesini hesaplar (`/admin/sliders/3` → `/admin/sliders`), `nav.ejs` bunu her sayfada "Geri" butonu olarak basar.
 ⚠️ Menüyü gizlemek güvenlik değildir! Asıl koruma middleware'de. Öğrenci adres çubuğuna `/admin` yazsa bile `is-admin.js` 403 döner.
 
 **Rol nasıl değişir?** Kayıt olan herkes `ogrenci` olur (`post_register`). Admin rolünü sadece admin verir: `/admin/users/:id` → `controllers/admin/user.js → post_edit` → `user.setRoles(roleIds)`.
@@ -271,7 +273,7 @@ C: SVG içinde JavaScript olabilir (XSS). `fileFilter` sadece jpg/png/webp/gif k
 C: Sequelize ORM, varsayılan SQLite (`data/database.sqlite`). `config/db.js`'te `DB_DIALECT=mssql` yapılırsa SQL Server'a bağlanır; model/controller kodu değişmez – ORM'nin avantajı bu. Tablolar `sequelize.sync()` ile koddan oluşur (code-first), örnek veriler `models/dummy-data.js`.
 
 **S: Frontend'i nereden aldın?**
-C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
+C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; fotoğraflar Yusuf Yıldız'ın YouTube/Instagram sayfalarından alınıp `public/img/foto` klasörüne kondu; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
 
 ---
 

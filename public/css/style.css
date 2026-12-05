@@ -29,7 +29,7 @@ main { flex: 1; }
 .navbar { background: rgba(11, 11, 15, .92); backdrop-filter: blur(8px); border-bottom: 1px solid #ffffff12; }
 .navbar-brand { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px; }
 .navbar-brand span { color: var(--brand); }
-.navbar .nav-link { color: #d4d4d8; font-weight: 500; }
+.navbar .nav-link { color: #d4d4d8; font-weight: 500; white-space: nowrap; }
 .navbar .nav-link.active, .navbar .nav-link:hover { color: var(--brand); }
 
 /* Slider */
@@ -64,7 +64,7 @@ main { flex: 1; }
 .video-thumb .play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; color: #fff; opacity: 0; transition: opacity .2s; background: #0006; }
 .video-thumb:hover .play { opacity: 1; }
 
-.page-header { padding: 70px 0 40px; background: radial-gradient(circle at 80% 0%, #f59e0b22, transparent 50%), var(--bg-2); border-bottom: 1px solid #ffffff10; }
+.page-header { padding: 40px 0 40px; margin-top: 12px; background: radial-gradient(circle at 80% 0%, #f59e0b22, transparent 50%), var(--bg-2); border-bottom: 1px solid #ffffff10; }
 .page-header h1 { font-size: clamp(2.6rem, 5vw, 4rem); }
 
 /* Galeri */
@@ -102,3 +102,25 @@ footer a:hover { color: var(--brand); }
 .ck-editor__editable { min-height: 260px; color: #111; }
 .chart-bar { background: linear-gradient(180deg, var(--brand), var(--brand-2)); border-radius: 6px 6px 0 0; min-height: 4px; }
 table.dataTable { color: #e4e4e7; }
+
+/* Geri butonu */
+.back-btn { border-radius: 999px; }
+
+/* Dar ekranda (tablet) menü sığsın */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .navbar .nav-link { padding-left: .45rem !important; padding-right: .45rem !important; font-size: .9rem; }
+    .navbar-brand { font-size: 1.4rem; }
+}
+
+/* Admin yan menüsü sadece geniş ekranda sabit kalsın; dar ekranda tablonun ÜSTÜNE binip butonları kapatıyordu */
+@media (min-width: 992px) {
+    .admin-sidebar { position: sticky; top: 90px; z-index: 1; }
+}
+
+.about-photo { max-width: 340px; width: 100%; }
+
+/* Dar ekranda admin menüsü yatay butonlar halinde (dikeyde çok yer kaplıyordu) */
+@media (max-width: 991.98px) {
+    .admin-sidebar { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .admin-sidebar .list-group-item { width: auto; padding: 6px 10px; font-size: .9rem; background: #ffffff08; }
+}

@@ -3,7 +3,7 @@
     <h1 class="mb-0">Duyurular</h1>
     <a href="/admin/announcements/create" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Yeni Duyuru</a>
 </div>
-<table class="table table-hover align-middle datatable">
+<div class="table-responsive"><table class="table table-hover align-middle datatable">
     <thead><tr><th>Resim</th><th>Başlık</th><th>URL (slug)</th><th>Ana sayfa</th><th>Tarih</th><th class="text-end">İşlem</th></tr></thead>
     <tbody>
         <% announcements.forEach(a => { %>
@@ -23,7 +23,7 @@
             </tr>
         <% }) %>
     </tbody>
-</table>
+</table></div>
 <%- include('../partials/admin-bottom') %>
 </body>
 </html>

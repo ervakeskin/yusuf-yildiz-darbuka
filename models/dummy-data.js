@@ -70,16 +70,16 @@ async function populate() {
 
     // --- Galeri ---
     const album1 = await GalleryAlbum.create({ name: 'Stüdyo Kayıtları', description: 'Cover çekimlerinden kareler' });
-    const album2 = await GalleryAlbum.create({ name: 'Sahne ve Etkinlikler', description: 'Konser ve etkinliklerden' });
+    const album2 = await GalleryAlbum.create({ name: 'Fotoğraflar', description: 'Yusuf Yıldız fotoğrafları' });
     await GalleryImage.bulkCreate([
-        { image: '/img/galeri-1.svg', caption: 'Para Bizde - Darbuka Cover çekimi', albumId: album1.id },
-        { image: '/img/galeri-2.svg', caption: 'Bana Göresin & Gül Belalıdır', albumId: album1.id },
-        { image: '/img/galeri-3.svg', caption: 'Allah Allah - Darbuka', albumId: album1.id },
-        { image: '/img/galeri-4.svg', caption: 'Çiftetelli Darbuka Cover', albumId: album1.id },
-        { image: '/img/galeri-5.svg', caption: 'Sahne performansı', albumId: album2.id },
-        { image: '/img/galeri-6.svg', caption: 'Atölye çalışması', albumId: album2.id },
-        { image: '/img/galeri-7.svg', caption: 'Öğrencilerle buluşma', albumId: album2.id },
-        { image: '/img/galeri-8.svg', caption: 'Prova', albumId: album2.id }
+        { image: '/img/foto/video-1.jpg', caption: 'Para Bizde - Darbuka Cover', albumId: album1.id },
+        { image: '/img/foto/video-2.jpg', caption: 'Bana Göresin & Gül Belalıdır', albumId: album1.id },
+        { image: '/img/foto/video-3.jpg', caption: 'Allah Allah - Darbuka', albumId: album1.id },
+        { image: '/img/foto/video-4.jpg', caption: 'Kandıramazsın Beni & Yürü Anca Gidersin', albumId: album1.id },
+        { image: '/img/foto/video-5.jpg', caption: 'Çiftetelli Darbuka Cover', albumId: album1.id },
+        { image: '/img/foto/profil-buyuk.jpg', caption: 'Yusuf Yıldız', albumId: album2.id },
+        { image: '/img/foto/profil-renkli.jpg', caption: 'Darbuka ile', albumId: album2.id },
+        { image: '/img/foto/profil-yuvarlak.jpg', caption: 'Portre', albumId: album2.id }
     ]);
 
     // --- Öğrenci materyalleri ---

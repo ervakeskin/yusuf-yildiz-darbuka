@@ -1,6 +1,6 @@
 <%- include('../partials/admin-top') %>
 <h1 class="mb-4">Ders Talepleri</h1>
-<table class="table table-hover align-middle datatable">
+<div class="table-responsive"><table class="table table-hover align-middle datatable">
     <thead><tr><th>Öğrenci</th><th>Seviye</th><th>Uygun zaman</th><th>Not</th><th>Tarih</th><th>Durum</th></tr></thead>
     <tbody>
         <% requests.forEach(r => { %>
@@ -22,7 +22,7 @@
             </tr>
         <% }) %>
     </tbody>
-</table>
+</table></div>
 <%- include('../partials/admin-bottom') %>
 </body>
 </html>

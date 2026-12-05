@@ -13,11 +13,13 @@ module.exports = {
         { value: '190+', label: 'Video', icon: 'play-btn' },
         { value: '1-1', label: 'Birebir online ders', icon: 'person-video3' }
     ],
+    // Kapak resimleri YouTube kanalının ekran görüntüsünden kırpıldı (public/img/foto).
+    // Link, kanal içinde o videonun adıyla arama yapar.
     popularVideos: [
-        { title: 'Para Bizde - Darbuka Cover', views: '+3 Milyon', duration: '2:59', image: '/img/galeri-1.svg' },
-        { title: 'Bana Göresin & Gül Belalıdır', views: '+1 Milyon', duration: '6:23', image: '/img/galeri-2.svg' },
-        { title: 'Allah Allah - Darbuka', views: '+1 Milyon', duration: '3:38', image: '/img/galeri-3.svg' },
-        { title: 'Kandıramazsın Beni & Yürü Anca Gidersin', views: '', duration: '6:04', image: '/img/galeri-5.svg' },
-        { title: 'Çiftetelli Darbuka Cover', views: '', duration: '4:35', image: '/img/galeri-4.svg' }
-    ]
+        { title: 'Para Bizde - Darbuka Cover', image: '/img/foto/video-1.jpg' },
+        { title: 'Bana Göresin & Gül Belalıdır', image: '/img/foto/video-2.jpg' },
+        { title: 'Allah Allah - Darbuka', image: '/img/foto/video-3.jpg' },
+        { title: 'Kandıramazsın Beni & Yürü Anca Gidersin', image: '/img/foto/video-4.jpg' },
+        { title: 'Çiftetelli Darbuka Cover', image: '/img/foto/video-5.jpg' }
+    ].map(v => ({ ...v, url: 'https://www.youtube.com/@yusufyildizmusic/search?query=' + encodeURIComponent(v.title) }))
 };

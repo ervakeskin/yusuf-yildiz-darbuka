@@ -1,46 +1,44 @@
 <%# Menü, res.locals'tan gelen isAuth / isAdmin değerlerine göre değişir (middlewares/locals.js) %>
-<nav class="navbar navbar-expand-lg sticky-top">
+<nav class="navbar navbar-expand-md sticky-top">
     <div class="container">
         <a class="navbar-brand" href="/">YUSUF <span>YILDIZ</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto">
-                <% const links = [['/', 'Ana Sayfa'], ['/hakkinda', 'Hakkımda'], ['/online-egitim', 'Online Eğitim'], ['/duyurular', 'Duyurular'], ['/galeri', 'Galeri'], ['/iletisim', 'İletişim']]; %>
+                <% const links = [['/', 'Ana Sayfa'], ['/hakkinda', 'Hakkımda'], ['/online-egitim', 'Eğitim'], ['/duyurular', 'Duyurular'], ['/galeri', 'Galeri'], ['/iletisim', 'İletişim']]; %>
                 <% links.forEach(([href, text]) => { %>
                     <li class="nav-item">
                         <a class="nav-link <%= (href === '/' ? currentPath === '/' : currentPath.startsWith(href)) ? 'active' : '' %>" href="<%= href %>"><%= text %></a>
                     </li>
                 <% }) %>
             </ul>
-            <ul class="navbar-nav align-items-lg-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-md-0">
                 <% if (isAuth) { %>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> <%= fullname %>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <% if (isAdmin) { %>
-                                <li><a class="dropdown-item" href="/admin"><i class="bi bi-speedometer2 me-2"></i>Yönetim Paneli</a></li>
-                            <% } %>
-                            <li><a class="dropdown-item" href="/ogrenci"><i class="bi bi-mortarboard me-2"></i>Öğrenci Paneli</a></li>
-                            <li><a class="dropdown-item" href="/ogrenci/profil"><i class="bi bi-gear me-2"></i>Profilim</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <%# Çıkış POST + CSRF token ile yapılır %>
-                                <form action="/auth/logout" method="POST">
-                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                    <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
+                    <%# Giriş yapan kişinin adı ve rolü her zaman görünür %>
+                    <span class="small text-muted-2 d-none d-lg-inline"><i class="bi bi-person-circle"></i> <%= fullname %></span>
+                    <span class="badge <%= isAdmin ? 'bg-danger' : 'bg-secondary' %>"><%= isAdmin ? 'Admin' : 'Öğrenci' %></span>
+                    <% if (isAdmin) { %>
+                        <a href="/admin" class="btn btn-sm btn-outline-brand" title="Yönetim Paneli"><i class="bi bi-speedometer2"></i><span class="d-md-none d-lg-inline"> Yönetim</span></a>
+                    <% } %>
+                    <a href="/ogrenci" class="btn btn-sm btn-outline-brand" title="Öğrenci Paneli"><i class="bi bi-mortarboard"></i><span class="d-md-none d-lg-inline"> Panelim</span></a>
+                    <%# Çıkış POST + CSRF token ile yapılır %>
+                    <form action="/auth/logout" method="POST" class="m-0">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-sm btn-outline-danger" title="Çıkış Yap"><i class="bi bi-box-arrow-right"></i><span class="d-md-none d-lg-inline"> Çıkış</span></button>
+                    </form>
                 <% } else { %>
-                    <li class="nav-item"><a class="nav-link" href="/auth/login">Giriş Yap</a></li>
-                    <li class="nav-item"><a class="btn btn-brand btn-sm px-3" href="/auth/register">Kayıt Ol</a></li>
+                    <a class="btn btn-sm btn-outline-brand" href="/auth/login"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                    <a class="btn btn-sm btn-brand" href="/auth/register">Kayıt Ol</a>
                 <% } %>
-            </ul>
+            </div>
         </div>
     </div>
 </nav>
+<%# Geri butonu: ana sayfa dışındaki her sayfada üst seviyeye döner (backUrl -> middlewares/locals.js) %>
+<% if (backUrl) { %>
+    <div class="container pt-3">
+        <a href="<%= backUrl %>" class="btn btn-sm btn-outline-secondary back-btn"><i class="bi bi-arrow-left"></i> Geri</a>
+    </div>
+<% } %>

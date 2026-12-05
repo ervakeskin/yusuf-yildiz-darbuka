@@ -15,7 +15,7 @@ function safeReturnUrl(url) {
 
 // ---------------- GİRİŞ ----------------
 exports.get_login = (req, res) => {
-    if (req.session.isAuth) return res.redirect('/');
+    // Zaten giriş yapılmışsa login.ejs "şu an X olarak giriş yaptınız + Çıkış" kutusunu gösterir
     res.render('auth/login', {
         title: 'Giriş Yap',
         // "Beni hatırla" ile daha önce kaydedilen e-posta cookie'den okunup forma basılır
@@ -83,7 +83,6 @@ exports.post_login = async (req, res, next) => {
 
 // ---------------- KAYIT ----------------
 exports.get_register = (req, res) => {
-    if (req.session.isAuth) return res.redirect('/');
     res.render('auth/register', { title: 'Kayıt Ol', values: {}, errors: [] });
 };
 
