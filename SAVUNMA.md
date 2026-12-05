@@ -41,6 +41,38 @@ Tarayıcı  ◀──HTML──  views/index.ejs  ◀── res.render('index', 
 
 ---
 
+## 0.1 MVC Mimarisi (Model – View – Controller)
+
+Proje MVC desenine göre klasörlenmiştir. Her katmanın tek bir görevi vardır:
+
+| Katman | Klasör | Görevi | Örnek |
+|---|---|---|---|
+| **Model** | `models/` | Veri ve iş kuralları: tablo yapısı, doğrulama (validate), ilişkiler, hook'lar. Veritabanıyla sadece model konuşur (Sequelize ORM). | `models/announcement.js` → başlık boş olamaz, slug hook'u |
+| **View** | `views/` | Kullanıcının gördüğü HTML (EJS şablonları). İçinde iş mantığı yok, sadece controller'ın gönderdiği veriyi gösterir. | `views/partials/slider.ejs` → `sliders` dizisini döner |
+| **Controller** | `controllers/` | İsteği alır, modelden veriyi çeker, view'a gönderir (`res.render`) ya da yönlendirir. | `controllers/home.js → index` |
+| Route (yardımcı) | `routes/` | Hangi URL'nin hangi controller fonksiyonuna gideceği. | `router.get('/', home.index)` |
+| Middleware (yardımcı) | `middlewares/` | Controller'dan önce çalışan ortak kontroller (yetki, sayaç, CSRF, hata). | `is-admin.js` |
+
+**Akış örneği (Ana sayfa):** `GET /` → `routes/user.js` → **Controller** `home.index` → **Model** `Slider.findAll()` → **View** `index.ejs` → HTML.
+
+**Neden MVC?** Görünüm değişince (yeni tema) model ve controller'a dokunulmaz; veritabanı değişince (SQLite → SQL Server) sadece model katmanı/config etkilenir. Kod bölünmüş, test edilebilir ve ekip çalışmasına uygun olur.
+
+## 0.2 Responsive (Uyumlu) Tasarım
+
+Site her ekran boyutuna göre şekil alır (mobil 360px – tablet 768px – masaüstü 1366px+ test edildi, hiçbir sayfada yatay kaydırma yok).
+
+| Teknik | Nerede |
+|---|---|
+| `<meta name="viewport" content="width=device-width, initial-scale=1.0">` | `views/partials/head.ejs` – mobil tarayıcı sayfayı küçültmeden gerçek genişlikte çizer |
+| Bootstrap 12 kolonlu grid: `col-12 col-sm-6 col-lg-3` | Örn. popüler videolar: mobilde 1, küçük tablette 2, masaüstünde 4 sütun (`views/index.ejs`) |
+| Breakpoint'ler: `sm` 576px, `md` 768px, `lg` 992px | Navbar `navbar-expand-md`: 768px altında hamburger menü |
+| Media query'ler | `public/css/style.css` → `@media (max-width: 767.98px)` slider yüksekliği, admin menüsü yatay butonlar, giriş formu tam genişlik |
+| `clamp()` ile akışkan yazı boyutu | Başlıklar ekran genişliğiyle büyür/küçülür |
+| `table-responsive` | Admin tabloları dar ekranda kendi içinde kayar |
+| `img-fluid`, `object-fit: cover`, `aspect-ratio` | Resimler taşmaz, oranı bozulmaz |
+
+**Gösterim:** Tarayıcı penceresini daralt/genişlet ya da F12 → cihaz simgesi (Ctrl+Shift+M) → iPhone seç.
+
 ## 1. Üç kullanıcı tipi ve YETKİ nerede veriliyor?
 
 | Tip | Nasıl anlaşılır | Ne görebilir |
@@ -63,7 +95,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 2. **Kontrol:** `middlewares/is-auth.js` (giriş yapmış mı?) ve `middlewares/is-admin.js` (rolü admin mi?)
 3. **Uygulama:** `routes/admin.js` başında `router.use(isAuth, isAdmin);` → bu dosyadaki **tüm** route'lar korunur. `routes/student.js` de `router.use(isAuth, isStudent)`.
 
-**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. Giriş yapmışken `/auth/login` açılırsa kim olarak girildiği ve Çıkış butonu gösterilir.
+**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Ayrı bir giriş sayfası yok:** giriş formu sağ üstteki "Giriş Yap" butonunun açılır menüsündedir (`nav.ejs`). Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/?login=1&returnUrl=/admin` adresine yönlendirir; `locals.js` `openLogin` değişkenini true yapar ve `footer.ejs`'teki küçük script formu otomatik açar. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür. Hatalı şifrede mesaj `req.session.loginError` ile formun içinde gösterilir.
 
 **Geri butonu:** `middlewares/locals.js` → `parentPath()` adresin bir üst seviyesini hesaplar (`/admin/sliders/3` → `/admin/sliders`), `nav.ejs` bunu her sayfada "Geri" butonu olarak basar.
 ⚠️ Menüyü gizlemek güvenlik değildir! Asıl koruma middleware'de. Öğrenci adres çubuğuna `/admin` yazsa bile `is-admin.js` 403 döner.
@@ -76,7 +108,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 
 ## 2. Beni Hatırla
 
-**Dosyalar:** `views/auth/login.ejs` (checkbox `name="remember"`), `controllers/auth.js → post_login`
+**Dosyalar:** `views/partials/nav.ejs` (giriş açılır menüsündeki checkbox `name="remember"`), `controllers/auth.js → post_login`
 
 ```js
 if (remember) {
@@ -89,7 +121,7 @@ if (remember) {
 
 - **İşaretli değilse:** `connect.sid` cookie'si "session cookie"dir, tarayıcı kapanınca silinir → tekrar giriş gerekir.
 - **İşaretliyse:** cookie 30 gün yaşar; tarayıcı kapanıp açılsa da giriş devam eder. Session veritabanında olduğu için **sunucu yeniden başlasa bile** oturum kaybolmaz.
-- Ek olarak e-posta `rememberEmail` cookie'sine yazılır; çıkış yapınca login formu e-posta dolu gelir (`get_login` → `req.cookies.rememberEmail`).
+- Ek olarak e-posta `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş formu e-posta dolu gelir (`middlewares/locals.js` → `res.locals.rememberEmail = req.cookies.rememberEmail`).
 
 **Gösterim:** F12 → Application → Cookies → `connect.sid`'in **Expires** sütunu: işaretsizde "Session", işaretlide 30 gün sonrası.
 
@@ -230,7 +262,7 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Duyuru detay | `GET /duyurular/:slug` | `announcement.detail` | `announcement`, `others` | `announcements/detail.ejs` |
 | Galeri | `GET /galeri(/:slug)` | `gallery.index/album` | `albums` | `gallery/index.ejs` |
 | İletişim | `GET/POST /iletisim` | `contact.*` | `values`, `errors` | `contact.ejs` |
-| Giriş | `GET/POST /auth/login` | `auth.get_login/post_login` | `email`, `remember`, `returnUrl` | `auth/login.ejs` |
+| Giriş | `POST /auth/login` (GET → `/?login=1`'e yönlendirir) | `auth.post_login` | `rememberEmail`, `loginError`, `loginReturnUrl` (res.locals) | `partials/nav.ejs` (açılır menü) |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
@@ -272,6 +304,12 @@ C: SVG içinde JavaScript olabilir (XSS). `fileFilter` sadece jpg/png/webp/gif k
 **S: Veritabanı?**
 C: Sequelize ORM, varsayılan SQLite (`data/database.sqlite`). `config/db.js`'te `DB_DIALECT=mssql` yapılırsa SQL Server'a bağlanır; model/controller kodu değişmez – ORM'nin avantajı bu. Tablolar `sequelize.sync()` ile koddan oluşur (code-first), örnek veriler `models/dummy-data.js`.
 
+**S: Domain, nameserver, hosting nasıl bağlanır?**
+C: Ayrıntılar `YAYINLAMA.md`'de. Kısaca: hosting kodun çalıştığı sunucu, domain insanların yazdığı isim. Registrar panelinde nameserver'ları hosting firmasınınkiler yaparız (ns1/ns2); hosting'in DNS'i domaini sunucu IP'sine (A kaydı) yönlendirir. Hosting'de Nginx/cPanel isteği Node.js uygulamamıza (`PORT`) iletir. Canlıda `NODE_ENV=production` ile `trust proxy` ve `secure` cookie açılır.
+
+**S: Proje MVC mi?**
+C: Evet: `models/` (Sequelize modelleri), `views/` (EJS), `controllers/`. Route'lar URL'yi controller'a bağlar, middleware'ler araya girer. Bkz. bölüm 0.1.
+
 **S: Frontend'i nereden aldın?**
 C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; fotoğraflar Yusuf Yıldız'ın YouTube/Instagram sayfalarından alınıp `public/img/foto` klasörüne kondu; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
 
@@ -283,7 +321,7 @@ C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dos
 2. Gizli pencere aç → çevrimiçi sayısı arttı.
 3. Duyuru detay → adres çubuğunda slug. `/sitemap.xml` göster.
 4. Galeri → albüm filtresi (slug), lightbox.
-5. Ziyaretçiyken `/admin` yaz → login'e yönlendi.
+5. Ziyaretçiyken `/admin` yaz → ana sayfaya dönüp sağ üstteki giriş formu açıldı.
 6. Öğrenci girişi (beni hatırla işaretsiz) → öğrenci paneli, ders talebi gönder. `/admin` yaz → 403.
 7. Çıkış → admin girişi (beni hatırla işaretli) → F12'de cookie süresi 30 gün.
 8. Admin: slider ekle → ana sayfada göründü. Duyuru ekle (Türkçe başlık) → slug oluştu. Galeriye resim yükle. Ders talebini onayla → öğrenci panelinde "Onaylandı".

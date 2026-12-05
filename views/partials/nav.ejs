@@ -29,7 +29,37 @@
                         <button class="btn btn-sm btn-outline-danger" title="Çıkış Yap"><i class="bi bi-box-arrow-right"></i><span class="d-md-none d-lg-inline"> Çıkış</span></button>
                     </form>
                 <% } else { %>
-                    <a class="btn btn-sm btn-outline-brand" href="/auth/login"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                    <%# GİRİŞ FORMU: ayrı sayfa yok, bu butonun açılır menüsünde.
+                        POST /auth/login -> controllers/auth.js post_login %>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-brand dropdown-toggle" id="loginToggle" type="button"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static" aria-expanded="false">
+                            <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-3 login-dropdown">
+                            <h6 class="font-display fs-4 mb-3">Giriş Yap</h6>
+                            <% if (loginError) { %><div class="alert alert-danger py-2 small"><%= loginError %></div><% } %>
+                            <form action="/auth/login" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="returnUrl" value="<%= loginReturnUrl %>">
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1" for="loginEmail">E-posta</label>
+                                    <input type="email" class="form-control form-control-sm" id="loginEmail" name="email" value="<%= rememberEmail %>" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1" for="loginPassword">Şifre</label>
+                                    <input type="password" class="form-control form-control-sm" id="loginPassword" name="password" required>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <%# BENİ HATIRLA: işaretliyse session cookie'si 30 gün yaşar %>
+                                    <input class="form-check-input" type="checkbox" id="remember" name="remember" <%= rememberEmail ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="remember">Beni hatırla</label>
+                                </div>
+                                <button class="btn btn-brand btn-sm w-100">Giriş Yap</button>
+                            </form>
+                            <p class="small text-muted-2 mt-3 mb-0 text-center">Hesabın yok mu? <a href="/auth/register">Kayıt ol</a></p>
+                        </div>
+                    </div>
                     <a class="btn btn-sm btn-brand" href="/auth/register">Kayıt Ol</a>
                 <% } %>
             </div>

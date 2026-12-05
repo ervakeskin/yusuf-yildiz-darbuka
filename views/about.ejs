@@ -9,7 +9,7 @@
     </header>
     <section class="section">
         <div class="container">
-            <div class="row g-5 align-items-center">
+            <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-4 text-center">
                     <img src="/img/foto/profil-buyuk.jpg" alt="Yusuf Yıldız" class="img-fluid about-photo">
                     <div class="social mt-4">
@@ -19,10 +19,16 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <h2 class="section-title">Yusuf Yıldız</h2>
-                    <p class="text-muted-2 mt-3">Müziğe olan ilgim gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla başladı. Her enstrüman bana ritim, melodi ve tekniğe farklı bir pencereden bakmayı öğretti; bu çok yönlü altyapı bugün darbuka eğitimlerimin temelini oluşturuyor.</p>
-                    <p class="text-muted-2">YouTube kanalımda <strong class="text-white">190'dan fazla video</strong> ve <strong class="text-white">48 binin üzerinde abone</strong>, Instagram'da ise <strong class="text-white">108 bin takipçi</strong> ile darbuka cover'ları ve ritim içerikleri paylaşıyorum. "Para Bizde" darbuka cover'ım 3 milyonun üzerinde izlendi.</p>
-                    <p class="text-muted-2">Grafik tasarımcılık geçmişim sayesinde videolarımın ve eğitim materyallerimin görsel tarafını da kendim hazırlıyorum.</p>
+                    <span class="text-brand fw-semibold"><%= site.title %></span>
+                    <h2 class="section-title mt-1">Yusuf Yıldız</h2>
+                    <p class="fst-italic text-muted-2">"<%= site.channelMotto %>"</p>
+                    <p class="text-muted-2 mt-3">Müziğe olan ilgim gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi; bu çok yönlü altyapı bugün darbuka eğitimlerimin temelini oluşturuyor. Piyano, yan flüt ve saksafonla da ilgileniyorum.</p>
+                    <p class="text-muted-2"><%= site.youtubeSince %>'ten beri YouTube'da darbuka cover'ları ve ritim çalışmaları paylaşıyorum. Kanalımda <strong class="text-white">190 video</strong>, <strong class="text-white">48,6 bin abone</strong> ve toplamda <strong class="text-white">21 milyonun üzerinde görüntülenme</strong> var. En çok izlenen videom <strong class="text-white">"Para Bizde – Darbuka Cover"</strong> 3,4 milyonu geçti; onu "Bana Göresin &amp; Gül Belalıdır" (1,5 Mn) ve "Allah Allah" (1,1 Mn) takip ediyor.</p>
+                    <p class="text-muted-2">Instagram'da <strong class="text-white">108 bin takipçi</strong> ile paylaşımlarımı sürdürüyorum. Eğitimlerim için ayrıca <a href="<%= site.instagramEdu %>" target="_blank" rel="noopener">@onlinedarbukadersleri</a> hesabını yönetiyorum. Grafik tasarımcılık geçmişim sayesinde video kapaklarımı ve eğitim görsellerimi kendim hazırlıyorum.</p>
+                    <ul class="list-unstyled small text-muted-2 mt-3">
+                        <li><i class="bi bi-geo-alt text-brand me-2"></i><%= site.location %></li>
+                        <li><i class="bi bi-envelope text-brand me-2"></i>Reklam ve iş birliği: <a href="mailto:<%= site.businessEmail %>"><%= site.businessEmail %></a></li>
+                    </ul>
                     <div class="row g-3 mt-3">
                         <% site.stats.forEach(s => { %>
                             <div class="col-6 col-md-3">
@@ -38,8 +44,8 @@
         <div class="container">
             <h2 class="section-title mb-4">Çaldığım Enstrümanlar</h2>
             <div class="row g-3">
-                <% [['Darbuka','bi-vinyl'],['Gitar','bi-music-note-beamed'],['Klarnet','bi-soundwave'],['Bağlama','bi-music-note'],['Ney','bi-wind'],['Piyano','bi-piano']].forEach(([n, i]) => { %>
-                    <div class="col-6 col-md-4 col-lg-2">
+                <% site.instruments.forEach(([n, i]) => { %>
+                    <div class="col-6 col-sm-4 col-lg-3">
                         <div class="card card-dark p-3 text-center h-100"><i class="bi <%= i %> fs-2 text-brand"></i><div class="mt-2"><%= n %></div></div>
                     </div>
                 <% }) %>

@@ -11,7 +11,6 @@ const staticPages = [
     { loc: '/duyurular', title: 'Duyurular & Haberler' },
     { loc: '/galeri', title: 'Galeri' },
     { loc: '/iletisim', title: 'İletişim' },
-    { loc: '/auth/login', title: 'Giriş Yap' },
     { loc: '/auth/register', title: 'Kayıt Ol' }
 ];
 

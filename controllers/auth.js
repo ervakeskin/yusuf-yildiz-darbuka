@@ -14,23 +14,24 @@ function safeReturnUrl(url) {
 }
 
 // ---------------- GİRİŞ ----------------
+// Ayrı bir giriş sayfası yok: giriş formu sağ üstteki "Giriş Yap" butonunda (partials/nav.ejs).
+// /auth/login adresine gelen olursa ana sayfaya gönderilip form açılır.
+function loginUrl(returnUrl) {
+    const r = safeReturnUrl(returnUrl);
+    return '/?login=1' + (r ? '&returnUrl=' + encodeURIComponent(r) : '');
+}
+
 exports.get_login = (req, res) => {
-    // Zaten giriş yapılmışsa login.ejs "şu an X olarak giriş yaptınız + Çıkış" kutusunu gösterir
-    res.render('auth/login', {
-        title: 'Giriş Yap',
-        // "Beni hatırla" ile daha önce kaydedilen e-posta cookie'den okunup forma basılır
-        email: req.cookies.rememberEmail || '',
-        remember: !!req.cookies.rememberEmail,
-        returnUrl: safeReturnUrl(req.query.returnUrl) || ''
-    });
+    res.redirect(loginUrl(req.query.returnUrl));
 };
 
 exports.post_login = async (req, res, next) => {
     const { email, password, remember, returnUrl } = req.body;
-    const renderError = (text) => res.status(401).render('auth/login', {
-        title: 'Giriş Yap', email, remember: !!remember, returnUrl: safeReturnUrl(returnUrl) || '',
-        message: { text, class: 'danger' }
-    });
+    // Hata olursa: mesajı session'a yaz, ana sayfaya dön ve giriş formunu tekrar aç
+    const renderError = (text) => {
+        req.session.loginError = text;
+        res.redirect(loginUrl(returnUrl));
+    };
 
     try {
         // 1) Kullanıcıyı rolleriyle birlikte bul
@@ -105,8 +106,8 @@ exports.post_register = async (req, res, next) => {
         const studentRole = await Role.findOne({ where: { rolename: 'ogrenci' } });
         await user.addRole(studentRole);
 
-        req.session.message = { text: 'Kaydınız oluşturuldu, şimdi giriş yapabilirsiniz.', class: 'success' };
-        res.redirect('/auth/login');
+        req.session.message = { text: 'Kaydınız oluşturuldu, şimdi sağ üstten giriş yapabilirsiniz.', class: 'success' };
+        res.redirect('/?login=1');
     } catch (err) {
         // Model validation (email formatı, ad soyad uzunluğu) ve unique (aynı e-posta) hataları
         if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {

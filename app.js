@@ -25,6 +25,11 @@ const studentRoutes = require('./routes/student');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Hosting'de (Render, cPanel, Nginx arkasında) uygulama bir proxy'nin arkasında çalışır.
+// trust proxy sayesinde Express gerçek protokolü (https) ve ziyaretçi IP'sini doğru görür.
+if (isProduction) app.set('trust proxy', 1);
 
 // 1) Template engine: views klasöründeki .ejs dosyaları HTML'e çevrilir (res.render)
 app.set('view engine', 'ejs');
@@ -53,7 +58,8 @@ app.use(session({
     store: sessionStore,
     cookie: {
         httpOnly: true,                      // JavaScript cookie'yi okuyamaz (XSS'e karşı)
-        sameSite: 'lax'
+        sameSite: 'lax',
+        secure: isProduction                 // canlıda cookie sadece HTTPS üzerinden gönderilir
         // maxAge YOK -> tarayıcı kapanınca silinen cookie. "Beni hatırla" seçilirse
         // controllers/auth.js içinde 30 güne çıkarılır.
     }

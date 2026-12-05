@@ -26,7 +26,7 @@
                     <li><a href="/iletisim">İletişim</a></li>
                     <li><a href="/site-haritasi">Site Haritası</a></li>
                     <li><a href="/sitemap.xml">sitemap.xml</a></li>
-                    <li><a href="/auth/login">Öğrenci Girişi</a></li>
+                    <li><a href="/?login=1">Öğrenci Girişi</a></li>
                 </ul>
             </div>
             <div class="col-lg-4">
@@ -48,3 +48,16 @@
 <a href="https://wa.me/905376887699" class="whatsapp-float" target="_blank" rel="noopener" title="WhatsApp ile yazın"><i class="bi bi-whatsapp"></i></a>
 <% } %>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<% if (openLogin && !isAuth) { %>
+<script>
+    // ?login=1 ile gelindiyse (ör. giriş yapmadan /admin'e gidildi) sağ üstteki giriş formunu aç
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggler = document.querySelector('.navbar-toggler');
+        if (toggler && getComputedStyle(toggler).display !== 'none') {
+            bootstrap.Collapse.getOrCreateInstance('#mainNav').show();   // mobilde menüyü aç
+        }
+        bootstrap.Dropdown.getOrCreateInstance('#loginToggle').show();
+        document.getElementById('loginEmail').focus();
+    });
+</script>
+<% } %>

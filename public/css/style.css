@@ -124,3 +124,21 @@ table.dataTable { color: #e4e4e7; }
     .admin-sidebar { flex-direction: row; flex-wrap: wrap; gap: 4px; }
     .admin-sidebar .list-group-item { width: auto; padding: 6px 10px; font-size: .9rem; background: #ffffff08; }
 }
+
+/* Sağ üstteki giriş açılır menüsü */
+.login-dropdown { width: 300px; background: var(--bg-2); border: 1px solid #f59e0b44; box-shadow: 0 12px 30px #000a; }
+@media (max-width: 767.98px) {
+    /* Mobilde menü açıkken giriş formu menünün içinde tam genişlikte açılır */
+    .login-dropdown { position: static !important; width: 100%; margin-top: 8px; }
+    .navbar .dropdown { width: 100%; }
+}
+.hero-carousel .carousel-item img { object-position: center 30%; }
+/* Slider görsellerinin üzerindeki yazı her ekranda okunabilsin */
+.hero-carousel .carousel-item::after { background: linear-gradient(90deg, #000e 0%, #000b 55%, #0006 100%); }
+@media (max-width: 767.98px) {
+    .hero-carousel .carousel-item { height: 60vh; min-height: 360px; }
+    .hero-carousel .carousel-caption { left: 6%; right: 6%; bottom: 14%; }
+    .hero-carousel .carousel-item::after { background: #000b; }
+    .section { padding: 50px 0; }
+}
+.hero-carousel .carousel-item img { filter: brightness(.42); }

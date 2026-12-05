@@ -22,6 +22,14 @@ module.exports = (req, res, next) => {
     res.locals.visitors = { today: 0, total: 0 }; // sayaç middleware'i doldurur
     res.locals.onlineCount = 1;
 
+    // GİRİŞ FORMU (sağ üstteki "Giriş Yap" butonunun açılır menüsü - partials/nav.ejs)
+    res.locals.rememberEmail = req.cookies.rememberEmail || '';      // "Beni hatırla" cookie'si
+    res.locals.openLogin = req.query.login === '1';                  // ?login=1 -> form otomatik açılır
+    const ret = req.query.returnUrl;
+    res.locals.loginReturnUrl = typeof ret === 'string' && ret.startsWith('/') && !ret.startsWith('//') ? ret : '';
+    res.locals.loginError = req.session.loginError || null;          // hatalı şifre mesajı
+    delete req.session.loginError;
+
     // Tek seferlik bilgi mesajı ("flash"): göster ve session'dan sil
     res.locals.message = req.session.message || null;
     delete req.session.message;

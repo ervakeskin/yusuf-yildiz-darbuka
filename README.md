@@ -29,6 +29,12 @@ npm start                # http://localhost:3000
 | Admin panel & yetkilendirme | `routes/admin.js`, `middlewares/is-auth.js`, `is-admin.js`, `controllers/auth.js` |
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
-| Beni hatırla | `controllers/auth.js → post_login` |
+| Beni hatırla | `controllers/auth.js → post_login`, giriş formu `views/partials/nav.ejs` |
 
 Ayrıntılı açıklamalar ve olası sorular: [SAVUNMA.md](SAVUNMA.md)
+
+Hosting, domain ve nameserver ayarları: [YAYINLAMA.md](YAYINLAMA.md)
+
+**Mimari:** MVC (`models/`, `views/`, `controllers/` + `routes/`, `middlewares/`). **Tasarım:** Bootstrap 5 ile responsive (mobil / tablet / masaüstü).
+
+**Kullanıcılar:** Ziyaretçi (giriş yok) · Öğrenci (kayıt olup şifreyle girer, `/ogrenci`) · Admin (`/admin`).

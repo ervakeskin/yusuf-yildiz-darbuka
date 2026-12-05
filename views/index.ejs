@@ -24,12 +24,12 @@
     <!-- Kısa tanıtım -->
     <section class="section">
         <div class="container">
-            <div class="row align-items-center g-5">
+            <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-md-5 text-center">
                     <img src="/img/foto/profil-renkli.jpg" alt="Yusuf Yıldız" class="profile-img">
                 </div>
                 <div class="col-md-7">
-                    <span class="text-brand fw-semibold">Darbuka Eğitmeni &amp; Grafik Tasarımcı</span>
+                    <span class="text-brand fw-semibold"><%= site.title %></span>
                     <h2 class="section-title mt-1">Merhaba, Ben Yusuf Yıldız</h2>
                     <p class="text-muted-2 mt-3">Müzik yolculuğum gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi. Bu çok yönlü altyapıyı bugün darbuka eğitimlerime taşıyorum.</p>
                     <p class="text-muted-2">Amacım öğrencilerime yalnızca ritim ezberletmek değil; <strong class="text-white">doğru teknikle ve keyif alarak</strong> çalmayı öğretmek. Bu yüzden hazır kalıplar yerine her öğrencinin seviyesine ve hızına göre şekillenen <strong class="text-white">birebir eğitim modeli</strong> uyguluyorum.</p>
@@ -81,10 +81,12 @@
             </div>
             <div class="row g-3">
                 <% site.popularVideos.forEach(v => { %>
-                    <div class="col-6 col-md-4 col-lg">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <a href="<%= v.url %>" target="_blank" rel="noopener" class="d-block text-decoration-none">
                             <div class="video-thumb">
-                                <img src="<%= v.image %>" alt="<%= v.title %>">
+                                <img src="<%= v.image %>" alt="<%= v.title %>" loading="lazy">
+                                <span class="badge bg-danger badge-views"><i class="bi bi-eye"></i> <%= v.views %></span>
+                                <span class="badge badge-time"><%= v.duration %></span>
                                 <div class="play"><i class="bi bi-play-circle-fill"></i></div>
                             </div>
                             <p class="small text-white mt-2 mb-0"><%= v.title %></p>
