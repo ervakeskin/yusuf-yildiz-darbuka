@@ -1,0 +1,38 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4">Yönetim Paneli</h1>
+<div class="row g-3">
+    <% [
+        ['Ziyaretçi (bugün)', visitors.today, 'eye', '/admin'],
+        ['Ziyaretçi (toplam)', visitors.total, 'people', '/admin'],
+        ['Çevrimiçi', onlineCount, 'broadcast', '/admin'],
+        ['Kullanıcı', stats.users, 'person-badge', '/admin/users'],
+        ['Duyuru', stats.announcements, 'megaphone', '/admin/announcements'],
+        ['Galeri resmi', stats.images, 'images', '/admin/gallery'],
+        ['Okunmamış mesaj', stats.unreadMessages, 'envelope', '/admin/messages'],
+        ['Bekleyen talep', stats.pendingRequests, 'calendar-check', '/admin/requests']
+    ].forEach(([label, value, icon, href]) => { %>
+        <div class="col-6 col-md-3">
+            <a href="<%= href %>" class="card card-dark p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+                <div class="icon-circle"><i class="bi bi-<%= icon %>"></i></div>
+                <div><div class="fs-3 fw-bold text-white"><%= value %></div><small class="text-muted-2"><%= label %></small></div>
+            </a>
+        </div>
+    <% }) %>
+</div>
+
+<div class="card card-dark p-4 mt-4">
+    <h5 class="mb-4">Son 7 Günün Ziyaretçi Sayısı</h5>
+    <% const max = Math.max(...chart.map(c => c.count), 1); %>
+    <div class="d-flex align-items-end gap-3" style="height: 200px">
+        <% chart.forEach(c => { %>
+            <div class="flex-fill text-center d-flex flex-column justify-content-end h-100">
+                <small class="text-white"><%= c.count %></small>
+                <div class="chart-bar" style="height: <%= Math.round(c.count / max * 160) %>px"></div>
+                <small class="text-muted-2 mt-1"><%= c.date %></small>
+            </div>
+        <% }) %>
+    </div>
+</div>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

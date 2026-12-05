@@ -1,0 +1,11 @@
+<% if (totalPages > 1) { %>
+<nav class="mt-5">
+    <ul class="pagination justify-content-center">
+        <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>"><a class="page-link" href="?page=<%= currentPage - 1 %>">&laquo;</a></li>
+        <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === currentPage ? 'active' : '' %>"><a class="page-link" href="?page=<%= p %>"><%= p %></a></li>
+        <% } %>
+        <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>"><a class="page-link" href="?page=<%= currentPage + 1 %>">&raquo;</a></li>
+    </ul>
+</nav>
+<% } %>

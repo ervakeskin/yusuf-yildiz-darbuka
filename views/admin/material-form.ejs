@@ -1,0 +1,32 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4"><%= title %></h1>
+<%- include('../partials/errors') %>
+<form action="/admin/materials/<%= material.id ? material.id : 'create' %>" method="POST" class="card card-dark p-4" style="max-width: 760px">
+    <%- include('../partials/csrf') %>
+    <div class="mb-3">
+        <label class="form-label" for="title">Başlık</label>
+        <input class="form-control" id="title" name="title" value="<%= material.title || '' %>" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="level">Seviye</label>
+        <select class="form-select" id="level" name="level">
+            <% ['Başlangıç', 'Orta', 'İleri'].forEach(l => { %><option <%= material.level === l ? 'selected' : '' %>><%= l %></option><% }) %>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="youtubeUrl">YouTube linki</label>
+        <input class="form-control" id="youtubeUrl" name="youtubeUrl" value="<%= material.youtubeUrl || '' %>" placeholder="https://www.youtube.com/watch?v=...">
+        <div class="form-text">Video linki verilirse öğrenci panelinde gömülü (iframe) olarak oynatılır.</div>
+    </div>
+    <div class="mb-4">
+        <label class="form-label" for="description">Açıklama</label>
+        <textarea class="form-control" id="description" name="description" rows="4"><%= material.description || '' %></textarea>
+    </div>
+    <div>
+        <button class="btn btn-brand">Kaydet</button>
+        <a href="/admin/materials" class="btn btn-link">Vazgeç</a>
+    </div>
+</form>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<%- include('head') %>
+<link href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<%- include('nav') %>
+<main class="py-4">
+    <div class="container-fluid px-lg-4">
+        <div class="row g-4">
+            <aside class="col-lg-2">
+                <div class="list-group admin-sidebar sticky-top" style="top: 90px">
+                    <% const items = [
+                        ['/admin', 'speedometer2', 'Panel'],
+                        ['/admin/sliders', 'images', 'Slider'],
+                        ['/admin/announcements', 'megaphone', 'Duyurular'],
+                        ['/admin/gallery', 'grid-3x3-gap', 'Galeri'],
+                        ['/admin/materials', 'journal-text', 'Materyaller'],
+                        ['/admin/requests', 'calendar-check', 'Ders Talepleri'],
+                        ['/admin/messages', 'envelope', 'Mesajlar'],
+                        ['/admin/users', 'people', 'Kullanıcılar'],
+                        ['/admin/roles', 'shield-lock', 'Roller']
+                    ]; %>
+                    <% items.forEach(([href, icon, text]) => { %>
+                        <a href="<%= href %>" class="list-group-item list-group-item-action <%= (href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(href)) ? 'active' : '' %>">
+                            <i class="bi bi-<%= icon %> me-2"></i><%= text %>
+                        </a>
+                    <% }) %>
+                </div>
+            </aside>
+            <section class="col-lg-10">
+                <%- include('message') %>

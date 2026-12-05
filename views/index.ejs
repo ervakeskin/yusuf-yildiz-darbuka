@@ -1,0 +1,129 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <div class="container mt-3"><%- include('partials/message') %></div>
+
+    <%# Backend'den gelen sliders dizisi partial'a aktarılır %>
+    <%- include('partials/slider', { sliders }) %>
+
+    <!-- İstatistikler -->
+    <section class="py-5 bg-2">
+        <div class="container">
+            <div class="row g-4">
+                <% site.stats.forEach(s => { %>
+                    <div class="col-6 col-md-3 stat">
+                        <i class="bi bi-<%= s.icon %> fs-3 text-muted-2"></i>
+                        <div class="value"><%= s.value %></div>
+                        <div class="small text-muted-2"><%= s.label %></div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kısa tanıtım -->
+    <section class="section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-md-5 text-center">
+                    <img src="/img/profil.svg" alt="Yusuf Yıldız" class="profile-img">
+                </div>
+                <div class="col-md-7">
+                    <span class="text-brand fw-semibold">Darbuka Eğitmeni &amp; Grafik Tasarımcı</span>
+                    <h2 class="section-title mt-1">Merhaba, Ben Yusuf Yıldız</h2>
+                    <p class="text-muted-2 mt-3">Müzik yolculuğum gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi. Bu çok yönlü altyapıyı bugün darbuka eğitimlerime taşıyorum.</p>
+                    <p class="text-muted-2">Amacım öğrencilerime yalnızca ritim ezberletmek değil; <strong class="text-white">doğru teknikle ve keyif alarak</strong> çalmayı öğretmek. Bu yüzden hazır kalıplar yerine her öğrencinin seviyesine ve hızına göre şekillenen <strong class="text-white">birebir eğitim modeli</strong> uyguluyorum.</p>
+                    <a href="/hakkinda" class="btn btn-outline-brand mt-2">Daha Fazla</a>
+                    <a href="/online-egitim" class="btn btn-brand mt-2 ms-2">Online Eğitim</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Eğitim modeli -->
+    <section class="section bg-2">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Eğitim Modeli</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card card-dark h-100 p-4">
+                        <div class="icon-circle mb-3"><i class="bi bi-person-video3"></i></div>
+                        <h5>Kişiye Özel Birebir Ders</h5>
+                        <p class="text-muted-2 small mb-0">Hazır kalıplar kullanılmadan, tamamen öğrencinin seviyesine ve hedeflerine göre planlanan birebir eğitim.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-dark h-100 p-4">
+                        <div class="icon-circle mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+                        <h5>Sürekli Gelişim Takibi</h5>
+                        <p class="text-muted-2 small mb-0">Ders saatleri dışında da video analizleri ve pratik yönlendirmeleriyle kesintisiz destek.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-dark h-100 p-4">
+                        <div class="icon-circle mb-3"><i class="bi bi-camera-video"></i></div>
+                        <h5>Ücretsiz Tanışma Görüşmesi</h5>
+                        <p class="text-muted-2 small mb-0">Kayıt öncesi seviyeyi belirlemek ve yol haritası çizmek için kısa görüntülü ön görüşme.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popüler videolar -->
+    <section class="section">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <h2 class="section-title mb-0">Popüler Videolar</h2>
+                <a href="<%= site.youtube %>" target="_blank" rel="noopener" class="btn btn-outline-brand btn-sm"><i class="bi bi-youtube"></i> Kanala Git</a>
+            </div>
+            <div class="row g-3">
+                <% site.popularVideos.forEach(v => { %>
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="<%= site.youtube %>" target="_blank" rel="noopener" class="d-block text-decoration-none">
+                            <div class="video-thumb">
+                                <img src="<%= v.image %>" alt="<%= v.title %>">
+                                <% if (v.views) { %><span class="badge bg-danger badge-views"><%= v.views %></span><% } %>
+                                <span class="badge badge-time"><i class="bi bi-music-note"></i> <%= v.duration %></span>
+                                <div class="play"><i class="bi bi-play-circle-fill"></i></div>
+                            </div>
+                            <p class="small text-white mt-2 mb-0"><%= v.title %></p>
+                        </a>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Son duyurular -->
+    <% if (announcements.length) { %>
+    <section class="section bg-2">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <h2 class="section-title mb-0">Son Duyurular</h2>
+                <a href="/duyurular" class="btn btn-outline-brand btn-sm">Tümü</a>
+            </div>
+            <div class="row g-4">
+                <% announcements.forEach(a => { %>
+                    <div class="col-md-4"><%- include('partials/announcement-card', { a }) %></div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+    <% } %>
+
+    <!-- CTA -->
+    <section class="section text-center">
+        <div class="container">
+            <h2 class="section-title">Ritme Bugün Başla</h2>
+            <p class="text-muted-2">Ücretsiz tanışma görüşmesi için WhatsApp'tan yazabilir veya öğrenci olarak kayıt olabilirsin.</p>
+            <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener" class="btn btn-success btn-lg me-2"><i class="bi bi-whatsapp"></i> <%= site.whatsappText %></a>
+            <a href="/auth/register" class="btn btn-brand btn-lg">Öğrenci Kaydı</a>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

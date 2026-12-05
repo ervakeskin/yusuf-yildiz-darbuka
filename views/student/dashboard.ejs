@@ -1,0 +1,64 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="badge bg-warning text-dark mb-2">Sadece üyeler</span>
+                <h1 class="mb-0">Öğrenci Paneli</h1>
+                <p class="text-muted-2 mb-0">Hoş geldin, <%= fullname %></p>
+            </div>
+            <div>
+                <a href="/ogrenci/ders-talebi" class="btn btn-brand"><i class="bi bi-calendar-plus"></i> Ders Talebi Gönder</a>
+                <a href="/ogrenci/profil" class="btn btn-outline-brand"><i class="bi bi-gear"></i> Profilim</a>
+            </div>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <%- include('../partials/message') %>
+            <div class="row g-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title mb-4">Ders Materyalleri</h2>
+                    <div class="row g-4">
+                        <% materials.forEach(m => { %>
+                            <div class="col-md-6">
+                                <div class="card card-dark h-100">
+                                    <% if (m.embed) { %>
+                                        <div class="ratio ratio-16x9"><iframe src="<%= m.embed %>" title="<%= m.title %>" allowfullscreen></iframe></div>
+                                    <% } %>
+                                    <div class="card-body">
+                                        <span class="badge bg-secondary mb-2"><%= m.level %></span>
+                                        <h5><%= m.title %></h5>
+                                        <p class="small text-muted-2"><%= m.description %></p>
+                                        <% if (m.youtubeUrl && !m.embed) { %>
+                                            <a href="<%= m.youtubeUrl %>" target="_blank" rel="noopener" class="small"><i class="bi bi-youtube"></i> Videoyu izle</a>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                        <% if (!materials.length) { %><p class="text-muted-2">Henüz materyal eklenmedi.</p><% } %>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <h2 class="section-title mb-4">Taleplerim</h2>
+                    <% requests.forEach(r => { %>
+                        <div class="card card-dark p-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong><%= r.level %></strong>
+                                <span class="badge <%= r.status === 'Onaylandı' ? 'bg-success' : r.status === 'Reddedildi' ? 'bg-danger' : 'bg-warning text-dark' %>"><%= r.status %></span>
+                            </div>
+                            <small class="text-muted-2"><i class="bi bi-clock"></i> <%= r.preferredTime %></small>
+                            <% if (r.note) { %><p class="small mb-0 mt-2"><%= r.note %></p><% } %>
+                        </div>
+                    <% }) %>
+                    <% if (!requests.length) { %><p class="text-muted-2 small">Henüz ders talebin yok.</p><% } %>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

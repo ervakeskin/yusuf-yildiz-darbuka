@@ -1,0 +1,49 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4"><%= title %></h1>
+<%- include('../partials/errors') %>
+<%# Dosya yüklenen formda enctype="multipart/form-data" ZORUNLU.
+    multipart body'yi csurf okuyamadığı için CSRF token adres satırında (?_csrf=...) gönderilir. %>
+<form action="/admin/sliders/<%= slider.id ? slider.id : 'create' %>?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="card card-dark p-4" style="max-width: 760px">
+    <div class="mb-3">
+        <label class="form-label" for="title">Başlık</label>
+        <input class="form-control" id="title" name="title" value="<%= slider.title || '' %>" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="subtitle">Alt başlık</label>
+        <input class="form-control" id="subtitle" name="subtitle" value="<%= slider.subtitle || '' %>">
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label" for="buttonText">Buton yazısı</label>
+            <input class="form-control" id="buttonText" name="buttonText" value="<%= slider.buttonText || '' %>">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="link">Buton linki</label>
+            <input class="form-control" id="link" name="link" value="<%= slider.link || '' %>" placeholder="/online-egitim">
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label" for="order">Sıra</label>
+            <input type="number" class="form-control" id="order" name="order" value="<%= slider.order || 0 %>">
+        </div>
+        <div class="col-md-8 d-flex align-items-end">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= slider.isActive ? 'checked' : '' %>>
+                <label class="form-check-label" for="isActive">Aktif (ana sayfada göster)</label>
+            </div>
+        </div>
+    </div>
+    <div class="mb-4">
+        <label class="form-label" for="image">Resim <%= slider.id ? '(değiştirmek için seçin)' : '' %></label>
+        <% if (slider.image) { %><div class="mb-2"><img src="<%= slider.image %>" style="max-width: 300px" class="rounded" alt=""></div><% } %>
+        <input type="file" class="form-control" id="image" name="image" accept="image/*" <%= slider.id ? '' : 'required' %>>
+    </div>
+    <div>
+        <button class="btn btn-brand">Kaydet</button>
+        <a href="/admin/sliders" class="btn btn-link">Vazgeç</a>
+    </div>
+</form>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

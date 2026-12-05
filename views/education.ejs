@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1>Online Darbuka Eğitimi</h1>
+            <p class="text-muted-2 mb-0">Sıfırdan ileri seviyeye birebir online darbuka dersleri</p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-7">
+                    <h2 class="section-title">Nasıl Çalışıyoruz?</h2>
+                    <p class="text-muted-2 mt-3">Dersler görüntülü görüşme ile birebir yapılır. Her öğrencinin seviyesi, hedefi ve öğrenme hızı farklıdır; bu yüzden ders planı da kişiye özel hazırlanır.</p>
+                    <div class="d-flex gap-3 mt-4">
+                        <div class="icon-circle flex-shrink-0">1</div>
+                        <div><h5>Ücretsiz Tanışma Görüşmesi</h5><p class="text-muted-2 small">Kısa bir görüntülü görüşmeyle seviyeni belirleriz ve yol haritanı çizeriz.</p></div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="icon-circle flex-shrink-0">2</div>
+                        <div><h5>Kişiye Özel Ders Planı</h5><p class="text-muted-2 small">Hazır kalıplar yerine senin hedeflerine göre şekillenen bir program.</p></div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="icon-circle flex-shrink-0">3</div>
+                        <div><h5>Birebir Canlı Dersler</h5><p class="text-muted-2 small">Doğru teknik, ritim kalıpları, süslemeler ve şarkı eşliği.</p></div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="icon-circle flex-shrink-0">4</div>
+                        <div><h5>Ders Dışı Takip</h5><p class="text-muted-2 small">Çalışma videolarına geri bildirim ve öğrenci panelinde ders materyalleri.</p></div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card card-dark p-4">
+                        <h4 class="font-display">Seviyeler</h4>
+                        <ul class="list-unstyled mt-3 lh-lg">
+                            <li><i class="bi bi-check2-circle text-brand me-2"></i><strong>Başlangıç:</strong> tutuş, düm-tek-ka, temel ritimler</li>
+                            <li><i class="bi bi-check2-circle text-brand me-2"></i><strong>Orta:</strong> çiftetelli, karşılama, süslemeler</li>
+                            <li><i class="bi bi-check2-circle text-brand me-2"></i><strong>İleri:</strong> roll, split-hand, solo ve doğaçlama</li>
+                        </ul>
+                        <hr>
+                        <p class="small text-muted-2">Bilgi ve kayıt için WhatsApp hattından yazabilir ya da öğrenci hesabı açıp panelden ders talebi gönderebilirsin.</p>
+                        <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener" class="btn btn-success w-100 mb-2"><i class="bi bi-whatsapp"></i> <%= site.whatsappText %></a>
+                        <a href="/auth/register" class="btn btn-brand w-100">Öğrenci Kaydı Oluştur</a>
+                        <a href="<%= site.instagramEdu %>" target="_blank" rel="noopener" class="btn btn-outline-brand w-100 mt-2"><i class="bi bi-instagram"></i> @onlinedarbukadersleri</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

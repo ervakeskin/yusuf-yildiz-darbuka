@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <nav class="small mb-2"><a href="/duyurular">Duyurular</a> / <span class="text-muted-2"><%= announcement.url %></span></nav>
+            <h1><%= announcement.title %></h1>
+            <p class="text-muted-2 mb-0"><i class="bi bi-calendar3"></i> <%= new Date(announcement.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <div class="row g-5">
+                <article class="col-lg-8">
+                    <% if (announcement.image) { %><img src="<%= announcement.image %>" class="img-fluid rounded-4 mb-4" alt="<%= announcement.title %>"><% } %>
+                    <p class="lead"><%= announcement.summary %></p>
+                    <%# İçerik CKEditor HTML olduğu için escape edilmeden (eksi işaretli etiketle) basılır. Sadece admin girebilir. %>
+                    <div class="content-body"><%- announcement.content %></div>
+                </article>
+                <aside class="col-lg-4">
+                    <h4 class="font-display">Diğer Duyurular</h4>
+                    <% others.forEach(o => { %>
+                        <a href="/duyurular/<%= o.url %>" class="d-flex gap-3 py-3 border-bottom border-secondary text-decoration-none">
+                            <img src="<%= o.image || '/img/duyuru-1.svg' %>" class="admin-thumb" alt="">
+                            <div><div class="text-white small fw-semibold"><%= o.title %></div><small class="text-muted-2"><%= new Date(o.createdAt).toLocaleDateString('tr-TR') %></small></div>
+                        </a>
+                    <% }) %>
+                </aside>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

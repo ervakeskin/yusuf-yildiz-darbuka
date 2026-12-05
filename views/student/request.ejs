@@ -1,0 +1,34 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <div class="container">
+        <div class="card card-dark p-4 p-md-5 my-5 mx-auto" style="max-width: 620px">
+            <h1 class="mb-4">Ders Talebi</h1>
+            <%- include('../partials/errors') %>
+            <form action="/ogrenci/ders-talebi" method="POST">
+                <%- include('../partials/csrf') %>
+                <div class="mb-3">
+                    <label class="form-label" for="level">Seviyen</label>
+                    <select class="form-select" id="level" name="level" required>
+                        <% ['Başlangıç', 'Orta', 'İleri'].forEach(l => { %>
+                            <option <%= values.level === l ? 'selected' : '' %>><%= l %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="preferredTime">Uygun gün / saat</label>
+                    <input class="form-control" id="preferredTime" name="preferredTime" placeholder="Örn: Hafta içi 19:00 sonrası" value="<%= values.preferredTime || '' %>" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="note">Not (hedefin, varsa darbukan vb.)</label>
+                    <textarea class="form-control" id="note" name="note" rows="4"><%= values.note || '' %></textarea>
+                </div>
+                <button class="btn btn-brand">Gönder</button>
+                <a href="/ogrenci" class="btn btn-link">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

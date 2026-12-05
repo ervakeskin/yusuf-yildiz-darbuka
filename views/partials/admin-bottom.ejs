@@ -1,0 +1,15 @@
+            </section>
+        </div>
+    </div>
+</main>
+<%- include('footer') %>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    // class="datatable" olan tablolara arama, sıralama ve sayfalama ekler
+    document.querySelectorAll('table.datatable').forEach(t => new DataTable(t, {
+        language: { url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/tr.json' },
+        order: []
+    }));
+</script>

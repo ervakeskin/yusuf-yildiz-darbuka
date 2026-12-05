@@ -1,0 +1,29 @@
+<%- include('../partials/admin-top') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Duyurular</h1>
+    <a href="/admin/announcements/create" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Yeni Duyuru</a>
+</div>
+<table class="table table-hover align-middle datatable">
+    <thead><tr><th>Resim</th><th>Başlık</th><th>URL (slug)</th><th>Ana sayfa</th><th>Tarih</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+        <% announcements.forEach(a => { %>
+            <tr>
+                <td><img src="<%= a.image || '/img/duyuru-1.svg' %>" class="admin-thumb" alt=""></td>
+                <td><strong><%= a.title %></strong></td>
+                <td><a href="/duyurular/<%= a.url %>" target="_blank"><code>/duyurular/<%= a.url %></code></a></td>
+                <td><%= a.isHome ? 'Evet' : 'Hayır' %></td>
+                <td data-order="<%= new Date(a.createdAt).getTime() %>"><%= new Date(a.createdAt).toLocaleDateString('tr-TR') %></td>
+                <td class="text-end text-nowrap">
+                    <a href="/admin/announcements/<%= a.id %>" class="btn btn-sm btn-outline-brand"><i class="bi bi-pencil"></i></a>
+                    <form action="/admin/announcements/<%= a.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Bu duyuru silinsin mi?')">
+                        <%- include('../partials/csrf') %>
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

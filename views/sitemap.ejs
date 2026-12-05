@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1>Site Haritası</h1>
+            <p class="text-muted-2 mb-0">Arama motorları için: <a href="/sitemap.xml">/sitemap.xml</a></p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h4 class="font-display text-brand">Sayfalar</h4>
+                    <ul class="lh-lg"><% staticPages.forEach(p => { %><li><a href="<%= p.loc %>"><%= p.title %></a></li><% }) %></ul>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="font-display text-brand">Duyurular</h4>
+                    <ul class="lh-lg"><% announcements.forEach(a => { %><li><a href="/duyurular/<%= a.url %>"><%= a.title %></a></li><% }) %></ul>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="font-display text-brand">Galeri Albümleri</h4>
+                    <ul class="lh-lg"><% albums.forEach(a => { %><li><a href="/galeri/<%= a.url %>"><%= a.name %></a></li><% }) %></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

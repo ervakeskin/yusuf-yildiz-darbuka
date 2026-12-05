@@ -1,0 +1,49 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4"><%= title %></h1>
+<%- include('../partials/errors') %>
+<form action="/admin/announcements/<%= announcement.id ? announcement.id : 'create' %>?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="card card-dark p-4" style="max-width: 960px">
+    <div class="mb-3">
+        <label class="form-label" for="title">Başlık</label>
+        <input class="form-control" id="title" name="title" value="<%= announcement.title || '' %>" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="url">URL (slug)</label>
+        <div class="input-group">
+            <span class="input-group-text">/duyurular/</span>
+            <input class="form-control" id="url" name="url" value="<%= announcement.url || '' %>" placeholder="Boş bırakılırsa başlıktan otomatik oluşturulur">
+        </div>
+        <div class="form-text">Örn: "Çiftetelli Ritmi Nasıl Çalınır?" &rarr; ciftetelli-ritmi-nasil-calinir</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="summary">Özet</label>
+        <textarea class="form-control" id="summary" name="summary" rows="2" maxlength="500" required><%= announcement.summary || '' %></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="content">İçerik</label>
+        <textarea id="content" name="content"><%= announcement.content || '' %></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="image">Kapak resmi</label>
+        <% if (announcement.image) { %>
+            <div class="mb-2"><img src="<%= announcement.image %>" style="max-width: 260px" class="rounded" alt=""></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="removeImage" name="removeImage"><label class="form-check-label" for="removeImage">Resmi kaldır</label></div>
+        <% } %>
+        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+    </div>
+    <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" id="isHome" name="isHome" <%= announcement.isHome ? 'checked' : '' %>>
+        <label class="form-check-label" for="isHome">Ana sayfada göster</label>
+    </div>
+    <div>
+        <button class="btn btn-brand">Kaydet</button>
+        <a href="/admin/announcements" class="btn btn-link">Vazgeç</a>
+    </div>
+</form>
+<%- include('../partials/admin-bottom') %>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script>
+    // CKEditor: textarea'yı zengin metin editörüne çevirir; form gönderilince HTML olarak gider
+    ClassicEditor.create(document.querySelector('#content')).catch(console.error);
+</script>
+</body>
+</html>

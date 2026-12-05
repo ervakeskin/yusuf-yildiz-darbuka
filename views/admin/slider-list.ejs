@@ -1,0 +1,29 @@
+<%- include('../partials/admin-top') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Slider</h1>
+    <a href="/admin/sliders/create" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Yeni Slider</a>
+</div>
+<p class="text-muted-2 small">Aktif slider'lar ana sayfada "sıra" değerine göre gösterilir.</p>
+<table class="table table-hover align-middle datatable">
+    <thead><tr><th>Resim</th><th>Başlık</th><th>Sıra</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+        <% sliders.forEach(s => { %>
+            <tr>
+                <td><img src="<%= s.image %>" class="admin-thumb" alt=""></td>
+                <td><strong><%= s.title %></strong><div class="small text-muted-2"><%= s.subtitle %></div></td>
+                <td><%= s.order %></td>
+                <td><span class="badge <%= s.isActive ? 'bg-success' : 'bg-secondary' %>"><%= s.isActive ? 'Aktif' : 'Pasif' %></span></td>
+                <td class="text-end text-nowrap">
+                    <a href="/admin/sliders/<%= s.id %>" class="btn btn-sm btn-outline-brand"><i class="bi bi-pencil"></i></a>
+                    <form action="/admin/sliders/<%= s.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Bu slider silinsin mi?')">
+                        <%- include('../partials/csrf') %>
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1>Hakkımda</h1>
+            <p class="text-muted-2 mb-0">Darbuka sanatçısı, eğitmen ve grafik tasarımcı</p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-4 text-center">
+                    <img src="/img/profil.svg" alt="Yusuf Yıldız" class="profile-img">
+                    <div class="social mt-4">
+                        <a href="<%= site.instagram %>" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
+                        <a href="<%= site.youtube %>" target="_blank" rel="noopener"><i class="bi bi-youtube"></i></a>
+                        <a href="<%= site.tiktok %>" target="_blank" rel="noopener"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <h2 class="section-title">Yusuf Yıldız</h2>
+                    <p class="text-muted-2 mt-3">Müziğe olan ilgim gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla başladı. Her enstrüman bana ritim, melodi ve tekniğe farklı bir pencereden bakmayı öğretti; bu çok yönlü altyapı bugün darbuka eğitimlerimin temelini oluşturuyor.</p>
+                    <p class="text-muted-2">YouTube kanalımda <strong class="text-white">190'dan fazla video</strong> ve <strong class="text-white">48 binin üzerinde abone</strong>, Instagram'da ise <strong class="text-white">108 bin takipçi</strong> ile darbuka cover'ları ve ritim içerikleri paylaşıyorum. "Para Bizde" darbuka cover'ım 3 milyonun üzerinde izlendi.</p>
+                    <p class="text-muted-2">Grafik tasarımcılık geçmişim sayesinde videolarımın ve eğitim materyallerimin görsel tarafını da kendim hazırlıyorum.</p>
+                    <div class="row g-3 mt-3">
+                        <% site.stats.forEach(s => { %>
+                            <div class="col-6 col-md-3">
+                                <div class="card card-dark p-3 stat"><div class="value"><%= s.value %></div><small class="text-muted-2"><%= s.label %></small></div>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="section bg-2">
+        <div class="container">
+            <h2 class="section-title mb-4">Çaldığım Enstrümanlar</h2>
+            <div class="row g-3">
+                <% [['Darbuka','bi-vinyl'],['Gitar','bi-music-note-beamed'],['Klarnet','bi-soundwave'],['Bağlama','bi-music-note'],['Ney','bi-wind'],['Piyano','bi-piano']].forEach(([n, i]) => { %>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="card card-dark p-3 text-center h-100"><i class="bi <%= i %> fs-2 text-brand"></i><div class="mt-2"><%= n %></div></div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

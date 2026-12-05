@@ -1,0 +1,30 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4">Kullanıcı Düzenle</h1>
+<form action="/admin/users/<%= user.id %>" method="POST" class="card card-dark p-4" style="max-width: 640px">
+    <%- include('../partials/csrf') %>
+    <div class="mb-3">
+        <label class="form-label" for="fullname">Ad Soyad</label>
+        <input class="form-control" id="fullname" name="fullname" value="<%= user.fullname %>" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="email">E-posta</label>
+        <input type="email" class="form-control" id="email" name="email" value="<%= user.email %>" required>
+    </div>
+    <label class="form-label">Roller (yetkiler)</label>
+    <div class="mb-4">
+        <% roles.forEach(r => { %>
+            <div class="form-check">
+                <%# checkbox id'si ile label for'u aynı olmalı %>
+                <input class="form-check-input" type="checkbox" name="roles" value="<%= r.id %>" id="role_<%= r.id %>" <%= userRoleIds.includes(r.id) ? 'checked' : '' %>>
+                <label class="form-check-label" for="role_<%= r.id %>"><%= r.rolename %></label>
+            </div>
+        <% }) %>
+    </div>
+    <div>
+        <button class="btn btn-brand">Kaydet</button>
+        <a href="/admin/users" class="btn btn-link">Vazgeç</a>
+    </div>
+</form>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

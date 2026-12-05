@@ -1,0 +1,25 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4">Kullanıcılar</h1>
+<table class="table table-hover align-middle datatable">
+    <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Roller</th><th>Kayıt</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+        <% users.forEach(u => { %>
+            <tr>
+                <td><strong><%= u.fullname %></strong></td>
+                <td><%= u.email %></td>
+                <td><% u.roles.forEach(r => { %><span class="badge <%= r.rolename === 'admin' ? 'bg-danger' : 'bg-secondary' %> me-1"><%= r.rolename %></span><% }) %></td>
+                <td data-order="<%= new Date(u.createdAt).getTime() %>"><%= new Date(u.createdAt).toLocaleDateString('tr-TR') %></td>
+                <td class="text-end text-nowrap">
+                    <a href="/admin/users/<%= u.id %>" class="btn btn-sm btn-outline-brand"><i class="bi bi-pencil"></i></a>
+                    <form action="/admin/users/<%= u.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Kullanıcı silinsin mi?')">
+                        <%- include('../partials/csrf') %>
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

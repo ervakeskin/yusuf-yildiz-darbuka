@@ -1,0 +1,13 @@
+<%- include('../partials/admin-top') %>
+<a href="/admin/messages" class="small"><i class="bi bi-arrow-left"></i> Mesajlar</a>
+<div class="card card-dark p-4 mt-3" style="max-width: 760px">
+    <h4><%= msg.name %></h4>
+    <p class="small text-muted-2 mb-1"><i class="bi bi-envelope"></i> <a href="mailto:<%= msg.email %>"><%= msg.email %></a>
+        <% if (msg.phone) { %> &middot; <i class="bi bi-telephone"></i> <%= msg.phone %><% } %></p>
+    <p class="small text-muted-2"><%= new Date(msg.createdAt).toLocaleString('tr-TR') %></p>
+    <hr>
+    <p style="white-space: pre-wrap"><%= msg.message %></p>
+</div>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

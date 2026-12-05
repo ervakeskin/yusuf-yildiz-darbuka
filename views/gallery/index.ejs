@@ -1,0 +1,56 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1><%= activeAlbum ? activeAlbum.name : 'Galeri' %></h1>
+            <p class="text-muted-2 mb-0"><%= activeAlbum ? (activeAlbum.description || '') : 'Stüdyo, sahne ve eğitimlerden kareler' %></p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <%# Albüm filtreleri: linkler slug ile (/galeri/studyo-kayitlari) %>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a href="/galeri" class="btn btn-sm <%= !activeAlbum ? 'btn-brand' : 'btn-outline-brand' %>">Tümü</a>
+                <% (activeAlbum ? allAlbums : albums).forEach(al => { %>
+                    <a href="/galeri/<%= al.url %>" class="btn btn-sm <%= activeAlbum && activeAlbum.id === al.id ? 'btn-brand' : 'btn-outline-brand' %>"><%= al.name %></a>
+                <% }) %>
+            </div>
+
+            <% albums.forEach(album => { %>
+                <% if (!activeAlbum) { %><h3 class="font-display mt-4 mb-3"><a href="/galeri/<%= album.url %>" class="text-white text-decoration-none"><%= album.name %></a></h3><% } %>
+                <div class="row g-3">
+                    <% album.galleryImages.forEach(img => { %>
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <a class="gallery-item" data-bs-toggle="modal" data-bs-target="#lightbox" data-src="<%= img.image %>" data-caption="<%= img.caption || '' %>">
+                                <img src="<%= img.image %>" alt="<%= img.caption || album.name %>" loading="lazy">
+                            </a>
+                        </div>
+                    <% }) %>
+                    <% if (!album.galleryImages.length) { %><p class="text-muted-2">Bu albümde henüz resim yok.</p><% } %>
+                </div>
+            <% }) %>
+        </div>
+    </section>
+
+    <!-- Lightbox (Bootstrap modal) -->
+    <div class="modal fade" id="lightbox" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content bg-black border-0">
+                <div class="modal-header border-0"><h6 class="modal-title" id="lightboxCaption"></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-0 text-center"><img id="lightboxImg" src="" class="img-fluid" alt=""></div>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+<script>
+    // Tıklanan resmin adresini modal içindeki <img>'e aktarır
+    document.getElementById('lightbox').addEventListener('show.bs.modal', (e) => {
+        const a = e.relatedTarget;
+        document.getElementById('lightboxImg').src = a.dataset.src;
+        document.getElementById('lightboxCaption').textContent = a.dataset.caption;
+    });
+</script>
+</body>
+</html>

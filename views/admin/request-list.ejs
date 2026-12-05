@@ -1,0 +1,28 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4">Ders Talepleri</h1>
+<table class="table table-hover align-middle datatable">
+    <thead><tr><th>Öğrenci</th><th>Seviye</th><th>Uygun zaman</th><th>Not</th><th>Tarih</th><th>Durum</th></tr></thead>
+    <tbody>
+        <% requests.forEach(r => { %>
+            <tr>
+                <td><%= r.user ? r.user.fullname : '-' %><div class="small text-muted-2"><%= r.user ? r.user.email : '' %></div></td>
+                <td><%= r.level %></td>
+                <td><%= r.preferredTime %></td>
+                <td class="small"><%= r.note %></td>
+                <td data-order="<%= new Date(r.createdAt).getTime() %>"><%= new Date(r.createdAt).toLocaleDateString('tr-TR') %></td>
+                <td>
+                    <form action="/admin/requests/<%= r.id %>/status" method="POST" class="d-flex gap-1">
+                        <%- include('../partials/csrf') %>
+                        <select name="status" class="form-select form-select-sm" style="width: auto">
+                            <% ['Beklemede', 'Onaylandı', 'Reddedildi'].forEach(s => { %><option <%= r.status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+                        </select>
+                        <button class="btn btn-sm btn-brand"><i class="bi bi-check-lg"></i></button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

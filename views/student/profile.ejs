@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <div class="container">
+        <div class="card card-dark p-4 p-md-5 my-5 mx-auto" style="max-width: 620px">
+            <h1 class="mb-4">Profilim</h1>
+            <%- include('../partials/message') %>
+            <%- include('../partials/errors') %>
+            <form action="/ogrenci/profil" method="POST">
+                <%- include('../partials/csrf') %>
+                <div class="mb-3">
+                    <label class="form-label">E-posta</label>
+                    <input class="form-control" value="<%= user.email %>" disabled>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="fullname">Ad Soyad</label>
+                    <input class="form-control" id="fullname" name="fullname" value="<%= user.fullname %>" required>
+                </div>
+                <h5 class="font-display">Şifre Değiştir <small class="text-muted-2 fs-6">(isteğe bağlı)</small></h5>
+                <div class="mb-3">
+                    <input type="password" class="form-control" name="currentPassword" placeholder="Mevcut şifre">
+                </div>
+                <div class="mb-4">
+                    <input type="password" class="form-control" name="newPassword" placeholder="Yeni şifre (en az 6 karakter)">
+                </div>
+                <button class="btn btn-brand">Kaydet</button>
+            </form>
+        </div>
+    </div>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

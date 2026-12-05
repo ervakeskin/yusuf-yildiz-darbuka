@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1>İletişim</h1>
+            <p class="text-muted-2 mb-0">Ders, iş birliği veya sorularınız için yazın</p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-7">
+                    <%- include('partials/message') %>
+                    <%- include('partials/errors') %>
+                    <%# Form POST /iletisim -> controllers/contact.js post_contact %>
+                    <form action="/iletisim" method="POST" class="card card-dark p-4">
+                        <%- include('partials/csrf') %>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="name">Ad Soyad</label>
+                                <input class="form-control" id="name" name="name" value="<%= values.name || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">E-posta</label>
+                                <input type="email" class="form-control" id="email" name="email" value="<%= values.email || '' %>" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="phone">Telefon (isteğe bağlı)</label>
+                                <input class="form-control" id="phone" name="phone" value="<%= values.phone || '' %>">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="message">Mesajınız</label>
+                                <textarea class="form-control" id="message" name="message" rows="5" required><%= values.message || '' %></textarea>
+                            </div>
+                            <div class="col-12"><button class="btn btn-brand px-4">Gönder</button></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card card-dark p-4 h-100">
+                        <h4 class="font-display">Bağlantılar</h4>
+                        <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener" class="d-flex align-items-center gap-3 py-3 text-decoration-none text-white border-bottom border-secondary">
+                            <i class="bi bi-whatsapp fs-3 text-success"></i><div><strong>Online Darbuka Dersleri WhatsApp Hattı</strong><div class="small text-muted-2"><%= site.whatsappText %></div></div>
+                        </a>
+                        <a href="<%= site.instagram %>" target="_blank" rel="noopener" class="d-flex align-items-center gap-3 py-3 text-decoration-none text-white border-bottom border-secondary">
+                            <i class="bi bi-instagram fs-3 text-brand"></i><div><strong>Instagram</strong><div class="small text-muted-2">@yusufyildizmusic</div></div>
+                        </a>
+                        <a href="<%= site.instagramEdu %>" target="_blank" rel="noopener" class="d-flex align-items-center gap-3 py-3 text-decoration-none text-white border-bottom border-secondary">
+                            <i class="bi bi-mortarboard fs-3 text-brand"></i><div><strong>Eğitim Hesabı</strong><div class="small text-muted-2">@onlinedarbukadersleri</div></div>
+                        </a>
+                        <a href="<%= site.youtube %>" target="_blank" rel="noopener" class="d-flex align-items-center gap-3 py-3 text-decoration-none text-white border-bottom border-secondary">
+                            <i class="bi bi-youtube fs-3 text-danger"></i><div><strong>YouTube Kanalım</strong><div class="small text-muted-2">@yusufyildizmusic</div></div>
+                        </a>
+                        <a href="<%= site.tiktok %>" target="_blank" rel="noopener" class="d-flex align-items-center gap-3 py-3 text-decoration-none text-white">
+                            <i class="bi bi-tiktok fs-3"></i><div><strong>TikTok</strong><div class="small text-muted-2">@yusufyildizmusic</div></div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>
