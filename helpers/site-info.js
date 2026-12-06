@@ -3,7 +3,8 @@
 // (Aralık 2026 itibarıyla). Video kapakları i.ytimg.com'dan, fotoğraflar Instagram'dan alınıp
 // public/img/foto klasörüne kaydedildi.
 module.exports = {
-    name: 'Yusuf Yıldız',
+    brand: 'Online Darbuka Dersleri',   // sitenin adı (logo, sekme başlığı)
+    name: 'Yusuf Yıldız',               // eğitmen
     title: 'Grafik Tasarımcı | Darbuka Eğitmeni',
     channelMotto: 'Kendince yazar, söyler veya yorumlar.',
     businessEmail: 'yusufyildizinfo@gmail.com',      // YouTube "Reklam ve iş birliği için"

@@ -6,7 +6,7 @@ const { Announcement, GalleryAlbum } = require('../models');
 
 const staticPages = [
     { loc: '/', title: 'Ana Sayfa' },
-    { loc: '/hakkinda', title: 'Hakkımda' },
+    { loc: '/egitmen', title: 'Eğitmen' },
     { loc: '/online-egitim', title: 'Online Darbuka Eğitimi' },
     { loc: '/duyurular', title: 'Duyurular & Haberler' },
     { loc: '/galeri', title: 'Galeri' },

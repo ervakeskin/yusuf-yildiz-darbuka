@@ -9,7 +9,8 @@
         ['Duyuru', stats.announcements, 'megaphone', '/admin/announcements'],
         ['Galeri resmi', stats.images, 'images', '/admin/gallery'],
         ['Okunmamış mesaj', stats.unreadMessages, 'envelope', '/admin/messages'],
-        ['Bekleyen talep', stats.pendingRequests, 'calendar-check', '/admin/requests']
+        ['Bekleyen talep', stats.pendingRequests, 'calendar-check', '/admin/requests'],
+        ['İncelenecek ödev', stats.pendingHomeworks, 'camera-video', '/admin/homeworks']
     ].forEach(([label, value, icon, href]) => { %>
         <div class="col-6 col-md-3">
             <a href="<%= href %>" class="card card-dark p-3 text-decoration-none d-flex flex-row align-items-center gap-3">

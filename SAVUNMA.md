@@ -237,6 +237,25 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 ---
 
+## 10.1 Ödev Videosu Sistemi (öğrenci yükler, eğitmen izler)
+
+**Akış:** Öğrenci `/ogrenci/odevler/yeni` formundan video seçer → `POST /ogrenci/odevler/yeni?_csrf=...` → `controllers/homework.js → post_create` → multer (`helpers/video-storage.js`) dosyayı **storage/odevler** klasörüne yazar → `Homework` tablosuna kayıt (`models/homework.js`) → admin `/admin/homeworks`'te izler, geri bildirim yazar → öğrenci "İncelendi" ve yorumu görür.
+
+| Soru | Cevap / dosya |
+|---|---|
+| Video nerede saklanıyor? | Sunucunun diskinde `storage/odevler/`. Veritabanında sadece dosya adı, boyut, tarih tutulur (video DB'ye konmaz, DB şişmesin). |
+| Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
+| Video nasıl oynatılıyor? | `res.sendFile` HTTP **Range** isteğini destekler (206 Partial Content) → video tamamı inmeden oynar, ileri sarılabilir. `<video src="/ogrenci/odevler/1/video">` |
+| Ne kadar saklanıyor? | `.env` → `ODEV_SAKLAMA_GUN=30`. Kayıtta `expiresAt = şimdi + 30 gün`. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** süresi dolanların dosyasını ve kaydını siler; ayrıca kaydı olmayan "sahipsiz" dosyaları da temizler. |
+| Disk dolmasın diye? | `ODEV_MAX_MB=200` (multer `limits.fileSize`), `ODEV_OGRENCI_LIMIT=5` (öğrenci başına aktif ödev; kota dosya yazılmadan **önce** kontrol edilir) + süre dolunca silme. Admin listesinde toplam kullanılan MB görünür. |
+| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
+| CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
+| Hata olursa dosya? | Doğrulama hatasında (ör. boş başlık) yüklenen dosya hemen silinir (`deleteVideo`). |
+| Yükleme yüzdesi? | `views/student/homework-form.ejs` içindeki script formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
+| Canlıda (hosting) depolama? | Bkz. `YAYINLAMA.md` bölüm 7: hosting paketinin disk kotası yeterliyse aynı klasör kullanılır; büyürse sadece `helpers/video-storage.js` değiştirilerek bulut depolamaya (S3 / Cloudflare R2) geçilir. |
+
+---
+
 ## 11. Diğer güvenlik/kalite noktaları
 
 | Konu | Nerede |
@@ -264,6 +283,8 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | İletişim | `GET/POST /iletisim` | `contact.*` | `values`, `errors` | `contact.ejs` |
 | Giriş | `POST /auth/login` (GET → `/?login=1`'e yönlendirir) | `auth.post_login` | `rememberEmail`, `loginError`, `loginReturnUrl` (res.locals) | `partials/nav.ejs` (açılır menü) |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
+| Ödevlerim | `GET/POST /ogrenci/odevler(/yeni)` | `homework.*` | `homeworks`, `config` (süre/limit) | `student/homework-*.ejs` |
+| Ödev videosu | `GET /ogrenci/odevler/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
 
@@ -311,7 +332,7 @@ C: Ayrıntılar `YAYINLAMA.md`'de. Kısaca: hosting kodun çalıştığı sunucu
 C: Evet: `models/` (Sequelize modelleri), `views/` (EJS), `controllers/`. Route'lar URL'yi controller'a bağlar, middleware'ler araya girer. Bkz. bölüm 0.1.
 
 **S: Frontend'i nereden aldın?**
-C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; fotoğraflar Yusuf Yıldız'ın YouTube/Instagram sayfalarından alınıp `public/img/foto` klasörüne kondu; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
+C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; eğitmen fotoğrafları ve afişler kendisinden alındı, video kapakları YouTube'dan; hepsi `public/img/foto` klasöründe. Sitenin adı "Online Darbuka Dersleri", eğitmen Yusuf Yıldız `/egitmen` sayfasında; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
 
 ---
 
@@ -326,3 +347,4 @@ C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dos
 7. Çıkış → admin girişi (beni hatırla işaretli) → F12'de cookie süresi 30 gün.
 8. Admin: slider ekle → ana sayfada göründü. Duyuru ekle (Türkçe başlık) → slug oluştu. Galeriye resim yükle. Ders talebini onayla → öğrenci panelinde "Onaylandı".
 9. F12 → formdaki `_csrf` input'unu sil → gönder → 403 (CSRF).
+10. Öğrenci: Ödevlerim → video yükle (ilerleme çubuğu) → listede oynat, "30 gün kaldı". Admin: Ödevler → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/99/video` → 404.

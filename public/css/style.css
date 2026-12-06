@@ -109,7 +109,7 @@ table.dataTable { color: #e4e4e7; }
 /* Dar ekranda (tablet) menü sığsın */
 @media (min-width: 768px) and (max-width: 991.98px) {
     .navbar .nav-link { padding-left: .45rem !important; padding-right: .45rem !important; font-size: .9rem; }
-    .navbar-brand { font-size: 1.4rem; }
+    .navbar-brand { font-size: 1.3rem; letter-spacing: 1px; }
 }
 
 /* Admin yan menüsü sadece geniş ekranda sabit kalsın; dar ekranda tablonun ÜSTÜNE binip butonları kapatıyordu */
@@ -144,3 +144,8 @@ table.dataTable { color: #e4e4e7; }
     .section { padding: 50px 0; }
 }
 .hero-carousel .carousel-item img { filter: brightness(.42); }
+
+/* Çok dar telefonlarda logo ve menü butonu aynı satırda kalsın */
+@media (max-width: 420px) {
+    .navbar .navbar-brand { font-size: 1.1rem; letter-spacing: .5px; margin-right: .5rem; }
+}

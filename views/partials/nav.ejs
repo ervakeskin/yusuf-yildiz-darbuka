@@ -1,13 +1,13 @@
 <%# Menü, res.locals'tan gelen isAuth / isAdmin değerlerine göre değişir (middlewares/locals.js) %>
 <nav class="navbar navbar-expand-md sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">YUSUF <span>YILDIZ</span></a>
+        <a class="navbar-brand" href="/">ONLINE DARBUKA <span>DERSLERİ</span></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto">
-                <% const links = [['/', 'Ana Sayfa'], ['/hakkinda', 'Hakkımda'], ['/online-egitim', 'Eğitim'], ['/duyurular', 'Duyurular'], ['/galeri', 'Galeri'], ['/iletisim', 'İletişim']]; %>
+                <% const links = [['/', 'Ana Sayfa'], ['/egitmen', 'Eğitmen'], ['/online-egitim', 'Eğitim'], ['/duyurular', 'Duyurular'], ['/galeri', 'Galeri'], ['/iletisim', 'İletişim']]; %>
                 <% links.forEach(([href, text]) => { %>
                     <li class="nav-item">
                         <a class="nav-link <%= (href === '/' ? currentPath === '/' : currentPath.startsWith(href)) ? 'active' : '' %>" href="<%= href %>"><%= text %></a>

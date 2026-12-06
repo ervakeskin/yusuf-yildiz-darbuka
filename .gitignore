@@ -4,3 +4,5 @@ data/*.sqlite
 public/uploads/*
 !public/uploads/.gitkeep
 .claude/
+storage/odevler/*
+!storage/odevler/.gitkeep

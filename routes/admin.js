@@ -15,6 +15,7 @@ const gallery = require('../controllers/admin/gallery');
 const material = require('../controllers/admin/material');
 const user = require('../controllers/admin/user');
 const message = require('../controllers/admin/message');
+const homework = require('../controllers/admin/homework');
 
 router.use(isAuth, isAdmin);
 
@@ -65,5 +66,13 @@ router.get('/messages/:id', message.message_detail);
 router.post('/messages/:id/delete', message.message_delete);
 router.get('/requests', message.requests);
 router.post('/requests/:id/status', message.request_status);
+
+
+// Öğrenci ödev videoları
+router.get('/homeworks', homework.list);
+router.get('/homeworks/:id', homework.detail);
+router.get('/homeworks/:id/video', homework.video);
+router.post('/homeworks/:id/feedback', homework.post_feedback);
+router.post('/homeworks/:id/delete', homework.post_delete);
 
 module.exports = router;

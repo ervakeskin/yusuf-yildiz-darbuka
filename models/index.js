@@ -11,6 +11,7 @@ const LessonMaterial = require('./lesson-material');
 const LessonRequest = require('./lesson-request');
 const ContactMessage = require('./contact-message');
 const Visit = require('./visit');
+const Homework = require('./homework');
 
 // Kullanıcı <-> Rol: çoka-çok. Ara tablo "userRoles" otomatik oluşur (userId, roleId).
 // Böylece user.getRoles(), user.addRole(), role.getUsers() gibi metotlar gelir.
@@ -25,7 +26,11 @@ GalleryImage.belongsTo(GalleryAlbum, { foreignKey: 'albumId' });
 User.hasMany(LessonRequest, { foreignKey: 'userId', onDelete: 'CASCADE' });
 LessonRequest.belongsTo(User, { foreignKey: 'userId' });
 
+// Kullanıcı 1 - N Ödev videosu
+User.hasMany(Homework, { foreignKey: 'userId', onDelete: 'CASCADE' });
+Homework.belongsTo(User, { foreignKey: 'userId' });
+
 module.exports = {
     sequelize, User, Role, Slider, Announcement, GalleryAlbum, GalleryImage,
-    LessonMaterial, LessonRequest, ContactMessage, Visit
+    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework
 };

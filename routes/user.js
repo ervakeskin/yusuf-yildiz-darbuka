@@ -10,7 +10,8 @@ const contact = require('../controllers/contact');
 const sitemap = require('../controllers/sitemap');
 
 router.get('/', home.index);
-router.get('/hakkinda', home.about);
+router.get('/egitmen', home.about);
+router.get('/hakkinda', (req, res) => res.redirect(301, '/egitmen')); // eski adres -> kalıcı yönlendirme
 router.get('/online-egitim', home.education);
 
 router.get('/duyurular', announcement.list);

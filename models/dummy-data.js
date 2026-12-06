@@ -39,7 +39,7 @@ async function populate() {
         {
             title: 'Ritmi Ezberleme, Hisset',
             subtitle: 'Doğru teknikle ve keyif alarak çalmayı öğren.',
-            image: '/img/foto/yusuf-renkli.jpg', buttonText: 'Hakkımda', link: '/hakkinda', order: 2
+            image: '/img/foto/yusuf-renkli.jpg', buttonText: 'Eğitmen', link: '/egitmen', order: 2
         },
         {
             title: 'Ücretsiz Tanışma Görüşmesi',
@@ -69,13 +69,12 @@ async function populate() {
     });
 
     // --- Galeri ---
-    // Albüm 1: YouTube'daki en popüler videoların kapakları, Albüm 2: Instagram fotoğrafları
+    // Albüm 1: YouTube'daki en popüler videoların kapakları, Albüm 2: eğitmen fotoğrafları ve ders afişleri
     const album1 = await GalleryAlbum.create({ name: 'Stüdyo Kayıtları', description: 'YouTube kanalındaki en çok izlenen darbuka cover çekimlerinden' });
-    const album2 = await GalleryAlbum.create({ name: 'Fotoğraflar', description: 'Instagram @yusufyildizmusic paylaşımlarından' });
+    const album2 = await GalleryAlbum.create({ name: 'Fotoğraflar', description: 'Eğitmen fotoğrafları ve ders afişleri' });
     const site = require('../helpers/site-info');
     await GalleryImage.bulkCreate([
         ...site.popularVideos.map(v => ({ image: v.image, caption: v.title, albumId: album1.id })),
-        ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ image: `/img/foto/ig-${n}.jpg`, caption: 'Yusuf Yıldız', albumId: album2.id })),
         { image: '/img/foto/yusuf-renkli.jpg', caption: 'Yusuf Yıldız ve darbukası', albumId: album2.id },
         { image: '/img/foto/yusuf-siyah-beyaz.jpg', caption: 'Yusuf Yıldız', albumId: album2.id },
         { image: '/img/foto/yusuf-cerceve.jpg', caption: 'Online Darbuka Dersleri', albumId: album2.id },

@@ -13,6 +13,7 @@ const csurf = require('csurf');
 
 const { sequelize } = require('./models');
 const populate = require('./models/dummy-data');
+const { startHomeworkCleanup } = require('./helpers/homework-cleanup');
 
 const locals = require('./middlewares/locals');
 const visitorCounter = require('./middlewares/visitor-counter');
@@ -100,6 +101,7 @@ app.use(errorHandler);
         await sequelize.sync();
         await sessionStore.sync();
         await populate();
+        startHomeworkCleanup();   // süresi dolan ödev videolarını siler (helpers/homework-cleanup.js)
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Sunucu çalışıyor: http://localhost:${port}`));
     } catch (err) {

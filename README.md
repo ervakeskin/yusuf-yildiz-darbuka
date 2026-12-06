@@ -1,6 +1,6 @@
-# Yusuf Yıldız – Online Darbuka Dersleri
+# Online Darbuka Dersleri
 
-MYAZ470 İnternet ve Web Programlama dersi projesi. Darbuka sanatçısı ve eğitmeni Yusuf Yıldız için tanıtım, online eğitim ve iletişim sitesi.
+MYAZ470 İnternet ve Web Programlama dersi projesi. Online darbuka eğitimi sitesi (eğitmen: Yusuf Yıldız): tanıtım, öğrenci paneli, ödev videosu yükleme ve iletişim.
 
 **Teknolojiler:** Node.js, Express, EJS, Sequelize (SQLite / SQL Server), express-session + connect-session-sequelize, bcrypt, csurf, multer, slugify, Bootstrap 5, CKEditor, DataTables.
 
@@ -29,6 +29,7 @@ npm start                # http://localhost:3000
 | Admin panel & yetkilendirme | `routes/admin.js`, `middlewares/is-auth.js`, `is-admin.js`, `controllers/auth.js` |
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
+| Ödev videoları (ek) | `controllers/homework.js`, `helpers/video-storage.js`, `helpers/homework-cleanup.js` – `storage/odevler`, 30 gün saklama |
 | Beni hatırla | `controllers/auth.js → post_login`, giriş formu `views/partials/nav.ejs` |
 
 Ayrıntılı açıklamalar ve olası sorular: [SAVUNMA.md](SAVUNMA.md)

@@ -26,7 +26,7 @@ exports.index = async (req, res, next) => {
 };
 
 exports.about = (req, res) => {
-    res.render('about', { title: 'Hakkımda', site });
+    res.render('about', { title: 'Eğitmen: Yusuf Yıldız', site });
 };
 
 exports.education = (req, res) => {

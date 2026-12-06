@@ -1,7 +1,7 @@
 // ADMIN ANA SAYFA (istatistikler)
 const { Op } = require('sequelize');
 const {
-    User, Announcement, GalleryImage, ContactMessage, LessonRequest, Visit, Slider
+    User, Announcement, GalleryImage, ContactMessage, LessonRequest, Visit, Slider, Homework
 } = require('../../models');
 
 exports.index = async (req, res, next) => {
@@ -26,7 +26,8 @@ exports.index = async (req, res, next) => {
                 images: await GalleryImage.count(),
                 sliders: await Slider.count(),
                 unreadMessages: await ContactMessage.count({ where: { isRead: false } }),
-                pendingRequests: await LessonRequest.count({ where: { status: 'Beklemede' } })
+                pendingRequests: await LessonRequest.count({ where: { status: 'Beklemede' } }),
+                pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor' } })
             },
             chart
         });

@@ -94,7 +94,19 @@ Natro, Turhost, Güzel Hosting gibi firmaların **"Node.js destekli"** paketleri
 - **Nameserver değiştirmek:** Domainin TÜM DNS yönetimini hosting firmasına devredersin. cPanel hosting'de en kolayı budur.
 - **A / CNAME kaydı eklemek:** Nameserver registrar'da kalır, sadece "bu isim şu adrese gitsin" kaydı eklersin. Render/VPS'te kullanılır.
 
-## 7. Kontrol
+## 7. Ödev videoları için depolama
+
+Öğrenci videoları `storage/odevler` klasörüne yazılır (`helpers/video-storage.js`). Canlıda dikkat edilecekler:
+
+| Konu | Ne yapılır |
+|---|---|
+| Disk kotası | Hosting paketindeki disk (ör. 10–50 GB) videolar için yeterli olmalı. Kabaca: 20 öğrenci × 5 video × 100 MB ≈ 10 GB. `.env`'deki `ODEV_MAX_MB`, `ODEV_OGRENCI_LIMIT`, `ODEV_SAKLAMA_GUN` ile kontrol edilir. |
+| Kalıcı disk | cPanel ve VPS'te disk kalıcıdır. Render ücretsiz planda **değildir** (yeniden başlatmada videolar silinir) → ücretli "Persistent Disk" eklenmeli. |
+| Yükleme boyutu | Nginx kullanılıyorsa `client_max_body_size 250M;` eklenmeli (varsayılan 1 MB, büyük videoyu reddeder). cPanel'de PHP değil Node çalıştığı için limit uygulamadadır. |
+| Yedek | `storage/odevler` ve veritabanı birlikte yedeklenmeli. Videolar zaten 30 günde silindiği için yedek boyutu sınırlı kalır. |
+| Büyürse | Disk yetmezse videolar bulut nesne depolamaya (Amazon S3, Cloudflare R2, Backblaze B2) taşınır. Sadece `helpers/video-storage.js` (multer storage) ve video gönderen fonksiyon değişir; model, route ve view'lar aynı kalır. |
+
+## 8. Kontrol
 
 - `nslookup yusufyildiz.com.tr` → doğru IP dönüyor mu?
 - `https://domain/sitemap.xml` → linkler canlı domain ile başlıyor mu? (sitemap adresi istek gelen host'tan üretilir: `controllers/sitemap.js`)

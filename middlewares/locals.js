@@ -2,7 +2,7 @@
 // res.locals'a yazılan her değer, res.render ile çizilen TÜM .ejs sayfalarında
 // doğrudan kullanılabilir. Böylece her controller'da tekrar tekrar göndermeyiz.
 // Örn: nav.ejs içinde <% if (isAuth) { %> ile giriş yapan kişiye farklı menü gösterilir.
-// "/admin/sliders/3" -> "/admin/sliders", "/hakkinda" -> "/", "/" -> null (geri butonu yok)
+// "/admin/sliders/3" -> "/admin/sliders", "/egitmen" -> "/", "/" -> null (geri butonu yok)
 function parentPath(path) {
     if (path === '/') return null;
     const parts = path.replace(/\/+$/, '').split('/').filter(Boolean);
