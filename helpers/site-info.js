@@ -7,6 +7,7 @@ module.exports = {
     title: 'Grafik Tasarımcı | Darbuka Eğitmeni',
     channelMotto: 'Kendince yazar, söyler veya yorumlar.',
     businessEmail: 'yusufyildizinfo@gmail.com',      // YouTube "Reklam ve iş birliği için"
+    eduEmail: 'onlinedarbukadersleri@gmail.com',       // ders / kayıt iletişimi
     location: 'Türkiye',
     youtubeSince: '26 Ekim 2014',
     whatsapp: '905376887699',

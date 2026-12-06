@@ -39,12 +39,12 @@ async function populate() {
         {
             title: 'Ritmi Ezberleme, Hisset',
             subtitle: 'Doğru teknikle ve keyif alarak çalmayı öğren.',
-            image: '/img/foto/ig-1.jpg', buttonText: 'Hakkımda', link: '/hakkinda', order: 2
+            image: '/img/foto/yusuf-renkli.jpg', buttonText: 'Hakkımda', link: '/hakkinda', order: 2
         },
         {
             title: 'Ücretsiz Tanışma Görüşmesi',
             subtitle: 'Kayıt öncesi seviyeni belirleyelim, yol haritanı birlikte çizelim.',
-            image: '/img/foto/yt-nxhu-JOyW8Y.jpg', buttonText: 'İletişime Geç', link: '/iletisim', order: 3
+            image: '/img/foto/yusuf-siyah-beyaz.jpg', buttonText: 'İletişime Geç', link: '/iletisim', order: 3
         }
     ]);
 
@@ -53,7 +53,7 @@ async function populate() {
         title: 'Aralık Dönemi Birebir Ders Kayıtları Başladı',
         summary: 'Aralık dönemi için birebir online darbuka dersi kontenjanları açıldı.',
         content: '<p>Aralık dönemi için birebir online darbuka dersi kayıtlarımız başladı. Kontenjan sınırlıdır.</p><p>Kayıt öncesi <strong>ücretsiz tanışma görüşmesi</strong> ile seviyenizi belirliyoruz.</p>',
-        image: '/img/foto/ig-1.jpg'
+        image: '/img/foto/afis-egitim-modeli.jpg'
     });
     await Announcement.create({
         title: 'Yeni Video: Çiftetelli 2027 Versiyon – Darbuka Cover',
@@ -76,7 +76,11 @@ async function populate() {
     await GalleryImage.bulkCreate([
         ...site.popularVideos.map(v => ({ image: v.image, caption: v.title, albumId: album1.id })),
         ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ image: `/img/foto/ig-${n}.jpg`, caption: 'Yusuf Yıldız', albumId: album2.id })),
-        { image: '/img/foto/profil-buyuk.jpg', caption: 'Online Darbuka Dersleri', albumId: album2.id }
+        { image: '/img/foto/yusuf-renkli.jpg', caption: 'Yusuf Yıldız ve darbukası', albumId: album2.id },
+        { image: '/img/foto/yusuf-siyah-beyaz.jpg', caption: 'Yusuf Yıldız', albumId: album2.id },
+        { image: '/img/foto/yusuf-cerceve.jpg', caption: 'Online Darbuka Dersleri', albumId: album2.id },
+        { image: '/img/foto/afis-yusuf-yildiz.jpg', caption: 'Online Darbuka Dersleri – Yusuf Yıldız', albumId: album2.id },
+        { image: '/img/foto/afis-egitim-modeli.jpg', caption: 'Online Darbuka Dersleri – Eğitim Modeli', albumId: album2.id }
     ]);
 
     // --- Öğrenci materyalleri ---

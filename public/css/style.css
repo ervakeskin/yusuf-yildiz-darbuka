@@ -118,6 +118,8 @@ table.dataTable { color: #e4e4e7; }
 }
 
 .about-photo { max-width: 340px; width: 100%; }
+.profile-img { object-position: center 20%; }
+.poster-photo { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; width: 100%; }
 
 /* Dar ekranda admin menüsü yatay butonlar halinde (dikeyde çok yer kaplıyordu) */
 @media (max-width: 991.98px) {

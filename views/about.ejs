@@ -11,7 +11,7 @@
         <div class="container">
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-4 text-center">
-                    <img src="/img/foto/profil-buyuk.jpg" alt="Yusuf Yıldız" class="img-fluid about-photo">
+                    <img src="/img/foto/yusuf-cerceve.jpg" alt="Yusuf Yıldız" class="img-fluid about-photo rounded-4">
                     <div class="social mt-4">
                         <a href="<%= site.instagram %>" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
                         <a href="<%= site.youtube %>" target="_blank" rel="noopener"><i class="bi bi-youtube"></i></a>
@@ -27,7 +27,9 @@
                     <p class="text-muted-2">Instagram'da <strong class="text-white">108 bin takipçi</strong> ile paylaşımlarımı sürdürüyorum. Eğitimlerim için ayrıca <a href="<%= site.instagramEdu %>" target="_blank" rel="noopener">@onlinedarbukadersleri</a> hesabını yönetiyorum. Grafik tasarımcılık geçmişim sayesinde video kapaklarımı ve eğitim görsellerimi kendim hazırlıyorum.</p>
                     <ul class="list-unstyled small text-muted-2 mt-3">
                         <li><i class="bi bi-geo-alt text-brand me-2"></i><%= site.location %></li>
-                        <li><i class="bi bi-envelope text-brand me-2"></i>Reklam ve iş birliği: <a href="mailto:<%= site.businessEmail %>"><%= site.businessEmail %></a></li>
+                        <li><i class="bi bi-envelope text-brand me-2"></i>Ders ve kayıt: <a href="mailto:<%= site.eduEmail %>"><%= site.eduEmail %></a></li>
+                        <li><i class="bi bi-whatsapp text-brand me-2"></i>WhatsApp: <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener"><%= site.whatsappText %></a></li>
+                        <li><i class="bi bi-briefcase text-brand me-2"></i>Reklam ve iş birliği: <a href="mailto:<%= site.businessEmail %>"><%= site.businessEmail %></a></li>
                     </ul>
                     <div class="row g-3 mt-3">
                         <% site.stats.forEach(s => { %>
@@ -41,6 +43,16 @@
         </div>
     </section>
     <section class="section bg-2">
+        <div class="container">
+            <h2 class="section-title mb-4">Online Darbuka Dersleri</h2>
+            <div class="row g-4">
+                <div class="col-md-4"><img src="/img/foto/afis-yusuf-yildiz.jpg" alt="Online Darbuka Dersleri - Yusuf Yıldız" class="img-fluid rounded-4"></div>
+                <div class="col-md-4"><img src="/img/foto/yusuf-siyah-beyaz.jpg" alt="Yusuf Yıldız siyah beyaz portre" class="img-fluid rounded-4 poster-photo"></div>
+                <div class="col-md-4"><img src="/img/foto/afis-egitim-modeli.jpg" alt="Online Darbuka Dersleri - Eğitim Modeli" class="img-fluid rounded-4"></div>
+            </div>
+        </div>
+    </section>
+    <section class="section">
         <div class="container">
             <h2 class="section-title mb-4">Çaldığım Enstrümanlar</h2>
             <div class="row g-3">
