@@ -17,6 +17,7 @@ const user = require('../controllers/admin/user');
 const message = require('../controllers/admin/message');
 const homework = require('../controllers/admin/homework');
 const lead = require('../controllers/admin/lead');
+const assignment = require('../controllers/admin/assignment');
 
 router.use(isAuth, isAdmin);
 
@@ -71,6 +72,16 @@ router.post('/requests/:id/status', message.request_status);
 
 
 // Öğrenci ödev videoları
+// Ödev verme (şarkı listesi, hedef öğrenciler) ve teslimler
+router.get('/assignments', assignment.list);
+router.get('/assignments/create', assignment.get_create);
+router.post('/assignments/create', assignment.post_create);
+router.get('/assignments/:id', assignment.detail);
+router.get('/assignments/:id/edit', assignment.get_edit);
+router.post('/assignments/:id/edit', assignment.post_edit);
+router.post('/assignments/:id/delete', assignment.post_delete);
+
+// Teslim edilen videolar
 router.get('/homeworks', homework.list);
 router.get('/homeworks/:id', homework.detail);
 router.get('/homeworks/:id/video', homework.video);

@@ -1,8 +1,9 @@
 <%- include('../partials/admin-top') %>
 <h1 class="mb-1"><%= hw.title %></h1>
+<% if (hw.assignment) { %><p class="mb-1"><a href="/admin/assignments/<%= hw.assignment.id %>"><i class="bi bi-arrow-left"></i> <%= hw.assignment.title %></a> · <i class="bi bi-music-note"></i> <%= hw.song || 'Genel' %></p><% } %>
 <p class="small text-muted-2 mb-4">
     <%= hw.user ? hw.user.fullname + ' (' + hw.user.email + ')' : '-' %> ·
-    <%= new Date(hw.createdAt).toLocaleString('tr-TR') %> · <%= hw.sizeMb %> MB · abonelik: <%= hw.sub.label %> · <%= hw.expiresOn.toLocaleDateString('tr-TR') %> tarihinde silinecek
+    <%= new Date(hw.createdAt).toLocaleString('tr-TR') %> · <%= hw.sizeMb %> MB<% if (hw.originalSize) { %> (orijinal <%= (hw.originalSize / 1048576).toFixed(0) %> MB, otomatik sıkıştırıldı)<% } else if (hw.videoStatus === 'İşleniyor') { %> (sıkıştırılıyor)<% } %> · abonelik: <%= hw.sub.label %> · <%= hw.expiresOn.toLocaleDateString('tr-TR') %> tarihinde silinecek
 </p>
 <div class="row g-4">
     <div class="col-xl-7">

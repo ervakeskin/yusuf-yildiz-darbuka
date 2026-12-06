@@ -8,3 +8,5 @@ storage/odevler/*
 !storage/odevler/.gitkeep
 storage/tmp/*
 !storage/tmp/.gitkeep
+storage/islem/*
+!storage/islem/.gitkeep

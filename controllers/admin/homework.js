@@ -1,10 +1,13 @@
-// ADMIN: ÖĞRENCİ ÖDEVLERİ  (/admin/homeworks)  - eğitmen videoları izler, geri bildirim yazar
-const { Homework, User, Role } = require('../../models');
+// ADMIN: TESLİMLER  (/admin/homeworks)  - eğitmen videoları izler, geri bildirim yazar
+const { Homework, User, Role, Assignment } = require('../../models');
 const storage = require('../../helpers/video-storage');
 const subscription = require('../../helpers/subscription');
 const { decorate } = require('../homework');
 
-const withUser = { model: User, attributes: ['id', 'fullname', 'email', 'subscriptionEnd'], include: Role };
+const withUser = [
+    { model: User, attributes: ['id', 'fullname', 'email', 'subscriptionEnd'], include: Role },
+    { model: Assignment, attributes: ['id', 'title'] }
+];
 
 exports.list = async (req, res, next) => {
     try {
@@ -16,7 +19,7 @@ exports.list = async (req, res, next) => {
         });
         const totalMb = list.reduce((t, h) => t + Number(h.sizeMb), 0).toFixed(1);
         res.render('admin/homework-list', {
-            title: 'Öğrenci Ödevleri', homeworks: list, totalMb,
+            title: 'Teslimler', homeworks: list, totalMb,
             config: { ...storage.config, ...subscription.config }
         });
     } catch (err) {

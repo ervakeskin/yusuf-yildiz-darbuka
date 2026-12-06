@@ -11,6 +11,7 @@ const full = name => path.join(dir, path.basename(name));
 
 module.exports = {
     name: 'local',
+    directUpload: false,      // tarayıcı dosyayı bizim sunucuya gönderir (multer)
 
     // multer'ın geçici klasöre yazdığı dosyayı kalıcı klasöre taşır
     async save(tmpPath, name) {
@@ -33,6 +34,16 @@ module.exports = {
                 next(err);
             }
         });
+    },
+
+    // Sıkıştırma için: dosyanın diskteki yolu (indirmeye gerek yok)
+    async fetchToTemp(name) {
+        return { path: full(name), temporary: false };
+    },
+
+    async stat(name) {
+        const st = await fs.stat(full(name)).catch(() => null);
+        return st ? { size: st.size } : null;
     },
 
     async remove(name) {

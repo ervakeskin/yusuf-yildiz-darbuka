@@ -106,7 +106,7 @@ Depolama yeri `.env`'deki **STORAGE_DRIVER** ile seçilir; kod değişmez (`help
 | İzleme trafiği | Bizim sunucudan | Doğrudan buluttan (sunucu yorulmaz) |
 | Güvenlik | Klasör public değil, controller kontrol eder | Bucket gizli; controller 10 dk geçerli imzalı adres verir |
 
-**Kabaca ihtiyaç:** 50 öğrenci × 5 video × 100 MB ≈ 25 GB. Saklama aboneliğe bağlı olduğu için (bitince 30 gün sonra silinir) depo sürekli büyümez.
+**Kabaca ihtiyaç:** Videolar otomatik 720p'ye küçültüldüğü için (helpers/video-compress.js) 5 dakikalık bir video ≈ 30-60 MB kalır. 50 öğrenci × 10 video × 50 MB ≈ 25 GB. Saklama aboneliğe bağlı olduğu için (bitince 30 gün sonra silinir) depo sürekli büyümez.
 Cloudflare R2'de ilk 10 GB ücretsiz, sonrası GB başına aylık birkaç sent; R2'de **indirme (izleme) trafiği ücretsiz** olduğu için video için en uygunu budur.
 
 ### Cloudflare R2 kurulumu
@@ -124,11 +124,26 @@ Cloudflare R2'de ilk 10 GB ücretsiz, sonrası GB başına aylık birkaç sent; 
 4. Uygulamayı yeniden başlat. Admin → Ödevler sayfasında "Depo: Bulut (S3/R2)" yazar.
    (Amazon S3 için `S3_ENDPOINT` boş bırakılır, `S3_REGION=eu-central-1` gibi bölge yazılır.)
 
+### Bulutta doğrudan yükleme için CORS (zorunlu)
+`s3` sürücüsünde tarayıcı videoyu **doğrudan buluta** yükler (2 GB'lık video sunucudan geçmez). Bunun için bucket'ın sitenizden gelen PUT isteğine izin vermesi gerekir.
+R2 → bucket → **Settings → CORS Policy**:
+```json
+[{ "AllowedOrigins": ["https://www.siteniz.com"], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["Content-Type"], "MaxAgeSeconds": 3600 }]
+```
+(Amazon S3'te aynı ayar bucket → Permissions → CORS.) Bu ayar yapılmazsa yükleme ekranında "Bağlantı hatası" görülür.
+
+### Otomatik sıkıştırma (ffmpeg)
+- `ffmpeg-static` paketi `npm install` sırasında işletim sistemine uygun ffmpeg'i indirir; ayrı kurulum gerekmez.
+- Sıkıştırma CPU kullanır: 5 dakikalık 1080p video küçük bir sunucuda birkaç dakika sürer. Videolar **sırayla** işlenir, `VIDEO_SIKISTIR_CEKIRDEK=2` ile kullanılan çekirdek sınırlanır.
+- Çok zayıf paylaşımlı hostingte `VIDEO_SIKISTIR=false` yapılabilir (videolar olduğu gibi saklanır).
+- Ayarlar: `VIDEO_CRF` (kalite, 28), `VIDEO_MAX_KENAR` (1280 = 720p), `VIDEO_SIKISTIR_MIN_MB` (15).
+- Alternatif: Cloudflare Stream / Mux gibi video servisleri sıkıştırmayı kendileri yapar (aylık ücretli); bu projede bedava ve anlaşılır olduğu için ffmpeg seçildi.
+
 ### Diğer notlar
 | Konu | Ne yapılır |
 |---|---|
-| Saklama süreleri | `ODEV_MAX_GUN` (abonelik sürerken bir video en fazla kaç gün), `ABONELIK_BITINCE_SAKLAMA_GUN` (abonelik bitince kaç gün sonra silinir), `ODEV_MAX_MB`, `ODEV_OGRENCI_LIMIT` |
-| Yükleme boyutu | Nginx kullanılıyorsa `client_max_body_size 250M;` eklenmeli (varsayılan 1 MB). |
+| Saklama süreleri | `ODEV_MAX_GUN` (abonelik sürerken bir video en fazla kaç gün), `ABONELIK_BITINCE_SAKLAMA_GUN` (abonelik bitince kaç gün sonra silinir), `ODEV_MAX_MB` (tek video, varsayılan 2048). Öğrenci başına video sayısı sınırı yok. |
+| Yükleme boyutu | Disk sürücüsünde Nginx kullanılıyorsa `client_max_body_size 2100M;` ve `proxy_request_buffering off;` eklenmeli (varsayılan 1 MB). Bulut sürücüsünde video sunucudan geçmediği için gerekmez. |
 | Geçici disk | Video önce `storage/tmp`'ye gelir, buluta gönderilince silinir; sunucuda aynı anda yüklenen videolar kadar boş yer yeterli. |
 | Node sürümü | AWS SDK 2027'den itibaren **Node 22+** istiyor; hosting'de Node 22 seçin. |
 | Yedek | Veritabanı yedeklenmeli. R2/S3 kendi içinde yedekli tutar. |

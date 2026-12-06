@@ -2,6 +2,7 @@
 const bcrypt = require('bcrypt');
 const { LessonMaterial, LessonRequest, User, Role } = require('../models');
 const subscription = require('../helpers/subscription');
+const { visibleAssignments } = require('../helpers/assignments');
 
 // YouTube linkini embed (iframe) linkine çevirir; kanal linkiyse null döner
 function toEmbed(url) {
@@ -22,13 +23,15 @@ exports.dashboard = async (req, res, next) => {
             where: { userId: req.session.userId },
             order: [['createdAt', 'DESC']]
         });
+        // Bana verilmiş açık ödev sayısı (helpers/assignments.js)
+        const openAssignments = (await visibleAssignments(user.id)).filter(a => a.isOpen).length;
         res.render('student/dashboard', {
             title: 'Öğrenci Paneli',
             materials: materials.map(m => {
                 const p = m.get({ plain: true });
                 return sub.active ? { ...p, embed: toEmbed(p.youtubeUrl) } : { title: p.title, level: p.level, locked: true };
             }),
-            requests, sub, config: subscription.config
+            requests, sub, openAssignments, config: subscription.config
         });
     } catch (err) {
         next(err);

@@ -237,20 +237,34 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 ---
 
-## 10.1 Ödev Videosu Sistemi (öğrenci yükler, eğitmen izler)
+## 10.1 Ödev Sistemi (eğitmen ödev verir, öğrenci her şarkı için video yükler)
 
-**Akış:** Öğrenci `/ogrenci/odevler/yeni` formundan video seçer → `POST /ogrenci/odevler/yeni?_csrf=...` → `controllers/homework.js → post_create` → multer (`helpers/video-storage.js`) dosyayı **storage/odevler** klasörüne yazar → `Homework` tablosuna kayıt (`models/homework.js`) → admin `/admin/homeworks`'te izler, geri bildirim yazar → öğrenci "İncelendi" ve yorumu görür.
+**Akış:**
+1. Eğitmen **Admin → Ödev Ver** (`/admin/assignments/create`, `controllers/admin/assignment.js`) ile ödev açar: başlık, açıklama, **şarkılar (her satır bir şarkı, sınır yok)**, isteğe bağlı son tarih, açık/kapalı, hedef öğrenciler.
+2. Ödev `assignments` tablosuna (`models/assignment.js`) yazılır. Hedef öğrenciler çoka-çok ara tabloda tutulur (`assignmentStudents`, `models/index.js`). **Hiç öğrenci seçilmezse ödev tüm öğrencilere** görünür.
+3. Öğrenci `/ogrenci/odevler` sayfasında kendisine görünen ödevleri ve her şarkıyı görür (`helpers/assignments.js → visibleAssignments`). Kural: hedef listesi boş **ya da** öğrenci listede. Kapatılan ödev, öğrencinin teslimi varsa arşiv olarak görünür (yükleme butonu olmaz).
+4. Öğrenci bir şarkının **Video yükle** butonuna basar → `/ogrenci/odevler/:aid/yukle` → video `homeworks` tablosuna `assignmentId` + `song` ile kaydedilir. **Öğrenci başına video sayısı sınırı yok**; aynı şarkıya birden fazla video da yüklenebilir.
+5. Eğitmen ödevin **Teslimler** sayfasında (`/admin/assignments/:id`) videoları öğrenci → şarkı gruplu görür, izler, geri bildirim yazar → öğrenci "İncelendi" ve yorumu görür.
+
+| Soru | Cevap / dosya |
+|---|---|
+| Ödev–teslim ilişkisi? | `Assignment.hasMany(Homework)` (bir ödevin çok teslimi), `Homework.belongsTo(User)` (teslim bir öğrencinin), `Assignment.belongsToMany(User, { through: 'assignmentStudents' })` (hedef öğrenciler). Ödev silinince teslimleri ve videoları da silinir. |
+| Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Her yükleme isteğinde sunucu `canSubmit(userId, aid)` ile ödevin bu öğrenciye görünür **ve açık** olduğunu kontrol eder; değilse 404. Şarkı da ödevin şarkı listesinde olmalı (yoksa 422). |
+| Şarkı sayısı neden sınırsız? | Şarkılar ayrı tablo yerine `songs` metin alanında satır satır tutulur (`songList()` metodu diziye çevirir). Eğitmen istediği kadar satır yazar. |
 
 | Soru | Cevap / dosya |
 |---|---|
 | Video nerede saklanıyor? | `.env` → `STORAGE_DRIVER`. **local** (varsayılan): sunucunun diskinde `storage/odevler/`. **s3**: Cloudflare R2 / Amazon S3 / Backblaze B2 bulut deposu. Controller'lar videonun nerede durduğunu bilmez, sadece `helpers/video-storage.js` fonksiyonlarını çağırır (`saveVideo`, `serveVideo`, `deleteVideo`, `listStored`); asıl iş `helpers/storage/local.js` veya `helpers/storage/s3.js` içinde. Veritabanında sadece dosya adı, boyut, tarih tutulur. |
-| Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
+| Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/teslim/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
 | Video nasıl oynatılıyor? | Önce controller yetkiyi kontrol eder. Disk: `res.sendFile` HTTP **Range** isteğini destekler (206) → video tamamı inmeden oynar, ileri sarılabilir. Bulut: bucket herkese kapalıdır; controller **10 dakika geçerli imzalı (presigned) adres** üretip tarayıcıyı oraya yönlendirir (302). Video trafiği bizim sunucudan değil buluttan akar. |
 | Ne kadar saklanıyor? | **Aboneliğe bağlı** (`helpers/subscription.js`). Silinme tarihi = min(yükleme + `ODEV_MAX_GUN` (90), abonelik bitişi + `ABONELIK_BITINCE_SAKLAMA_GUN` (30)). Abonelik sürdükçe videolar durur, bitince 30 gün sonra video + ödev bilgileri (başlık, not, geri bildirim) silinir. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** bu kuralı uygular; kaydı olmayan sahipsiz videoları ve yarım kalan geçici yüklemeleri de temizler. |
-| Disk dolmasın diye? | `ODEV_MAX_MB=200` (multer `limits.fileSize`), `ODEV_OGRENCI_LIMIT=5` (öğrenci başına aktif ödev; kota dosya yazılmadan **önce** kontrol edilir) + süre dolunca silme. Admin listesinde toplam kullanılan MB görünür. |
-| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
+| Videolar çok büyük, ne yapıldı? | 1) Tek video **2 GB**'a kadar (`ODEV_MAX_MB=2048`). 2) **Otomatik sıkıştırma** (`helpers/video-compress.js`): yüklenen video arka planda **ffmpeg** ile 720p H.264 MP4'e çevrilir (en uzun kenar 1280, CRF 28, `faststart`). Testte 25 saniyelik 1080p video **36.7 MB → 1.9 MB** oldu. 3) Saklama süresi dolunca silme. Admin listesinde toplam MB ve orijinal boyut görünür. |
+| Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır, id **kuyruğa** eklenir, öğrenci beklemeden listeye döner. Kuyruk videoları **sırayla (aynı anda tek)** işler ki sunucu kilitlenmesin. Bitince yeni dosya depoya konur, kayıt güncellenir (`fileName`, `size`, `originalSize`), eski dosya silinir. Sonuç %10'dan fazla küçülmediyse ya da hata olursa **orijinal korunur**. Sıkıştırma sürerken orijinal izlenebilir. Sunucu kapanıp açılırsa yarım kalanlar yeniden kuyruğa alınır. 15 MB altı videolar olduğu gibi kalır. ffmpeg programı `ffmpeg-static` npm paketiyle gelir. |
+| Bulutta sıkıştırma? | Aynı kod: video buluttan `storage/islem`'e indirilir, sıkıştırılır, buluta geri yüklenir (`fetchToTemp` / `putFile`). |
+| 2 GB video sunucuyu yormaz mı? | Bulut sürücüsünde (`s3`) video **sunucudan geçmez**: 1) tarayıcı `POST /ogrenci/odevler/:aid/yukleme-izni` ile izin ister (abonelik, ödev, şarkı, tür, boyut kontrol edilir), sunucu 2 saat geçerli **imzalı PUT adresi** verir ve dosya adını session'a (`pendingUploads`) yazar; 2) tarayıcı videoyu **doğrudan buluta** yükler (ilerleme çubuğuyla); 3) `POST .../tamamla` ile sunucu dosyanın gerçekten bulutta olduğunu ve boyutunu kontrol edip kaydı oluşturur. Session kontrolü sayesinde öğrenci başkasının dosya adını "tamamla"yamaz. Diskte (`local`) multer kullanılır; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. |
+| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
 | CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
-| Hata olursa dosya? | Doğrulama hatasında (ör. boş başlık) yüklenen dosya hemen silinir (`deleteVideo`). |
+| Hata olursa dosya? | Doğrulama hatasında (ör. geçersiz şarkı) yüklenen geçici dosya hemen silinir (`discardTemp`). |
 | Yükleme yüzdesi? | `views/student/homework-form.ejs` içindeki script formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
 | Onlarca öğrenci olunca? | `STORAGE_DRIVER=s3` yapılır, R2/S3 bilgileri `.env`'e yazılır; **kod değişmez**. Disk dolma derdi kalmaz, sunucu değişse de videolar kaybolmaz. Yükleme: multer önce `storage/tmp`'ye yazar, sonra parça parça (multipart) buluta gönderir ve geçici dosyayı siler. Kurulum: `YAYINLAMA.md` bölüm 7. |
 
@@ -262,7 +276,7 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 |---|---|
 | Abonelik nerede tutuluyor? | `users` tablosunda `subscriptionStart` ve `subscriptionEnd` (tarih). Admin `/admin/users/:id` sayfasından girer; "+1 ay", "+3 ay", "Bugün bitir" butonları tarihi doldurur. |
 | Aktif mi nasıl anlaşılıyor? | `helpers/subscription.js → status(user)`: `subscriptionEnd` bugün veya sonrasıysa aktif. Admin her zaman aktif sayılır. |
-| Neye etki ediyor? | Aktif değilse: ödev yükleme **sunucuda** reddedilir (`controllers/homework.js → post_create`, 403), buton kapanır; ders materyallerinin videoları gönderilmez (`controllers/student.js`, sadece başlık + kilit). Saklama süresi aboneliğe göre hesaplanır (10.1). |
+| Neye etki ediyor? | Aktif değilse: ödev yükleme **sunucuda** reddedilir (`controllers/homework.js → post_upload`, 403), buton kapanır; ders materyallerinin videoları gönderilmez (`controllers/student.js`, sadece başlık + kilit). Saklama süresi aboneliğe göre hesaplanır (10.1). |
 | Öğrenci ne görüyor? | Panelde ve Ödevlerim'de abonelik kutusu (`views/partials/subscription-box.ejs`): kalan gün, bitiş, bittiyse verilerin silineceği tarih. |
 | Abonelik bitince hesap silinir mi? | Hayır. Hesap ve iletişim geçmişi kalır (yeniden abone olursa tanınır); sadece ödev videoları ve bilgileri süre dolunca silinir. |
 
@@ -307,8 +321,10 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Giriş | `GET/POST /auth/login` | `auth.get_login / post_login` | `email`, `returnUrl`, `rememberEmail`, `loginError` | `auth/login.ejs` |
 | İlgilenenler | `GET /admin/leads` | `lead.list` | `leads` (e-postaya göre gruplanmış) | `admin/lead-list.ejs` |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
-| Ödevlerim | `GET/POST /ogrenci/odevler(/yeni)` | `homework.*` | `homeworks`, `config` (süre/limit) | `student/homework-*.ejs` |
-| Ödev videosu | `GET /ogrenci/odevler/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
+| Ödev ver (admin) | `GET/POST /admin/assignments(/create, /:id/edit)` | `admin/assignment.*` | `assignment`, `students` | `admin/assignment-*.ejs` |
+| Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `config` | `student/homework-*.ejs` |
+| Buluta doğrudan yükleme | `POST /ogrenci/odevler/:aid/yukleme-izni`, `/tamamla` (fetch, JSON cevap) | `homework.post_upload_url/done` | imzalı PUT adresi | `homework-form.ejs` script |
+| Ödev videosu | `GET /ogrenci/odevler/teslim/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
 
@@ -360,6 +376,12 @@ C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/c
 
 ---
 
+**S: Öğretmen ödev verince öğrenci nasıl görüyor?**
+C: Ödev `assignments` tablosuna yazılır. Öğrenci `/ogrenci/odevler`'e girince `helpers/assignments.js → visibleAssignments` hedef öğrenci listesi boş olan (herkese) ya da bu öğrenciyi içeren ödevleri getirir. Yükleme isteğinde aynı kontrol sunucuda tekrar yapılır (`canSubmit`); butonu gizlemek tek başına güvenlik değildir.
+
+**S: Büyük videoları nasıl küçülttünüz?**
+C: `helpers/video-compress.js`: yükleme bitince kaydın id'si kuyruğa eklenir, arka planda ffmpeg ile 720p H.264 MP4'e çevrilir (sırayla, aynı anda tek video). Öğrenci beklemez; bitince dosya değiştirilir, eski silinir. Küçülmezse ya da hata olursa orijinal kalır.
+
 ## 14. Demo senaryosu (sunumda sırayla göster)
 
 1. Ana sayfa → slider, footer'daki sayaçlar.
@@ -372,4 +394,4 @@ C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/c
 8. Admin: slider ekle → ana sayfada göründü. Duyuru ekle (Türkçe başlık) → slug oluştu. Galeriye resim yükle. Ders talebini onayla → öğrenci panelinde "Onaylandı".
 9. F12 → formdaki `_csrf` input'unu sil → gönder → 403 (CSRF).
 10. Admin: öğrencinin aboneliğini "Bugün bitir" yap → öğrencide yükleme kapandı, materyaller kilitlendi, silinme tarihi görünüyor. İletişim formunu iki kez doldur → İlgilenenler'de tek satır, 2 mesaj; formu tekrar açınca "Tekrar hoş geldin".
-11. Öğrenci: Ödevlerim → video yükle (ilerleme çubuğu) → listede oynat, "30 gün kaldı". Admin: Ödevler → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/99/video` → 404.
+11. Admin: **Ödev Ver** → başlık + 3-4 şarkı (her satıra bir) → kimseyi seçmeden kaydet. Öğrenci: Ödevlerim → ödev ve şarkılar görünür → bir şarkıya video yükle (ilerleme çubuğu) → "küçültülüyor…" → birkaç saniye sonra yenile, boyut küçülmüş. Admin: ödevin Teslimler sayfası → öğrenci/şarkı gruplu → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/teslim/99/video` → 404.

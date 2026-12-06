@@ -7,7 +7,9 @@
 // Güvenlik: bucket HERKESE KAPALI kalır. Video isteğinde önce bizim controller yetkiyi kontrol eder,
 // sonra 10 dakika geçerli, imzalı (presigned) bir adres üretip tarayıcıyı oraya yönlendirir.
 const fs = require('fs');
-const { S3Client, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require('@aws-sdk/client-s3');
+const path = require('path');
+const { pipeline } = require('stream/promises');
+const { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require('@aws-sdk/client-s3');
 const { Upload } = require('@aws-sdk/lib-storage');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
@@ -31,8 +33,37 @@ const client = new S3Client({
     }
 });
 
+const UPLOAD_URL_SECONDS = 2 * 60 * 60;   // büyük videonun yüklenmesi için 2 saat
+
 module.exports = {
     name: 's3',
+    // BÜYÜK VİDEOLAR: tarayıcı dosyayı bizim sunucumuza değil, DOĞRUDAN buluta yükler.
+    // Sunucu sadece kontrol eder (giriş, abonelik, ödev) ve tek kullanımlık imzalı bir PUT adresi verir.
+    directUpload: true,
+
+    async createUploadUrl(name, mimeType) {
+        return getSignedUrl(client, new PutObjectCommand({ Bucket, Key: prefix + name, ContentType: mimeType }),
+            { expiresIn: UPLOAD_URL_SECONDS });
+    },
+
+    // Yükleme bitti mi, boyutu ne? (tarayıcının söylediğine değil buluta bakılır)
+    async stat(name) {
+        try {
+            const h = await client.send(new HeadObjectCommand({ Bucket, Key: prefix + name }));
+            return { size: h.ContentLength };
+        } catch (err) {
+            if (err.$metadata && err.$metadata.httpStatusCode === 404) return null;
+            throw err;
+        }
+    },
+
+    // Sıkıştırma için videoyu geçici klasöre indirir
+    async fetchToTemp(name, tmpDir) {
+        const dest = path.join(tmpDir, 'indir-' + path.basename(name));
+        const obj = await client.send(new GetObjectCommand({ Bucket, Key: prefix + name }));
+        await pipeline(obj.Body, fs.createWriteStream(dest));
+        return { path: dest, temporary: true };
+    },
 
     // Geçici dosyayı parça parça (multipart upload) buluta yükler, sonra geçici dosyayı siler
     async save(tmpPath, name, mimeType) {

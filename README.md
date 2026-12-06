@@ -29,7 +29,7 @@ npm start                # http://localhost:3000
 | Admin panel & yetkilendirme | `routes/admin.js`, `middlewares/is-auth.js`, `is-admin.js`, `controllers/auth.js` |
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
-| Ödev videoları (ek) | `controllers/homework.js`, `helpers/video-storage.js` (disk veya S3/R2), `helpers/homework-cleanup.js` |
+| Ödev sistemi (ek) | Eğitmen ödev verir (`controllers/admin/assignment.js`, sınırsız şarkı, hedef öğrenci), öğrenci her şarkıya video yükler (`controllers/homework.js`), `helpers/video-storage.js` (disk veya S3/R2, buluta doğrudan yükleme), `helpers/video-compress.js` (ffmpeg ile otomatik 720p sıkıştırma), `helpers/homework-cleanup.js` |
 | Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
 | İlgilenenler (ek) | `helpers/returning-visitor.js`, `controllers/admin/lead.js` |
 | Beni hatırla | `controllers/auth.js → post_login`, giriş sayfası `views/auth/login.ejs` |

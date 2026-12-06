@@ -12,6 +12,7 @@ const LessonRequest = require('./lesson-request');
 const ContactMessage = require('./contact-message');
 const Visit = require('./visit');
 const Homework = require('./homework');
+const Assignment = require('./assignment');
 
 // Kullanıcı <-> Rol: çoka-çok. Ara tablo "userRoles" otomatik oluşur (userId, roleId).
 // Böylece user.getRoles(), user.addRole(), role.getUsers() gibi metotlar gelir.
@@ -30,7 +31,16 @@ LessonRequest.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(Homework, { foreignKey: 'userId', onDelete: 'CASCADE' });
 Homework.belongsTo(User, { foreignKey: 'userId' });
 
+// Ödev 1 - N Teslim (video). Ödev silinince teslim kayıtları da silinir (videoları controller siler).
+// 'homework' kelimesi İngilizcede sayılamaz (Sequelize çoğul yapmaz), bu yüzden takma ad açıkça verildi
+Assignment.hasMany(Homework, { as: 'homeworks', foreignKey: 'assignmentId', onDelete: 'CASCADE' });
+Homework.belongsTo(Assignment, { foreignKey: 'assignmentId' });
+
+// Ödev <-> Hedef öğrenciler: çoka-çok. Kimse seçilmezse ödev herkese görünür.
+Assignment.belongsToMany(User, { through: 'assignmentStudents', as: 'students' });
+User.belongsToMany(Assignment, { through: 'assignmentStudents', as: 'assignments' });
+
 module.exports = {
     sequelize, User, Role, Slider, Announcement, GalleryAlbum, GalleryImage,
-    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework
+    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework, Assignment
 };

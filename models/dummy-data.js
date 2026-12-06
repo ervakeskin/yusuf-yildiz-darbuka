@@ -3,7 +3,7 @@
 // Hesap bilgileri .env dosyasından okunur (ADMIN_EMAIL / ADMIN_PASSWORD ...).
 const bcrypt = require('bcrypt');
 const {
-    User, Role, Slider, Announcement, GalleryAlbum, GalleryImage, LessonMaterial, ContactMessage
+    User, Role, Slider, Announcement, GalleryAlbum, GalleryImage, LessonMaterial, ContactMessage, Assignment
 } = require('./index');
 
 async function populate() {
@@ -99,6 +99,14 @@ async function populate() {
         { name: 'Deniz Kaya', email: 'deniz.kaya@ornek.test', phone: '0532 111 22 33', message: 'Merhaba, hiç darbuka çalmadım. Sıfırdan başlayabilir miyim? Ücretleri öğrenmek istiyorum.' },
         { name: 'Deniz Kaya', email: 'deniz.kaya@ornek.test', phone: '0532 111 22 33', message: 'Tekrar merhaba, tanışma görüşmesi için hafta sonu uygun musunuz?' }
     ]);
+
+    // --- Örnek ödev: hedef öğrenci seçilmediği için TÜM öğrencilere görünür, 3 şarkı ---
+    await Assignment.create({
+        title: '1. Hafta – Temel Ritimler',
+        description: 'Her şarkıyı önce yavaş tempoda, metronomla çal. Düm ve tek vuruşlarının net duyulmasına dikkat et.',
+        songs: ['Para Bizde', 'Allah Allah', 'Çiftetelli ritmi (yavaş tempo)'].join('\n'),
+        dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    });
 
     console.log('Örnek veriler eklendi.');
 }

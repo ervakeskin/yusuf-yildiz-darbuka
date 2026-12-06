@@ -14,6 +14,7 @@ const csurf = require('csurf');
 const { sequelize } = require('./models');
 const populate = require('./models/dummy-data');
 const { startHomeworkCleanup } = require('./helpers/homework-cleanup');
+const { resumeCompression } = require('./helpers/video-compress');
 
 const locals = require('./middlewares/locals');
 const visitorCounter = require('./middlewares/visitor-counter');
@@ -102,8 +103,12 @@ app.use(errorHandler);
         await sessionStore.sync();
         await populate();
         startHomeworkCleanup();   // süresi dolan ödev videolarını siler (helpers/homework-cleanup.js)
+        resumeCompression();      // yarım kalan video sıkıştırmalarına devam (helpers/video-compress.js)
         const port = process.env.PORT || 3000;
-        app.listen(port, () => console.log(`Sunucu çalışıyor: http://localhost:${port}`));
+        const server = app.listen(port, () => console.log(`Sunucu çalışıyor: http://localhost:${port}`));
+        // Büyük video yüklemeleri uzun sürebilir: Node'un varsayılan 5 dakikalık istek sınırı 2 saate çıkarıldı
+        server.requestTimeout = 2 * 60 * 60 * 1000;
+        server.headersTimeout = 2 * 60 * 1000;
     } catch (err) {
         console.error('Başlatma hatası:', err);
         process.exit(1);

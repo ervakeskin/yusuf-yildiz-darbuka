@@ -1,6 +1,7 @@
-// ÖDEV VİDEOSU MODELİ
-// Öğrencinin yüklediği çalışma videosu. Dosyanın KENDİSİ veritabanında değil, diskte
-// storage/odevler klasöründe durur; burada sadece dosya adı ve bilgileri tutulur.
+// ÖDEV TESLİMİ (VİDEO) MODELİ
+// Öğrencinin bir ödeve (Assignment) yüklediği video. Bir ödevin her şarkısı için ayrı video
+// yüklenebilir (song alanı). Videonun KENDİSİ veritabanında değil, depoda (disk veya bulut) durur;
+// burada sadece dosya adı ve bilgileri tutulur.
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
@@ -10,11 +11,15 @@ const Homework = sequelize.define('homework', {
         allowNull: false,
         validate: { notEmpty: { msg: 'Ödev başlığı boş olamaz.' }, len: { args: [2, 120], msg: 'Başlık 2-120 karakter olmalıdır.' } }
     },
+    song: { type: DataTypes.STRING },                       // ödevdeki hangi şarkı
     note: { type: DataTypes.TEXT },                         // öğrencinin notu
     fileName: { type: DataTypes.STRING, allowNull: false },  // diskteki dosya adı (rastgele)
     originalName: { type: DataTypes.STRING },                // öğrencinin bilgisayarındaki adı
     mimeType: { type: DataTypes.STRING },
-    size: { type: DataTypes.INTEGER },                       // byte
+    size: { type: DataTypes.BIGINT },                       // byte (2 GB üstü için BIGINT)
+    originalSize: { type: DataTypes.BIGINT },               // sıkıştırmadan önceki boyut
+    // Otomatik sıkıştırma durumu (helpers/video-compress.js): İşleniyor -> Hazır
+    videoStatus: { type: DataTypes.STRING, defaultValue: 'İşleniyor' },
     status: {
         type: DataTypes.STRING,
         defaultValue: 'İnceleme bekliyor',
