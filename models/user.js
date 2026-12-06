@@ -15,6 +15,7 @@ const User = sequelize.define('user', {
     email: {
         type: DataTypes.STRING,
         allowNull: false,
+        set(v) { this.setDataValue('email', String(v || '').trim().toLowerCase()); },
         unique: { msg: 'Bu e-posta adresi zaten kayıtlı.' },
         validate: {
             notEmpty: { msg: 'E-posta boş bırakılamaz.' },
@@ -24,7 +25,12 @@ const User = sequelize.define('user', {
     password: {
         type: DataTypes.STRING,
         allowNull: false
-    }
+    },
+    // ABONELİK: admin panelinden girilir (controllers/admin/user.js).
+    // subscriptionEnd bugün veya sonrasıysa abonelik aktiftir (helpers/subscription.js).
+    subscriptionStart: { type: DataTypes.DATEONLY },
+    subscriptionEnd: { type: DataTypes.DATEONLY },
+    phone: { type: DataTypes.STRING }
 });
 
 module.exports = User;

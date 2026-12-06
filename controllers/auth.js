@@ -14,28 +14,30 @@ function safeReturnUrl(url) {
 }
 
 // ---------------- GİRİŞ ----------------
-// Ayrı bir giriş sayfası yok: giriş formu sağ üstteki "Giriş Yap" butonunda (partials/nav.ejs).
-// /auth/login adresine gelen olursa ana sayfaya gönderilip form açılır.
-function loginUrl(returnUrl) {
-    const r = safeReturnUrl(returnUrl);
-    return '/?login=1' + (r ? '&returnUrl=' + encodeURIComponent(r) : '');
+// GET /auth/login -> giriş sayfası. "Beni hatırla" cookie'si varsa e-posta dolu gelir.
+function renderLogin(req, res, status, email, returnUrl) {
+    res.status(status).render('auth/login', {
+        title: 'Giriş Yap',
+        email: email || req.cookies.rememberEmail || (res.locals.returning && res.locals.returning.email) || '',
+        returnUrl: safeReturnUrl(returnUrl) || ''
+    });
 }
 
 exports.get_login = (req, res) => {
-    res.redirect(loginUrl(req.query.returnUrl));
+    renderLogin(req, res, 200, '', req.query.returnUrl);
 };
 
 exports.post_login = async (req, res, next) => {
     const { email, password, remember, returnUrl } = req.body;
-    // Hata olursa: mesajı session'a yaz, ana sayfaya dön ve giriş formunu tekrar aç
+    // Hata olursa giriş sayfası mesajla ve girilen e-postayla tekrar gösterilir (422)
     const renderError = (text) => {
-        req.session.loginError = text;
-        res.redirect(loginUrl(returnUrl));
+        res.locals.loginError = text;
+        renderLogin(req, res, 422, email, returnUrl);
     };
 
     try {
         // 1) Kullanıcıyı rolleriyle birlikte bul
-        const user = await User.findOne({ where: { email }, include: Role });
+        const user = await User.findOne({ where: { email: String(email || '').trim().toLowerCase() }, include: Role });
         if (!user) return renderError('E-posta veya şifre hatalı.');
 
         // 2) Girilen şifreyi veritabanındaki hash ile karşılaştır (bcrypt)
@@ -84,7 +86,9 @@ exports.post_login = async (req, res, next) => {
 
 // ---------------- KAYIT ----------------
 exports.get_register = (req, res) => {
-    res.render('auth/register', { title: 'Kayıt Ol', values: {}, errors: [] });
+    // Daha önce iletişim formu dolduran ziyaretçinin adı/e-postası dolu gelir
+    const r = res.locals.returning || {};
+    res.render('auth/register', { title: 'Kayıt Ol', values: { fullname: r.name, email: r.email }, errors: [] });
 };
 
 exports.post_register = async (req, res, next) => {
@@ -106,8 +110,8 @@ exports.post_register = async (req, res, next) => {
         const studentRole = await Role.findOne({ where: { rolename: 'ogrenci' } });
         await user.addRole(studentRole);
 
-        req.session.message = { text: 'Kaydınız oluşturuldu, şimdi sağ üstten giriş yapabilirsiniz.', class: 'success' };
-        res.redirect('/?login=1');
+        req.session.message = { text: 'Kaydınız oluşturuldu, şimdi giriş yapabilirsiniz.', class: 'success' };
+        res.redirect('/auth/login');
     } catch (err) {
         // Model validation (email formatı, ad soyad uzunluğu) ve unique (aynı e-posta) hataları
         if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {

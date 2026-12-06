@@ -176,10 +176,13 @@ footer h6 { font-size: .8rem; letter-spacing: 1.2px; text-transform: uppercase; 
 .ck-editor__editable { min-height: 260px; color: #111; }
 .chart-bar { background: var(--brand); border-radius: 2px 2px 0 0; min-height: 4px; }
 table.dataTable { color: #e9e6df; }
-.back-btn { border-radius: 4px; }
+/* Sabit geri butonu (sol alt) */
+.back-float { position: fixed; left: 20px; bottom: 20px; z-index: 1000; display: inline-flex; align-items: center; gap: .35rem;
+    height: 46px; padding: 0 1.1rem; border-radius: 999px; background: #1c1c1cf0; color: var(--paper); border: 1.5px solid #ffffff3a;
+    font-weight: 600; text-decoration: none; box-shadow: 0 4px 14px #0007; }
+.back-float:hover { background: var(--brand); color: #1d1d1d; border-color: var(--brand); }
+@media (max-width: 575.98px) { .back-float { left: 14px; bottom: 16px; height: 44px; padding: 0 .95rem; } .whatsapp-float { right: 14px; bottom: 16px; } }
 
-/* Sağ üstteki giriş açılır menüsü */
-.login-dropdown { width: 300px; background: var(--bg-2); border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: 4px; box-shadow: 0 12px 30px #0009; }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 768px) and (max-width: 991.98px) {
@@ -195,8 +198,6 @@ table.dataTable { color: #e9e6df; }
     .admin-sidebar .list-group-item { width: auto; padding: 6px 10px; font-size: .9rem; background: #ffffff08; }
 }
 @media (max-width: 767.98px) {
-    .login-dropdown { position: static !important; width: 100%; margin-top: 8px; }
-    .navbar .dropdown { width: 100%; }
     .hero-carousel .carousel-item { height: 64vh; min-height: 420px; }
     .hero-carousel .carousel-item img { width: 100%; -webkit-mask-image: none; mask-image: none; filter: brightness(.4); }
     .hero-carousel .carousel-caption { left: 7%; right: 7%; }

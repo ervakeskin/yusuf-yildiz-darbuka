@@ -11,6 +11,7 @@ const ContactMessage = sequelize.define('contactMessage', {
     email: {
         type: DataTypes.STRING,
         allowNull: false,
+        set(v) { this.setDataValue('email', String(v || '').trim().toLowerCase()); },
         validate: { isEmail: { msg: 'Geçerli bir e-posta adresi girin.' } }
     },
     phone: { type: DataTypes.STRING },

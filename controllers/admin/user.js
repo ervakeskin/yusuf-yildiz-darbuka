@@ -1,11 +1,18 @@
 // ADMIN - KULLANICI ve ROL YÖNETİMİ
 // Bir kullanıcıya admin yetkisi SADECE buradan (admin tarafından) verilebilir.
-const { User, Role, LessonRequest } = require('../../models');
+const { User, Role, LessonRequest, ContactMessage, Homework } = require('../../models');
+const subscription = require('../../helpers/subscription');
+const storage = require('../../helpers/video-storage');
+
+const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 
 exports.list = async (req, res, next) => {
     try {
         const users = await User.findAll({ include: Role, order: [['createdAt', 'ASC']] });
-        res.render('admin/user-list', { title: 'Kullanıcılar', users });
+        res.render('admin/user-list', {
+            title: 'Kullanıcılar',
+            users: users.map(u => Object.assign(u, { sub: subscription.status(u) }))
+        });
     } catch (err) { next(err); }
 };
 
@@ -14,8 +21,12 @@ exports.get_edit = async (req, res, next) => {
         const user = await User.findByPk(req.params.id, { include: Role });
         if (!user) return res.redirect('/admin/users');
         const roles = await Role.findAll();
+        // Bu kişinin daha önceki iletişim formu mesajları (aynı e-posta) -> "ilgilenen" geçmişi
+        const contacts = await ContactMessage.findAll({ where: { email: user.email.toLowerCase() }, order: [['createdAt', 'DESC']] });
         res.render('admin/user-edit', {
-            title: 'Kullanıcı Düzenle', user, roles,
+            title: 'Kullanıcı Düzenle', user, roles, contacts,
+            sub: subscription.status(user), config: subscription.config,
+            homeworkCount: await Homework.count({ where: { userId: user.id } }),
             userRoleIds: user.roles.map(r => r.id)
         });
     } catch (err) { next(err); }
@@ -27,6 +38,20 @@ exports.post_edit = async (req, res, next) => {
         if (!user) return res.redirect('/admin/users');
         user.fullname = req.body.fullname;
         user.email = req.body.email;
+        user.phone = req.body.phone || null;
+
+        // ABONELİK: boş bırakılırsa abonelik yok demektir
+        const { subscriptionStart, subscriptionEnd } = req.body;
+        if ((subscriptionStart && !isDate(subscriptionStart)) || (subscriptionEnd && !isDate(subscriptionEnd))) {
+            req.session.message = { text: 'Abonelik tarihleri geçersiz.', class: 'danger' };
+            return res.redirect('/admin/users/' + user.id);
+        }
+        if (subscriptionStart && subscriptionEnd && subscriptionEnd < subscriptionStart) {
+            req.session.message = { text: 'Abonelik bitişi başlangıçtan önce olamaz.', class: 'danger' };
+            return res.redirect('/admin/users/' + user.id);
+        }
+        user.subscriptionStart = subscriptionStart || null;
+        user.subscriptionEnd = subscriptionEnd || null;
         await user.save();
 
         // Checkbox'lardan gelen rol id'leri (tek seçimde string, çoklu seçimde dizi gelir)
@@ -57,6 +82,10 @@ exports.post_delete = async (req, res, next) => {
             return res.redirect('/admin/users');
         }
         await LessonRequest.destroy({ where: { userId: req.params.id } });
+        // Öğrencinin ödev videoları depodan da silinir (kayıtlar CASCADE ile gider)
+        const homeworks = await Homework.findAll({ where: { userId: req.params.id } });
+        for (const h of homeworks) await storage.deleteVideo(h.fileName);
+        await Homework.destroy({ where: { userId: req.params.id } });
         await User.destroy({ where: { id: req.params.id } });
         req.session.message = { text: 'Kullanıcı silindi.', class: 'warning' };
         res.redirect('/admin/users');

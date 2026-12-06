@@ -29,8 +29,10 @@ npm start                # http://localhost:3000
 | Admin panel & yetkilendirme | `routes/admin.js`, `middlewares/is-auth.js`, `is-admin.js`, `controllers/auth.js` |
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
-| Ödev videoları (ek) | `controllers/homework.js`, `helpers/video-storage.js`, `helpers/homework-cleanup.js` – `storage/odevler`, 30 gün saklama |
-| Beni hatırla | `controllers/auth.js → post_login`, giriş formu `views/partials/nav.ejs` |
+| Ödev videoları (ek) | `controllers/homework.js`, `helpers/video-storage.js` (disk veya S3/R2), `helpers/homework-cleanup.js` |
+| Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
+| İlgilenenler (ek) | `helpers/returning-visitor.js`, `controllers/admin/lead.js` |
+| Beni hatırla | `controllers/auth.js → post_login`, giriş sayfası `views/auth/login.ejs` |
 
 Ayrıntılı açıklamalar ve olası sorular: [SAVUNMA.md](SAVUNMA.md)
 

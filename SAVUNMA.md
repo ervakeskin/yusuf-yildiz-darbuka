@@ -95,7 +95,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 2. **Kontrol:** `middlewares/is-auth.js` (giriş yapmış mı?) ve `middlewares/is-admin.js` (rolü admin mi?)
 3. **Uygulama:** `routes/admin.js` başında `router.use(isAuth, isAdmin);` → bu dosyadaki **tüm** route'lar korunur. `routes/student.js` de `router.use(isAuth, isStudent)`.
 
-**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Ayrı bir giriş sayfası yok:** giriş formu sağ üstteki "Giriş Yap" butonunun açılır menüsündedir (`nav.ejs`). Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/?login=1&returnUrl=/admin` adresine yönlendirir; `locals.js` `openLogin` değişkenini true yapar ve `footer.ejs`'teki küçük script formu otomatik açar. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür. Hatalı şifrede mesaj `req.session.loginError` ile formun içinde gösterilir.
+**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Giriş sayfası:** sağ üstteki "Giriş Yap" butonu ayrı giriş sayfasına (`GET /auth/login` → `views/auth/login.ejs`) götürür. Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/auth/login?returnUrl=/admin` adresine yönlendirir ve "giriş yapmalısınız" mesajı gösterilir. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür; hatalı şifrede aynı sayfa 422 koduyla, mesaj ve girilen e-postayla tekrar çizilir. `returnUrl` sadece `/` ile başlayan site içi adres olabilir (open redirect engeli).
 
 **Geri butonu:** `middlewares/locals.js` → `parentPath()` adresin bir üst seviyesini hesaplar (`/admin/sliders/3` → `/admin/sliders`), `nav.ejs` bunu her sayfada "Geri" butonu olarak basar.
 ⚠️ Menüyü gizlemek güvenlik değildir! Asıl koruma middleware'de. Öğrenci adres çubuğuna `/admin` yazsa bile `is-admin.js` 403 döner.
@@ -108,7 +108,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 
 ## 2. Beni Hatırla
 
-**Dosyalar:** `views/partials/nav.ejs` (giriş açılır menüsündeki checkbox `name="remember"`), `controllers/auth.js → post_login`
+**Dosyalar:** `views/auth/login.ejs` (giriş sayfasındaki checkbox `name="remember"`), `controllers/auth.js → post_login`
 
 ```js
 if (remember) {
@@ -121,7 +121,7 @@ if (remember) {
 
 - **İşaretli değilse:** `connect.sid` cookie'si "session cookie"dir, tarayıcı kapanınca silinir → tekrar giriş gerekir.
 - **İşaretliyse:** cookie 30 gün yaşar; tarayıcı kapanıp açılsa da giriş devam eder. Session veritabanında olduğu için **sunucu yeniden başlasa bile** oturum kaybolmaz.
-- Ek olarak e-posta `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş formu e-posta dolu gelir (`middlewares/locals.js` → `res.locals.rememberEmail = req.cookies.rememberEmail`).
+- Ek olarak e-posta `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş sayfası e-posta dolu ve kutu işaretli gelir (`controllers/auth.js → renderLogin`, `res.locals.rememberEmail`).
 
 **Gösterim:** F12 → Application → Cookies → `connect.sid`'in **Expires** sütunu: işaretsizde "Session", işaretlide 30 gün sonrası.
 
@@ -243,16 +243,39 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 | Soru | Cevap / dosya |
 |---|---|
-| Video nerede saklanıyor? | Sunucunun diskinde `storage/odevler/`. Veritabanında sadece dosya adı, boyut, tarih tutulur (video DB'ye konmaz, DB şişmesin). |
+| Video nerede saklanıyor? | `.env` → `STORAGE_DRIVER`. **local** (varsayılan): sunucunun diskinde `storage/odevler/`. **s3**: Cloudflare R2 / Amazon S3 / Backblaze B2 bulut deposu. Controller'lar videonun nerede durduğunu bilmez, sadece `helpers/video-storage.js` fonksiyonlarını çağırır (`saveVideo`, `serveVideo`, `deleteVideo`, `listStored`); asıl iş `helpers/storage/local.js` veya `helpers/storage/s3.js` içinde. Veritabanında sadece dosya adı, boyut, tarih tutulur. |
 | Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
-| Video nasıl oynatılıyor? | `res.sendFile` HTTP **Range** isteğini destekler (206 Partial Content) → video tamamı inmeden oynar, ileri sarılabilir. `<video src="/ogrenci/odevler/1/video">` |
-| Ne kadar saklanıyor? | `.env` → `ODEV_SAKLAMA_GUN=30`. Kayıtta `expiresAt = şimdi + 30 gün`. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** süresi dolanların dosyasını ve kaydını siler; ayrıca kaydı olmayan "sahipsiz" dosyaları da temizler. |
+| Video nasıl oynatılıyor? | Önce controller yetkiyi kontrol eder. Disk: `res.sendFile` HTTP **Range** isteğini destekler (206) → video tamamı inmeden oynar, ileri sarılabilir. Bulut: bucket herkese kapalıdır; controller **10 dakika geçerli imzalı (presigned) adres** üretip tarayıcıyı oraya yönlendirir (302). Video trafiği bizim sunucudan değil buluttan akar. |
+| Ne kadar saklanıyor? | **Aboneliğe bağlı** (`helpers/subscription.js`). Silinme tarihi = min(yükleme + `ODEV_MAX_GUN` (90), abonelik bitişi + `ABONELIK_BITINCE_SAKLAMA_GUN` (30)). Abonelik sürdükçe videolar durur, bitince 30 gün sonra video + ödev bilgileri (başlık, not, geri bildirim) silinir. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** bu kuralı uygular; kaydı olmayan sahipsiz videoları ve yarım kalan geçici yüklemeleri de temizler. |
 | Disk dolmasın diye? | `ODEV_MAX_MB=200` (multer `limits.fileSize`), `ODEV_OGRENCI_LIMIT=5` (öğrenci başına aktif ödev; kota dosya yazılmadan **önce** kontrol edilir) + süre dolunca silme. Admin listesinde toplam kullanılan MB görünür. |
 | Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
 | CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
 | Hata olursa dosya? | Doğrulama hatasında (ör. boş başlık) yüklenen dosya hemen silinir (`deleteVideo`). |
 | Yükleme yüzdesi? | `views/student/homework-form.ejs` içindeki script formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
-| Canlıda (hosting) depolama? | Bkz. `YAYINLAMA.md` bölüm 7: hosting paketinin disk kotası yeterliyse aynı klasör kullanılır; büyürse sadece `helpers/video-storage.js` değiştirilerek bulut depolamaya (S3 / Cloudflare R2) geçilir. |
+| Onlarca öğrenci olunca? | `STORAGE_DRIVER=s3` yapılır, R2/S3 bilgileri `.env`'e yazılır; **kod değişmez**. Disk dolma derdi kalmaz, sunucu değişse de videolar kaybolmaz. Yükleme: multer önce `storage/tmp`'ye yazar, sonra parça parça (multipart) buluta gönderir ve geçici dosyayı siler. Kurulum: `YAYINLAMA.md` bölüm 7. |
+
+---
+
+## 10.2 Abonelik
+
+| Soru | Cevap / dosya |
+|---|---|
+| Abonelik nerede tutuluyor? | `users` tablosunda `subscriptionStart` ve `subscriptionEnd` (tarih). Admin `/admin/users/:id` sayfasından girer; "+1 ay", "+3 ay", "Bugün bitir" butonları tarihi doldurur. |
+| Aktif mi nasıl anlaşılıyor? | `helpers/subscription.js → status(user)`: `subscriptionEnd` bugün veya sonrasıysa aktif. Admin her zaman aktif sayılır. |
+| Neye etki ediyor? | Aktif değilse: ödev yükleme **sunucuda** reddedilir (`controllers/homework.js → post_create`, 403), buton kapanır; ders materyallerinin videoları gönderilmez (`controllers/student.js`, sadece başlık + kilit). Saklama süresi aboneliğe göre hesaplanır (10.1). |
+| Öğrenci ne görüyor? | Panelde ve Ödevlerim'de abonelik kutusu (`views/partials/subscription-box.ejs`): kalan gün, bitiş, bittiyse verilerin silineceği tarih. |
+| Abonelik bitince hesap silinir mi? | Hayır. Hesap ve iletişim geçmişi kalır (yeniden abone olursa tanınır); sadece ödev videoları ve bilgileri süre dolunca silinir. |
+
+---
+
+## 10.3 İlgilenenleri hatırlama
+
+| Taraf | Nasıl | Dosya |
+|---|---|---|
+| Ziyaretçi | İletişim formunda "Bilgilerimi hatırla" işaretliyse ad, e-posta, telefon tarayıcıda 1 yıllık `ilgilenen` cookie'sine (httpOnly) yazılır. Tekrar gelince "Tekrar hoş geldin" denir, iletişim, kayıt ve giriş formları dolu gelir. "Ben değilim / beni unut" ile silinir. | `helpers/returning-visitor.js`, `controllers/contact.js`, `middlewares/locals.js` (`res.locals.returning`) |
+| Admin | **İlgilenenler** sayfası: iletişim mesajları, kayıtlı kullanıcılar ve ders talepleri **e-postaya göre tek satırda** toplanır. Durum: İlgilendi / Kayıtlı, abone değil / Aktif öğrenci / Eski öğrenci. Mesaj sayısı, ilk ve son temas tarihi, WhatsApp kısayolu. | `controllers/admin/lead.js`, `views/admin/lead-list.ejs` |
+| Mesaj detayı | "Bu kişi daha önce N kez yazdı", kayıtlı öğrenciyse kullanıcı sayfasına link. Kullanıcı düzenleme sayfasında da iletişim geçmişi var. | `controllers/admin/message.js`, `views/admin/user-edit.ejs` |
+| Eşleştirme | E-postalar model setter'ı ile **küçük harfe** çevrilip kaydedilir; `Ayse@X.com` ile `ayse@x.com` aynı kişidir. | `models/user.js`, `models/contact-message.js` |
 
 ---
 
@@ -281,7 +304,8 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Duyuru detay | `GET /duyurular/:slug` | `announcement.detail` | `announcement`, `others` | `announcements/detail.ejs` |
 | Galeri | `GET /galeri(/:slug)` | `gallery.index/album` | `albums` | `gallery/index.ejs` |
 | İletişim | `GET/POST /iletisim` | `contact.*` | `values`, `errors` | `contact.ejs` |
-| Giriş | `POST /auth/login` (GET → `/?login=1`'e yönlendirir) | `auth.post_login` | `rememberEmail`, `loginError`, `loginReturnUrl` (res.locals) | `partials/nav.ejs` (açılır menü) |
+| Giriş | `GET/POST /auth/login` | `auth.get_login / post_login` | `email`, `returnUrl`, `rememberEmail`, `loginError` | `auth/login.ejs` |
+| İlgilenenler | `GET /admin/leads` | `lead.list` | `leads` (e-postaya göre gruplanmış) | `admin/lead-list.ejs` |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Ödevlerim | `GET/POST /ogrenci/odevler(/yeni)` | `homework.*` | `homeworks`, `config` (süre/limit) | `student/homework-*.ejs` |
 | Ödev videosu | `GET /ogrenci/odevler/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
@@ -342,9 +366,10 @@ C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/c
 2. Gizli pencere aç → çevrimiçi sayısı arttı.
 3. Duyuru detay → adres çubuğunda slug. `/sitemap.xml` göster.
 4. Galeri → albüm filtresi (slug), lightbox.
-5. Ziyaretçiyken `/admin` yaz → ana sayfaya dönüp sağ üstteki giriş formu açıldı.
+5. Ziyaretçiyken `/admin` yaz → giriş sayfasına yönlendi, "giriş yapmalısınız" mesajı. Sol alttaki sabit **Geri** butonunu göster (sayfa kaydırılınca da yerinde).
 6. Öğrenci girişi (beni hatırla işaretsiz) → öğrenci paneli, ders talebi gönder. `/admin` yaz → 403.
 7. Çıkış → admin girişi (beni hatırla işaretli) → F12'de cookie süresi 30 gün.
 8. Admin: slider ekle → ana sayfada göründü. Duyuru ekle (Türkçe başlık) → slug oluştu. Galeriye resim yükle. Ders talebini onayla → öğrenci panelinde "Onaylandı".
 9. F12 → formdaki `_csrf` input'unu sil → gönder → 403 (CSRF).
-10. Öğrenci: Ödevlerim → video yükle (ilerleme çubuğu) → listede oynat, "30 gün kaldı". Admin: Ödevler → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/99/video` → 404.
+10. Admin: öğrencinin aboneliğini "Bugün bitir" yap → öğrencide yükleme kapandı, materyaller kilitlendi, silinme tarihi görünüyor. İletişim formunu iki kez doldur → İlgilenenler'de tek satır, 2 mesaj; formu tekrar açınca "Tekrar hoş geldin".
+11. Öğrenci: Ödevlerim → video yükle (ilerleme çubuğu) → listede oynat, "30 gün kaldı". Admin: Ödevler → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/99/video` → 404.

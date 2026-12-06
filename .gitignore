@@ -6,3 +6,5 @@ public/uploads/*
 .claude/
 storage/odevler/*
 !storage/odevler/.gitkeep
+storage/tmp/*
+!storage/tmp/.gitkeep

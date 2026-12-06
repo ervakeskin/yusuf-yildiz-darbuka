@@ -2,7 +2,7 @@
 <h1 class="mb-1"><%= hw.title %></h1>
 <p class="small text-muted-2 mb-4">
     <%= hw.user ? hw.user.fullname + ' (' + hw.user.email + ')' : '-' %> ·
-    <%= new Date(hw.createdAt).toLocaleString('tr-TR') %> · <%= hw.sizeMb %> MB · <%= hw.daysLeft %> gün sonra silinecek
+    <%= new Date(hw.createdAt).toLocaleString('tr-TR') %> · <%= hw.sizeMb %> MB · abonelik: <%= hw.sub.label %> · <%= hw.expiresOn.toLocaleDateString('tr-TR') %> tarihinde silinecek
 </p>
 <div class="row g-4">
     <div class="col-xl-7">

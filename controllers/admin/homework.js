@@ -1,17 +1,24 @@
 // ADMIN: ÖĞRENCİ ÖDEVLERİ  (/admin/homeworks)  - eğitmen videoları izler, geri bildirim yazar
-const { Homework, User } = require('../../models');
-const { config, deleteVideo } = require('../../helpers/video-storage');
-const { decorate, sendVideo } = require('../homework');
+const { Homework, User, Role } = require('../../models');
+const storage = require('../../helpers/video-storage');
+const subscription = require('../../helpers/subscription');
+const { decorate } = require('../homework');
+
+const withUser = { model: User, attributes: ['id', 'fullname', 'email', 'subscriptionEnd'], include: Role };
 
 exports.list = async (req, res, next) => {
     try {
-        const homeworks = await Homework.findAll({
-            include: { model: User, attributes: ['fullname', 'email'] },
-            order: [['createdAt', 'DESC']]
+        const homeworks = await Homework.findAll({ include: withUser, order: [['createdAt', 'DESC']] });
+        const list = homeworks.map(h => {
+            const d = decorate(h);
+            d.sub = subscription.status(d.user);
+            return d;
         });
-        const list = homeworks.map(decorate);
         const totalMb = list.reduce((t, h) => t + Number(h.sizeMb), 0).toFixed(1);
-        res.render('admin/homework-list', { title: 'Öğrenci Ödevleri', homeworks: list, totalMb, config });
+        res.render('admin/homework-list', {
+            title: 'Öğrenci Ödevleri', homeworks: list, totalMb,
+            config: { ...storage.config, ...subscription.config }
+        });
     } catch (err) {
         next(err);
     }
@@ -19,9 +26,11 @@ exports.list = async (req, res, next) => {
 
 exports.detail = async (req, res, next) => {
     try {
-        const hw = await Homework.findByPk(req.params.id, { include: { model: User, attributes: ['fullname', 'email'] } });
+        const hw = await Homework.findByPk(req.params.id, { include: withUser });
         if (!hw) return res.status(404).render('error/404', { title: 'Ödev Bulunamadı' });
-        res.render('admin/homework-detail', { title: hw.title, hw: decorate(hw) });
+        const d = decorate(hw);
+        d.sub = subscription.status(d.user);
+        res.render('admin/homework-detail', { title: hw.title, hw: d });
     } catch (err) {
         next(err);
     }
@@ -32,7 +41,7 @@ exports.video = async (req, res, next) => {
     try {
         const hw = await Homework.findByPk(req.params.id);
         if (!hw) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
-        sendVideo(res, hw, next);
+        storage.serveVideo(res, hw, next);
     } catch (err) {
         next(err);
     }
@@ -58,7 +67,7 @@ exports.post_delete = async (req, res, next) => {
     try {
         const hw = await Homework.findByPk(req.params.id);
         if (hw) {
-            deleteVideo(hw.fileName);
+            await storage.deleteVideo(hw.fileName);
             await hw.destroy();
             req.session.message = { text: 'Ödev ve videosu silindi.', class: 'warning' };
         }

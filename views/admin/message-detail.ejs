@@ -8,6 +8,17 @@
     <hr>
     <p style="white-space: pre-wrap"><%= msg.message %></p>
 </div>
+<div class="card card-dark p-4 mt-3" style="max-width: 760px">
+    <h6 class="mb-2">Bu kişi hakkında</h6>
+    <p class="small mb-2">
+        <% if (user) { %><span class="badge bg-success">Kayıtlı öğrenci</span> <a href="/admin/users/<%= user.id %>"><%= user.fullname %> – kullanıcı / abonelik</a>
+        <% } else { %><span class="badge bg-info text-dark">Henüz kayıt olmadı</span><% } %>
+    </p>
+    <% if (history.length) { %>
+        <p class="small text-muted-2 mb-1">Daha önce <strong><%= history.length %></strong> kez yazdı:</p>
+        <% history.forEach(h => { %><div class="small border-top py-1"><a href="/admin/messages/<%= h.id %>"><%= new Date(h.createdAt).toLocaleDateString('tr-TR') %></a> – <%= h.message.slice(0, 100) %></div><% }) %>
+    <% } else { %><p class="small text-muted-2 mb-0">İlk mesajı.</p><% } %>
+</div>
 <%- include('../partials/admin-bottom') %>
 </body>
 </html>

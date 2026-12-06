@@ -18,6 +18,7 @@
     <section class="section">
         <div class="container">
             <%- include('../partials/message') %>
+            <%- include('../partials/subscription-box', { sub, config }) %>
             <div class="row g-4 g-lg-5">
                 <div class="col-lg-8">
                     <h2 class="section-title mb-4">Ders Materyalleri</h2>
@@ -25,6 +26,9 @@
                         <% materials.forEach(m => { %>
                             <div class="col-md-6">
                                 <div class="card card-dark h-100">
+                                    <% if (m.locked) { %>
+                                        <div class="ratio ratio-16x9 bg-black d-grid"><div class="d-flex align-items-center justify-content-center text-muted-2"><i class="bi bi-lock fs-2 me-2"></i> Aktif abonelik gerekli</div></div>
+                                    <% } %>
                                     <% if (m.embed) { %>
                                         <div class="ratio ratio-16x9"><iframe src="<%= m.embed %>" title="<%= m.title %>" allowfullscreen></iframe></div>
                                     <% } %>

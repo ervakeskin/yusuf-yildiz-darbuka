@@ -6,11 +6,13 @@
             <h1 class="mb-2">Ödev Videosu Yükle</h1>
             <p class="small text-muted-2 mb-4">
                 MP4, WEBM, MOV veya M4V · en fazla <strong><%= config.maxMb %> MB</strong> ·
-                <strong><%= config.retentionDays %> gün</strong> saklanır ·
-                aktif ödev: <strong><%= used %> / <%= config.perStudent %></strong>
+                aktif ödev: <strong><%= used %> / <%= config.perStudent %></strong> ·
+                abonelik: <strong class="<%= sub.active ? 'text-success' : 'text-danger' %>"><%= sub.label %></strong>
             </p>
             <%- include('../partials/errors') %>
-            <% if (used >= config.perStudent) { %>
+            <% if (!sub.active) { %>
+                <div class="alert alert-warning">Ödev yüklemek için <strong>aktif abonelik</strong> gerekir. Aboneliğini yenilemek için eğitmene <a href="https://wa.me/905376887699" target="_blank" rel="noopener">WhatsApp</a>'tan yazabilirsin.</div>
+            <% } else if (used >= config.perStudent) { %>
                 <div class="alert alert-warning">Ödev limitin dolu. Yeni video yüklemek için <a href="/ogrenci/odevler">Ödevlerim</a> sayfasından eski bir ödevi sil.</div>
             <% } else { %>
             <%# multipart formda body multer'dan önce okunamaz; CSRF token adres satırında (?_csrf=) gönderilir %>

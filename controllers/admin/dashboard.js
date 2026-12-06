@@ -1,5 +1,6 @@
 // ADMIN ANA SAYFA (istatistikler)
 const { Op } = require('sequelize');
+const today = () => new Date().toISOString().slice(0, 10);
 const {
     User, Announcement, GalleryImage, ContactMessage, LessonRequest, Visit, Slider, Homework
 } = require('../../models');
@@ -27,7 +28,8 @@ exports.index = async (req, res, next) => {
                 sliders: await Slider.count(),
                 unreadMessages: await ContactMessage.count({ where: { isRead: false } }),
                 pendingRequests: await LessonRequest.count({ where: { status: 'Beklemede' } }),
-                pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor' } })
+                pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor' } }),
+                activeSubscribers: await User.count({ where: { subscriptionEnd: { [Op.gte]: today() } } })
             },
             chart
         });

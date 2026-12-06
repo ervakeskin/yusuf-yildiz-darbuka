@@ -1,5 +1,6 @@
 <%- include('../partials/admin-top') %>
 <h1 class="mb-4">İletişim Mesajları</h1>
+<% if (filterEmail) { %><p class="small">Sadece <strong><%= filterEmail %></strong> adresinin mesajları · <a href="/admin/messages">tümünü göster</a></p><% } %>
 <div class="table-responsive"><table class="table table-hover align-middle datatable">
     <thead><tr><th></th><th>Gönderen</th><th>Mesaj</th><th>Tarih</th><th class="text-end">İşlem</th></tr></thead>
     <tbody>

@@ -22,6 +22,7 @@ router.get('/galeri/:slug', gallery.album);
 
 router.get('/iletisim', contact.get_contact);
 router.post('/iletisim', contact.post_contact);
+router.post('/iletisim/unut', contact.post_forget);
 
 router.get('/sitemap.xml', sitemap.xml);
 router.get('/site-haritasi', sitemap.html);

@@ -1,6 +1,7 @@
 // ÖĞRENCİ PANELİ (sadece giriş yapmış "ogrenci"/"admin" rolündekiler - routes/student.js)
 const bcrypt = require('bcrypt');
-const { LessonMaterial, LessonRequest, User } = require('../models');
+const { LessonMaterial, LessonRequest, User, Role } = require('../models');
+const subscription = require('../helpers/subscription');
 
 // YouTube linkini embed (iframe) linkine çevirir; kanal linkiyse null döner
 function toEmbed(url) {
@@ -12,6 +13,9 @@ function toEmbed(url) {
 // /ogrenci -> üyelere özel ders materyalleri
 exports.dashboard = async (req, res, next) => {
     try {
+        const user = await User.findByPk(req.session.userId, { include: Role });
+        const sub = subscription.status(user);
+        // Materyaller sadece aboneliği aktif öğrenciye gönderilir (pasifse sadece başlıklar)
         const materials = await LessonMaterial.findAll({ order: [['createdAt', 'ASC']] });
         // Giriş yapan kullanıcının id'si session'dan alınır -> sadece KENDİ talepleri gelir
         const requests = await LessonRequest.findAll({
@@ -20,8 +24,11 @@ exports.dashboard = async (req, res, next) => {
         });
         res.render('student/dashboard', {
             title: 'Öğrenci Paneli',
-            materials: materials.map(m => ({ ...m.get({ plain: true }), embed: toEmbed(m.youtubeUrl) })),
-            requests
+            materials: materials.map(m => {
+                const p = m.get({ plain: true });
+                return sub.active ? { ...p, embed: toEmbed(p.youtubeUrl) } : { title: p.title, level: p.level, locked: true };
+            }),
+            requests, sub, config: subscription.config
         });
     } catch (err) {
         next(err);

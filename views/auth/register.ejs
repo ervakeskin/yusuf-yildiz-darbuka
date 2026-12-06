@@ -6,6 +6,7 @@
             <h1 class="text-center mb-2">Öğrenci Kaydı</h1>
             <p class="text-center text-muted-2 small mb-4">Kayıt olan herkes "öğrenci" rolü alır ve öğrenci paneline erişir.</p>
             <%- include('../partials/errors') %>
+            <% if (returning && !isAuth) { %><p class="text-center small">Tekrar hoş geldin <strong class="text-brand"><%= returning.name %></strong>, daha önce bize yazmıştın, bilgilerin dolu geldi.</p><% } %>
             <% if (isAuth) { %>
                 <div class="alert alert-info">Şu an <strong><%= fullname %></strong> olarak giriş yaptınız. Yeni hesap açmak için önce sağ üstten <strong>Çıkış</strong> yapın.</div>
             <% } %>
@@ -29,7 +30,7 @@
                 </div>
                 <button class="btn btn-brand w-100 py-2">Kayıt Ol</button>
             </form>
-            <p class="text-center small text-muted-2 mt-4 mb-0">Zaten hesabın var mı? <a href="/?login=1">Giriş yap</a></p>
+            <p class="text-center small text-muted-2 mt-4 mb-0">Zaten hesabın var mı? <a href="/auth/login">Giriş yap</a></p>
         </div>
     </div>
 </main>

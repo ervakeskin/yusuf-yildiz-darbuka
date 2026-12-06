@@ -16,6 +16,7 @@ const material = require('../controllers/admin/material');
 const user = require('../controllers/admin/user');
 const message = require('../controllers/admin/message');
 const homework = require('../controllers/admin/homework');
+const lead = require('../controllers/admin/lead');
 
 router.use(isAuth, isAdmin);
 
@@ -61,6 +62,7 @@ router.post('/users/:id/delete', user.post_delete);
 router.get('/roles', user.roles);
 
 // İletişim mesajları ve ders talepleri
+router.get('/leads', lead.list);
 router.get('/messages', message.messages);
 router.get('/messages/:id', message.message_detail);
 router.post('/messages/:id/delete', message.message_delete);

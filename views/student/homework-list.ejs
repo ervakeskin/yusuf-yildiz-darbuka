@@ -7,17 +7,17 @@
                 <h1 class="mb-0">Ödevlerim</h1>
                 <p class="text-muted-2 mb-0">Çalışma videolarını yükle, eğitmenin izleyip geri bildirim versin.</p>
             </div>
-            <a href="/ogrenci/odevler/yeni" class="btn btn-brand <%= homeworks.length >= config.perStudent ? 'disabled' : '' %>"><i class="bi bi-cloud-arrow-up"></i> Video Yükle</a>
+            <a href="/ogrenci/odevler/yeni" class="btn btn-brand <%= !sub.active || homeworks.length >= config.perStudent ? 'disabled' : '' %>"><i class="bi bi-cloud-arrow-up"></i> Video Yükle</a>
         </div>
     </header>
     <section class="section">
         <div class="container">
             <%- include('../partials/message') %>
-            <div class="alert alert-dark small">
-                <i class="bi bi-info-circle text-brand"></i>
-                Videolar yüklendikten sonra <strong><%= config.retentionDays %> gün</strong> saklanır, sonra otomatik silinir.
-                Aynı anda en fazla <strong><%= config.perStudent %></strong> ödevin olabilir (şu an <%= homeworks.length %>). Tek video en fazla <%= config.maxMb %> MB.
-            </div>
+            <%- include('../partials/subscription-box', { sub, config }) %>
+            <p class="small text-muted-2 mb-4">
+                Aynı anda en fazla <strong><%= config.perStudent %></strong> ödevin olabilir (şu an <%= homeworks.length %>), tek video en fazla <%= config.maxMb %> MB.
+                Abonelik sürerken her video <strong><%= config.maxDays %> gün</strong> saklanır; abonelik biterse videoların ve ödev bilgilerin <strong><%= config.graceDays %> gün</strong> sonra otomatik silinir.
+            </p>
             <div class="row g-4">
                 <% homeworks.forEach(h => { %>
                     <div class="col-md-6 col-lg-4">
@@ -29,7 +29,7 @@
                                     <h5 class="mb-1"><%= h.title %></h5>
                                     <span class="badge <%= h.status === 'İncelendi' ? 'bg-success' : 'bg-warning text-dark' %>"><%= h.status %></span>
                                 </div>
-                                <small class="text-muted-2"><%= new Date(h.createdAt).toLocaleDateString('tr-TR') %> · <%= h.sizeMb %> MB · <i class="bi bi-hourglass-split"></i> <%= h.daysLeft %> gün kaldı</small>
+                                <small class="text-muted-2"><%= new Date(h.createdAt).toLocaleDateString('tr-TR') %> · <%= h.sizeMb %> MB · <span title="<%= h.expiresOn.toLocaleDateString('tr-TR') %> tarihinde silinecek"><i class="bi bi-hourglass-split"></i> <%= h.daysLeft %> gün kaldı</span></small>
                                 <% if (h.note) { %><p class="small mt-2 mb-0"><%= h.note %></p><% } %>
                                 <% if (h.feedback) { %>
                                     <div class="mt-3 p-2 rounded border border-success-subtle small">

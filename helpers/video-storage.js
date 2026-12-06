@@ -1,25 +1,28 @@
-// ÖDEV VİDEOSU DEPOLAMA
-// - Videolar public KLASÖRÜNDE DEĞİL, storage/odevler klasöründe saklanır.
-//   Böylece kimse /uploads/... gibi bir adresle doğrudan videoya ulaşamaz;
-//   video sadece yetki kontrolü yapan controller üzerinden (res.sendFile) izlenir.
-// - Saklama süresi, dosya boyutu ve öğrenci başına limit .env'den okunur.
+// ÖDEV VİDEOSU DEPOLAMA – tek giriş noktası
+// Controller'lar videonun NEREDE durduğunu bilmez; sadece bu dosyadaki fonksiyonları çağırır.
+// Depolama yeri .env'deki STORAGE_DRIVER ile seçilir:
+//   local -> sunucu diski (storage/odevler)            helpers/storage/local.js
+//   s3    -> Cloudflare R2 / Amazon S3 / B2 (bulut)      helpers/storage/s3.js
+// Böylece yayında onlarca öğrenci olduğunda kod değişmeden buluta geçilir.
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
 
-const videoDir = path.join(__dirname, '..', 'storage', 'odevler');
-fs.mkdirSync(videoDir, { recursive: true });
-
 const config = {
-    retentionDays: Number(process.env.ODEV_SAKLAMA_GUN) || 30,   // kaç gün saklanır
+    driver: process.env.STORAGE_DRIVER === 's3' ? 's3' : 'local',
     maxMb: Number(process.env.ODEV_MAX_MB) || 200,               // tek video en fazla
     perStudent: Number(process.env.ODEV_OGRENCI_LIMIT) || 5      // öğrenci başına aktif ödev
 };
+const driver = require(`./storage/${config.driver}`);
+
+// 1) multer videoyu önce GEÇİCİ klasöre yazar (storage/tmp)
+const tmpDir = path.join(__dirname, '..', 'storage', 'tmp');
+fs.mkdirSync(tmpDir, { recursive: true });
 
 const allowed = ['.mp4', '.webm', '.mov', '.m4v'];
 
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, videoDir),
+    destination: (req, file, cb) => cb(null, tmpDir),
     // Dosya adı öğrenciden alınmaz (güvenlik): kullanıcı id + zaman + rastgele sayı
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname).toLowerCase();
@@ -40,10 +43,16 @@ const uploadVideo = multer({
     limits: { fileSize: config.maxMb * 1024 * 1024, files: 1 }
 }).single('video');
 
-const fullPath = fileName => path.join(videoDir, path.basename(fileName));
-
-function deleteVideo(fileName) {
-    if (fileName) fs.unlink(fullPath(fileName), () => {});
-}
-
-module.exports = { videoDir, config, uploadVideo, fullPath, deleteVideo };
+module.exports = {
+    config,
+    tmpDir,
+    uploadVideo,
+    // 2) Geçici dosyayı kalıcı depoya (disk veya bulut) aktarır
+    saveVideo: file => driver.save(file.path, file.filename, file.mimetype),
+    // Doğrulama hatasında geçici dosyayı atar
+    discardTemp: file => file && fs.promises.unlink(file.path).catch(() => {}),
+    // Videoyu tarayıcıya gönderir (yetki kontrolü ÇAĞIRAN controller'da yapılmış olmalı)
+    serveVideo: (res, hw, next) => driver.serve(res, hw.fileName, hw.mimeType, next),
+    deleteVideo: name => name && driver.remove(name).catch(err => console.error('Video silinemedi:', name, err.message)),
+    listStored: () => driver.list()
+};

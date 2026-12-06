@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+<main>
+    <section class="section">
+        <div class="container">
+            <div class="row g-4 g-lg-5 align-items-center justify-content-center">
+                <div class="col-lg-5 d-none d-lg-block text-center">
+                    <img src="/img/foto/yusuf-siyah-beyaz.jpg" alt="" class="blob-photo" style="max-width: 340px">
+                </div>
+                <div class="col-md-8 col-lg-5">
+                    <span class="kicker">Tekrar hoş geldin</span>
+                    <h1 class="section-title mb-2">Giriş <span class="text-brand">Yap</span></h1>
+                    <p class="text-muted-2 mb-4">Öğrenci panelin, ödevlerin ve ders materyallerin seni bekliyor.</p>
+
+                    <%- include('../partials/message') %>
+                    <% if (loginError) { %><div class="alert alert-danger py-2"><%= loginError %></div><% } %>
+                    <% if (isAuth) { %>
+                        <div class="alert alert-info">Zaten <strong><%= fullname %></strong> olarak giriş yaptın. <a href="<%= isAdmin ? '/admin' : '/ogrenci' %>">Paneline git →</a></div>
+                    <% } %>
+
+                    <%# POST /auth/login -> controllers/auth.js post_login %>
+                    <form action="/auth/login" method="POST" class="card card-dark p-4">
+                        <%- include('../partials/csrf') %>
+                        <input type="hidden" name="returnUrl" value="<%= returnUrl %>">
+                        <div class="mb-3">
+                            <label class="form-label" for="loginEmail">E-posta</label>
+                            <%# "Beni hatırla" ile giriş yapıldıysa e-posta cookie'den dolu gelir %>
+                            <input type="email" class="form-control" id="loginEmail" name="email" value="<%= email %>" autocomplete="username" required <%= email ? '' : 'autofocus' %>>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="loginPassword">Şifre</label>
+                            <input type="password" class="form-control" id="loginPassword" name="password" autocomplete="current-password" required <%= email ? 'autofocus' : '' %>>
+                        </div>
+                        <div class="form-check mb-4">
+                            <%# BENİ HATIRLA: işaretliyse oturum 30 gün açık kalır, e-posta da hatırlanır %>
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember" <%= rememberEmail ? 'checked' : '' %>>
+                            <label class="form-check-label" for="remember">Beni hatırla <span class="text-muted-2 small">(30 gün)</span></label>
+                        </div>
+                        <button class="btn btn-brand w-100 py-2">Giriş Yap</button>
+                    </form>
+                    <p class="text-muted-2 mt-3 mb-0">Hesabın yok mu? <a href="/auth/register">Öğrenci kaydı oluştur</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

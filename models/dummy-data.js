@@ -3,7 +3,7 @@
 // Hesap bilgileri .env dosyasından okunur (ADMIN_EMAIL / ADMIN_PASSWORD ...).
 const bcrypt = require('bcrypt');
 const {
-    User, Role, Slider, Announcement, GalleryAlbum, GalleryImage, LessonMaterial
+    User, Role, Slider, Announcement, GalleryAlbum, GalleryImage, LessonMaterial, ContactMessage
 } = require('./index');
 
 async function populate() {
@@ -25,6 +25,10 @@ async function populate() {
     const student = await User.create({
         fullname: 'Örnek Öğrenci',
         email: process.env.STUDENT_EMAIL,
+        phone: '0555 000 00 00',
+        // Örnek öğrencinin aboneliği bugünden itibaren 1 ay aktif
+        subscriptionStart: new Date().toISOString().slice(0, 10),
+        subscriptionEnd: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
         password: await bcrypt.hash(process.env.STUDENT_PASSWORD, 10)
     });
     await student.addRole(studentRole);
@@ -88,6 +92,12 @@ async function populate() {
         { title: 'Ders 2: Düm, Tek ve Ka Vuruşları', level: 'Başlangıç', description: 'Üç temel vuruş ve metronomla çalışma. Örnek: Allah Allah cover’ındaki temel vuruşları dinleyin.', youtubeUrl: 'https://www.youtube.com/watch?v=18VLYQjrvkU' },
         { title: 'Ders 3: Çiftetelli Ritmi', level: 'Orta', description: '8/4 çiftetelli kalıbı ve süslemeler. Örnek: Çiftetelli – Darbuka Cover.', youtubeUrl: 'https://www.youtube.com/watch?v=bNGrw_LjPmQ' },
         { title: 'Ders 4: Roll ve Parmak Teknikleri', level: 'İleri', description: 'Split-hand ve roll teknikleri. Örnek: Bana Göresin & Gül Belalıdır cover’ındaki hızlı geçişler.', youtubeUrl: 'https://www.youtube.com/watch?v=nxhu-JOyW8Y' }
+    ]);
+
+    // --- İlgilenenler için örnek iletişim mesajları (aynı kişi iki kez yazmış) ---
+    await ContactMessage.bulkCreate([
+        { name: 'Deniz Kaya', email: 'deniz.kaya@ornek.test', phone: '0532 111 22 33', message: 'Merhaba, hiç darbuka çalmadım. Sıfırdan başlayabilir miyim? Ücretleri öğrenmek istiyorum.' },
+        { name: 'Deniz Kaya', email: 'deniz.kaya@ornek.test', phone: '0532 111 22 33', message: 'Tekrar merhaba, tanışma görüşmesi için hafta sonu uygun musunuz?' }
     ]);
 
     console.log('Örnek veriler eklendi.');

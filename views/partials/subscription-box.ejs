@@ -1,0 +1,14 @@
+<%# Öğrencinin abonelik durumu (helpers/subscription.js -> status) %>
+<div class="card card-dark p-3 mb-3 d-flex flex-row flex-wrap align-items-center gap-3" style="border-left: 4px solid <%= sub.active ? '#3fb950' : '#e5534b' %>">
+    <div>
+        <div class="small text-muted-2 text-uppercase fw-semibold" style="letter-spacing: 1px">Abonelik</div>
+        <div class="fs-5 fw-semibold"><%= sub.label %></div>
+    </div>
+    <div class="small text-muted-2 flex-grow-1">
+        <% if (sub.admin) { %>Yönetici hesabı: sınır yok.
+        <% } else if (sub.active) { %>Bitiş: <strong class="text-paper"><%= sub.end.toLocaleDateString('tr-TR') %></strong>. Ödev yükleyebilir, ders materyallerini izleyebilirsin.
+        <% } else if (sub.never) { %>Henüz aboneliğin yok. Ücretsiz tanışma görüşmesi ve kayıt için eğitmene yaz.
+        <% } else { %>Yeni ödev yükleyemezsin. Eski ödevlerin <strong class="text-paper"><%= sub.dataDeleteAt.toLocaleDateString('tr-TR') %></strong> tarihine kadar saklanır.<% } %>
+    </div>
+    <% if (!sub.active) { %><a href="https://wa.me/905376887699" target="_blank" rel="noopener" class="btn btn-sm btn-brand"><i class="bi bi-whatsapp"></i> Aboneliği yenile</a><% } %>
+</div>

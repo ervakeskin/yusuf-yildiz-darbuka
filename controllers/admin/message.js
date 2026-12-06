@@ -3,8 +3,10 @@ const { ContactMessage, LessonRequest, User } = require('../../models');
 
 exports.messages = async (req, res, next) => {
     try {
-        const messages = await ContactMessage.findAll({ order: [['createdAt', 'DESC']] });
-        res.render('admin/message-list', { title: 'İletişim Mesajları', messages });
+        // ?email=... ile tek kişinin mesajları (İlgilenenler sayfasından gelinir)
+        const email = typeof req.query.email === 'string' ? req.query.email.toLowerCase() : null;
+        const messages = await ContactMessage.findAll({ where: email ? { email } : {}, order: [['createdAt', 'DESC']] });
+        res.render('admin/message-list', { title: 'İletişim Mesajları', messages, filterEmail: email });
     } catch (err) { next(err); }
 };
 
@@ -13,7 +15,10 @@ exports.message_detail = async (req, res, next) => {
         const message = await ContactMessage.findByPk(req.params.id);
         if (!message) return res.redirect('/admin/messages');
         if (!message.isRead) { message.isRead = true; await message.save(); } // okundu işaretle
-        res.render('admin/message-detail', { title: 'Mesaj', msg: message });
+        // Aynı kişi daha önce yazmış mı, kayıtlı mı? (ilgilenen geçmişi)
+        const history = await ContactMessage.findAll({ where: { email: message.email }, order: [['createdAt', 'DESC']] });
+        const user = await User.findOne({ where: { email: message.email } });
+        res.render('admin/message-detail', { title: 'Mesaj', msg: message, history: history.filter(h => h.id !== message.id), user });
     } catch (err) { next(err); }
 };
 

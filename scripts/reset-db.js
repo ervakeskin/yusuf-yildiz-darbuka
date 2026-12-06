@@ -6,6 +6,8 @@ const populate = require('../models/dummy-data');
 
 (async () => {
     await sequelize.sync({ force: true });
+    // Oturumlar (connect-session-sequelize) model değil, force sync silmez: eski girişler geçersiz olsun
+    await sequelize.query('DELETE FROM "Sessions"').catch(() => {});
     await populate();
     console.log('Veritabanı sıfırlandı.');
     await sequelize.close();
