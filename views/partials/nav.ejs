@@ -1,7 +1,10 @@
 <%# Menü, res.locals'tan gelen isAuth / isAdmin değerlerine göre değişir (middlewares/locals.js) %>
 <nav class="navbar navbar-expand-md sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">ONLINE DARBUKA <span>DERSLERİ</span></a>
+        <a class="navbar-brand" href="/" aria-label="Online Darbuka Dersleri - Ana sayfa">
+            <img src="/img/darbuka-cizim.svg" alt="" class="logo-mark">
+            <span class="logo-text"><span class="logo-script">Online</span><span class="logo-main">DARBUKA DERSLERİ</span></span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
             <span class="navbar-toggler-icon"></span>
         </button>

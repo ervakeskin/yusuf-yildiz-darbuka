@@ -3,93 +3,80 @@
 <main>
     <div class="container mt-3"><%- include('partials/message') %></div>
 
-    <%# Backend'den gelen sliders dizisi partial'a aktarılır %>
+    <%# Backend'den gelen sliders dizisi partial'a aktarılır (controllers/home.js) %>
     <%- include('partials/slider', { sliders }) %>
 
-    <!-- İstatistikler -->
-    <section class="py-5 bg-2">
-        <div class="container">
-            <div class="row g-4">
-                <% site.stats.forEach(s => { %>
-                    <div class="col-6 col-md-3 stat">
-                        <i class="bi bi-<%= s.icon %> fs-3 text-muted-2"></i>
-                        <div class="value"><%= s.value %></div>
-                        <div class="small text-muted-2"><%= s.label %></div>
-                    </div>
-                <% }) %>
-            </div>
-        </div>
-    </section>
-
-    <!-- Kısa tanıtım -->
+    <!-- Eğitmen: afişteki tanıtım metni -->
     <section class="section">
         <div class="container">
             <div class="row align-items-center g-4 g-lg-5">
-                <div class="col-md-5 text-center">
-                    <img src="/img/foto/yusuf-renkli.jpg" alt="Yusuf Yıldız darbukasıyla" class="profile-img">
+                <div class="col-lg-5 text-center">
+                    <img src="/img/foto/yusuf-renkli.jpg" alt="Yusuf Yıldız darbukasıyla" class="blob-photo">
                 </div>
-                <div class="col-md-7">
-                    <span class="text-brand fw-semibold">Eğitmen</span>
-                    <h2 class="section-title mt-1">Yusuf Yıldız</h2>
-                    <p class="text-muted-2 mt-3">Müzik yolculuğum gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi. Bu çok yönlü altyapıyı bugün darbuka eğitimlerime taşıyorum.</p>
-                    <p class="text-muted-2">Amacım öğrencilerime yalnızca ritim ezberletmek değil; <strong class="text-white">doğru teknikle ve keyif alarak</strong> çalmayı öğretmek. Bu yüzden hazır kalıplar yerine her öğrencinin seviyesine ve hızına göre şekillenen <strong class="text-white">birebir eğitim modeli</strong> uyguluyorum.</p>
-                    <a href="/egitmen" class="btn btn-outline-brand mt-2">Eğitmeni Tanı</a>
-                    <a href="/online-egitim" class="btn btn-brand mt-2 ms-2">Online Eğitim</a>
+                <div class="col-lg-7">
+                    <div class="section-head mb-4">
+                        <span class="kicker">Eğitmen</span>
+                        <h2 class="section-title">Yusuf <span class="text-brand">Yıldız</span></h2>
+                    </div>
+                    <p>Müziğe olan ilgim gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi ve bu çok yönlü altyapı, darbuka eğitimlerimin temelini oluşturdu.</p>
+                    <p>Derslerimdeki temel amacım, öğrencilere <span class="hl">sadece ritim ezberletmek değil; doğru teknikle ve keyif alarak</span> çalmayı öğretebilmektir.</p>
+                    <p>Bu nedenle hazır kalıplar yerine, tamamen öğrencinin seviyesine ve hızına göre şekillenen <span class="hl">birebir eğitim modeli</span> uyguluyorum.</p>
+
+                    <div class="stat-strip my-4">
+                        <% site.stats.forEach(s => { %>
+                            <div><div class="value"><%= s.value %></div><small><%= s.label %></small></div>
+                        <% }) %>
+                    </div>
+                    <a href="/egitmen" class="link-arrow me-4">Eğitmeni tanı →</a>
+                    <a href="/online-egitim" class="link-arrow">Dersler nasıl işliyor? →</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Eğitim modeli -->
+    <!-- Eğitim modeli: afişteki üç madde -->
     <section class="section bg-2">
         <div class="container">
-            <div class="text-center mb-5">
-                <h2 class="section-title">Eğitim Modeli</h2>
-            </div>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card card-dark h-100 p-4">
-                        <div class="icon-circle mb-3"><i class="bi bi-person-video3"></i></div>
-                        <h5>Kişiye Özel Birebir Ders</h5>
-                        <p class="text-muted-2 small mb-0">Hazır kalıplar kullanılmadan, tamamen öğrencinin seviyesine ve hedeflerine göre planlanan birebir eğitim.</p>
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-7 order-2 order-lg-1">
+                    <div class="section-head">
+                        <span class="kicker">Online <img src="/img/darbuka-cizim.svg" alt=""></span>
+                        <h2 class="section-title text-brand mb-1">Darbuka Dersleri</h2>
+                        <div class="font-display fs-3 text-paper" style="text-transform: none">Eğitim Modeli</div>
                     </div>
+                    <ol class="model-list">
+                        <li><strong>Kişiye Özel Birebir Ders:</strong> Hazır kalıplar kullanılmadan, tamamen öğrencinin seviyesine ve hedeflerine özel planlanan birebir eğitim.</li>
+                        <li><strong>Sürekli Gelişim Takibi:</strong> Ders saatleri dışında da video analizleri ve pratik yönlendirmeleriyle kesintisiz destek. Öğrenciler çalışma videolarını panelden yükler.</li>
+                        <li><strong>Ücretsiz Tanışma Görüşmesi:</strong> Kayıt öncesi seviye belirlemek ve yol haritası çizmek için gerçekleştirilen kısa görüntülü ön görüşme.</li>
+                    </ol>
                 </div>
-                <div class="col-md-4">
-                    <div class="card card-dark h-100 p-4">
-                        <div class="icon-circle mb-3"><i class="bi bi-graph-up-arrow"></i></div>
-                        <h5>Sürekli Gelişim Takibi</h5>
-                        <p class="text-muted-2 small mb-0">Ders saatleri dışında da video analizleri ve pratik yönlendirmeleriyle kesintisiz destek.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card card-dark h-100 p-4">
-                        <div class="icon-circle mb-3"><i class="bi bi-camera-video"></i></div>
-                        <h5>Ücretsiz Tanışma Görüşmesi</h5>
-                        <p class="text-muted-2 small mb-0">Kayıt öncesi seviyeyi belirlemek ve yol haritası çizmek için kısa görüntülü ön görüşme.</p>
-                    </div>
+                <div class="col-lg-5 order-1 order-lg-2 text-center">
+                    <img src="/img/foto/yusuf-siyah-beyaz.jpg" alt="Yusuf Yıldız" class="blob-photo" style="max-width: 360px">
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Popüler videolar -->
+    <!-- Popüler videolar (helpers/site-info.js) -->
     <section class="section">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-end mb-4">
-                <h2 class="section-title mb-0">Popüler Videolar</h2>
-                <a href="<%= site.youtube %>" target="_blank" rel="noopener" class="btn btn-outline-brand btn-sm"><i class="bi bi-youtube"></i> Kanala Git</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 section-head">
+                <div>
+                    <span class="kicker">YouTube'dan</span>
+                    <h2 class="section-title mb-0">En Çok İzlenenler</h2>
+                </div>
+                <a href="<%= site.youtube %>" target="_blank" rel="noopener" class="link-arrow">Kanala git →</a>
             </div>
-            <div class="row g-3">
+            <div class="row g-4">
                 <% site.popularVideos.forEach(v => { %>
                     <div class="col-12 col-sm-6 col-lg-3">
                         <a href="<%= v.url %>" target="_blank" rel="noopener" class="d-block text-decoration-none">
                             <div class="video-thumb">
                                 <img src="<%= v.image %>" alt="<%= v.title %>" loading="lazy">
-                                <span class="badge bg-danger badge-views"><i class="bi bi-eye"></i> <%= v.views %></span>
                                 <span class="badge badge-time"><%= v.duration %></span>
-                                <div class="play"><i class="bi bi-play-circle-fill"></i></div>
                             </div>
-                            <p class="small text-white mt-2 mb-0"><%= v.title %></p>
+                            <div class="video-title"><%= v.title %></div>
+                            <div class="video-meta"><%= v.views %> izlenme</div>
                         </a>
                     </div>
                 <% }) %>
@@ -97,15 +84,18 @@
         </div>
     </section>
 
-    <!-- Son duyurular -->
+    <!-- Son duyurular (controllers/home.js -> announcements) -->
     <% if (announcements.length) { %>
     <section class="section bg-2">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-end mb-4">
-                <h2 class="section-title mb-0">Son Duyurular</h2>
-                <a href="/duyurular" class="btn btn-outline-brand btn-sm">Tümü</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 section-head">
+                <div>
+                    <span class="kicker">Haberler</span>
+                    <h2 class="section-title mb-0">Son Duyurular</h2>
+                </div>
+                <a href="/duyurular" class="link-arrow">Tüm duyurular →</a>
             </div>
-            <div class="row g-4">
+            <div class="row g-4 g-lg-5">
                 <% announcements.forEach(a => { %>
                     <div class="col-md-4"><%- include('partials/announcement-card', { a }) %></div>
                 <% }) %>
@@ -114,13 +104,13 @@
     </section>
     <% } %>
 
-    <!-- CTA -->
+    <!-- Kapanış: afişlerin altındaki WhatsApp satırı -->
     <section class="section text-center">
-        <div class="container">
-            <h2 class="section-title">Ritme Bugün Başla</h2>
-            <p class="text-muted-2">Ücretsiz tanışma görüşmesi için WhatsApp'tan yazabilir veya öğrenci olarak kayıt olabilirsin.</p>
-            <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener" class="btn btn-success btn-lg me-2"><i class="bi bi-whatsapp"></i> <%= site.whatsappText %></a>
-            <a href="/auth/register" class="btn btn-brand btn-lg">Öğrenci Kaydı</a>
+        <div class="container" style="max-width: 720px">
+            <span class="kicker justify-content-center">Ritme bugün başla</span>
+            <p class="text-muted-2 mt-3 mb-4">Ücretsiz tanışma görüşmesi için WhatsApp'tan yazabilir ya da öğrenci hesabı açıp panelden ders talebi gönderebilirsin.</p>
+            <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener" class="wa-line"><i class="bi bi-whatsapp"></i> <%= site.whatsappText %></a>
+            <div class="mt-4"><a href="/auth/register" class="btn btn-brand px-4">Öğrenci kaydı oluştur</a></div>
         </div>
     </section>
 </main>

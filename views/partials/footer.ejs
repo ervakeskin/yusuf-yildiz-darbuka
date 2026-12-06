@@ -2,8 +2,11 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-4">
-                <a class="navbar-brand fs-2" href="/">ONLINE DARBUKA <span class="text-brand">DERSLERİ</span></a>
-                <div class="small text-muted-2">Eğitmen: Yusuf Yıldız</div>
+                <a class="navbar-brand d-inline-flex" href="/" aria-label="Online Darbuka Dersleri - Ana sayfa">
+                    <img src="/img/darbuka-cizim.svg" alt="" class="logo-mark">
+                    <span class="logo-text"><span class="logo-script">Online</span><span class="logo-main">DARBUKA DERSLERİ</span></span>
+                </a>
+                <div class="small text-muted-2 mt-2">Eğitmen: Yusuf Yıldız</div>
                 <p class="text-muted-2 mt-2">Sıfırdan ileri seviyeye birebir online darbuka eğitimi. Doğru teknikle ve keyif alarak çalmayı öğrenin.</p>
                 <p class="small text-muted-2 mb-2"><i class="bi bi-whatsapp me-1"></i>0537 688 76 99 &nbsp;·&nbsp; <i class="bi bi-envelope me-1"></i>onlinedarbukadersleri@gmail.com</p>
                 <div class="social">
@@ -37,8 +40,8 @@
                 <%# visitors -> middlewares/visitor-counter.js, onlineCount -> middlewares/online-users.js %>
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     <span class="counter-badge"><span class="online-dot"></span> Çevrimiçi: <strong><%= onlineCount %></strong></span>
-                    <span class="counter-badge"><i class="bi bi-eye"></i> Bugün: <strong><%= visitors.today %></strong></span>
-                    <span class="counter-badge"><i class="bi bi-people"></i> Toplam: <strong><%= visitors.total %></strong></span>
+                    <span class="counter-badge">Bugün: <strong><%= visitors.today %></strong></span>
+                    <span class="counter-badge">Toplam: <strong><%= visitors.total %></strong></span>
                 </div>
             </div>
         </div>

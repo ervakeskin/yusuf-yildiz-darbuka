@@ -34,17 +34,17 @@ async function populate() {
         {
             title: 'Online Darbuka Dersleri',
             subtitle: 'Sıfırdan ileri seviyeye, kişiye özel birebir online darbuka eğitimi.',
-            image: '/img/foto/yt-XF_rMfgUWYg.jpg', buttonText: 'Eğitimi İncele', link: '/online-egitim', order: 1
+            image: '/img/foto/yusuf-renkli.jpg', buttonText: 'Eğitimi İncele', link: '/online-egitim', order: 1
         },
         {
             title: 'Ritmi Ezberleme, Hisset',
             subtitle: 'Doğru teknikle ve keyif alarak çalmayı öğren.',
-            image: '/img/foto/yusuf-renkli.jpg', buttonText: 'Eğitmen', link: '/egitmen', order: 2
+            image: '/img/foto/yusuf-siyah-beyaz.jpg', buttonText: 'Eğitmen', link: '/egitmen', order: 2
         },
         {
             title: 'Ücretsiz Tanışma Görüşmesi',
             subtitle: 'Kayıt öncesi seviyeni belirleyelim, yol haritanı birlikte çizelim.',
-            image: '/img/foto/yusuf-siyah-beyaz.jpg', buttonText: 'İletişime Geç', link: '/iletisim', order: 3
+            image: '/img/foto/yt-XF_rMfgUWYg.jpg', buttonText: 'İletişime Geç', link: '/iletisim', order: 3
         }
     ]);
 

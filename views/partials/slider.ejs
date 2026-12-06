@@ -11,7 +11,13 @@
             <div class="carousel-item <%= i === 0 ? 'active' : '' %>" data-bs-interval="6000">
                 <img src="<%= s.image %>" alt="<%= s.title %>">
                 <div class="carousel-caption">
-                    <h2 class="text-white"><%= s.title %></h2>
+                    <%  // Afiş düzeni: başlık "Online" ile başlıyorsa o kelime el yazısıyla üstte,
+                        // son kelime turuncu ve alt satırda yazılır. (Sadece görünüm; veri aynı.)
+                        const words = s.title.split(' ');
+                        const script = words.length > 1 && /^online$/i.test(words[0]) ? words.shift() : '';
+                        const last = words.length > 1 ? words.pop() : ''; %>
+                    <% if (script) { %><span class="kicker"><%= script %></span><% } %>
+                    <h2><%= words.join(' ') %><% if (last) { %> <span class="text-brand"><%= last %></span><% } %></h2>
                     <% if (s.subtitle) { %><p class="lead d-none d-md-block"><%= s.subtitle %></p><% } %>
                     <% if (s.link && s.buttonText) { %>
                         <a href="<%= s.link %>" class="btn btn-brand btn-lg mt-2"><%= s.buttonText %></a>

@@ -331,8 +331,8 @@ C: Ayrıntılar `YAYINLAMA.md`'de. Kısaca: hosting kodun çalıştığı sunucu
 **S: Proje MVC mi?**
 C: Evet: `models/` (Sequelize modelleri), `views/` (EJS), `controllers/`. Route'lar URL'yi controller'a bağlar, middleware'ler araya girer. Bkz. bölüm 0.1.
 
-**S: Frontend'i nereden aldın?**
-C: Bootstrap 5 + Bootstrap Icons (CDN) üzerine kendi `public/css/style.css` dosyamız; eğitmen fotoğrafları ve afişler kendisinden alındı, video kapakları YouTube'dan; hepsi `public/img/foto` klasöründe. Sitenin adı "Online Darbuka Dersleri", eğitmen Yusuf Yıldız `/egitmen` sayfasında; DataTables (admin tabloları) ve CKEditor (duyuru editörü) CDN'den. Sayfalar EJS partial'larına bölündü.
+**S: Frontend'i nereden aldın? Tasarım nasıl yapıldı?**
+C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/css/style.css`). Tasarım dili eğitmenin kendi ders afişlerinden alındı: kömür grisi grenli zemin (CSS'te küçük bir SVG gürültü deseni), el yazısı "Online" (Great Vibes), kalın turuncu başlıklar (Poppins), turuncu vurgulu metin, damla şeklinde fotoğraf çerçevesi (`.blob-photo`, border-radius ile), logo yanındaki el çizimi darbuka (`public/img/darbuka-cizim.svg`, elle çizilmiş SVG yolları). Slider afiş düzeninde: solda yazı, sağda fotoğraf (`mask-image` ile zemine karışır). Fotoğraflar ve afişler eğitmenden, video kapakları YouTube'dan. DataTables ve CKEditor CDN'den. Sayfalar EJS partial'larına bölündü.
 
 ---
 

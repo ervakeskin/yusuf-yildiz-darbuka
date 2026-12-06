@@ -11,7 +11,7 @@
         <div class="container">
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-4 text-center">
-                    <img src="/img/foto/yusuf-cerceve.jpg" alt="Yusuf Yıldız" class="img-fluid about-photo rounded-4">
+                    <img src="/img/foto/yusuf-cerceve.jpg" alt="Yusuf Yıldız" class="img-fluid about-photo rounded-1">
                     <div class="social mt-4">
                         <a href="<%= site.instagram %>" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
                         <a href="<%= site.youtube %>" target="_blank" rel="noopener"><i class="bi bi-youtube"></i></a>
@@ -19,8 +19,9 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <span class="text-brand fw-semibold"><%= site.title %></span>
-                    <h2 class="section-title mt-1">Yusuf Yıldız</h2>
+                    <span class="kicker">Merhaba</span>
+                    <h2 class="section-title">Yusuf <span class="text-brand">Yıldız</span></h2>
+                    <div class="small text-muted-2 text-uppercase fw-semibold" style="letter-spacing:1px"><%= site.title %></div>
                     <p class="fst-italic text-muted-2">"<%= site.channelMotto %>"</p>
                     <p class="text-muted-2 mt-3">Müziğe olan ilgim gitar, klarnet, bağlama ve ney gibi farklı enstrümanlarla şekillendi; bu çok yönlü altyapı bugün darbuka eğitimlerimin temelini oluşturuyor. Piyano, yan flüt ve saksafonla da ilgileniyorum.</p>
                     <p class="text-muted-2"><%= site.youtubeSince %>'ten beri YouTube'da darbuka cover'ları ve ritim çalışmaları paylaşıyorum. Kanalımda <strong class="text-white">190 video</strong>, <strong class="text-white">48,6 bin abone</strong> ve toplamda <strong class="text-white">21 milyonun üzerinde görüntülenme</strong> var. En çok izlenen videom <strong class="text-white">"Para Bizde – Darbuka Cover"</strong> 3,4 milyonu geçti; onu "Bana Göresin &amp; Gül Belalıdır" (1,5 Mn) ve "Allah Allah" (1,1 Mn) takip ediyor.</p>
@@ -31,11 +32,9 @@
                         <li><i class="bi bi-whatsapp text-brand me-2"></i>WhatsApp: <a href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener"><%= site.whatsappText %></a></li>
                         <li><i class="bi bi-briefcase text-brand me-2"></i>Reklam ve iş birliği: <a href="mailto:<%= site.businessEmail %>"><%= site.businessEmail %></a></li>
                     </ul>
-                    <div class="row g-3 mt-3">
+                    <div class="stat-strip mt-4">
                         <% site.stats.forEach(s => { %>
-                            <div class="col-6 col-md-3">
-                                <div class="card card-dark p-3 stat"><div class="value"><%= s.value %></div><small class="text-muted-2"><%= s.label %></small></div>
-                            </div>
+                            <div><div class="value"><%= s.value %></div><small><%= s.label %></small></div>
                         <% }) %>
                     </div>
                 </div>
@@ -44,23 +43,22 @@
     </section>
     <section class="section bg-2">
         <div class="container">
-            <h2 class="section-title mb-4">Online Darbuka Dersleri</h2>
+            <div class="section-head"><span class="kicker">Online <img src="/img/darbuka-cizim.svg" alt=""></span><h2 class="section-title text-brand">Darbuka Dersleri</h2></div>
             <div class="row g-4">
-                <div class="col-md-4"><img src="/img/foto/afis-yusuf-yildiz.jpg" alt="Online Darbuka Dersleri - Yusuf Yıldız" class="img-fluid rounded-4"></div>
-                <div class="col-md-4"><img src="/img/foto/yusuf-siyah-beyaz.jpg" alt="Yusuf Yıldız siyah beyaz portre" class="img-fluid rounded-4 poster-photo"></div>
-                <div class="col-md-4"><img src="/img/foto/afis-egitim-modeli.jpg" alt="Online Darbuka Dersleri - Eğitim Modeli" class="img-fluid rounded-4"></div>
+                <div class="col-md-4"><img src="/img/foto/afis-yusuf-yildiz.jpg" alt="Online Darbuka Dersleri - Yusuf Yıldız" class="img-fluid rounded-1"></div>
+                <div class="col-md-4"><img src="/img/foto/yusuf-siyah-beyaz.jpg" alt="Yusuf Yıldız siyah beyaz portre" class="img-fluid rounded-1 poster-photo"></div>
+                <div class="col-md-4"><img src="/img/foto/afis-egitim-modeli.jpg" alt="Online Darbuka Dersleri - Eğitim Modeli" class="img-fluid rounded-1"></div>
             </div>
         </div>
     </section>
     <section class="section">
         <div class="container">
-            <h2 class="section-title mb-4">Çaldığım Enstrümanlar</h2>
-            <div class="row g-3">
-                <% site.instruments.forEach(([n, i]) => { %>
-                    <div class="col-6 col-sm-4 col-lg-3">
-                        <div class="card card-dark p-3 text-center h-100"><i class="bi <%= i %> fs-2 text-brand"></i><div class="mt-2"><%= n %></div></div>
-                    </div>
-                <% }) %>
+            <div class="row g-4 align-items-baseline">
+                <div class="col-lg-4"><span class="kicker">Müzik yolculuğu</span><h2 class="section-title">Çaldığım Enstrümanlar</h2></div>
+                <div class="col-lg-8">
+                    <p class="fs-4 mb-0" style="line-height:1.6"><% site.instruments.forEach(([n], i) => { %><span class="<%= n === 'Darbuka' ? 'text-brand fw-bold' : 'text-paper' %>"><%= n %></span><%= i < site.instruments.length - 1 ? ' · ' : '' %><% }) %></p>
+                    <p class="text-muted-2 mt-2 mb-0">Gitar, klarnet, bağlama ve ney ile başlayan yolculuk bugün darbuka eğitimlerinin temelini oluşturuyor.</p>
+                </div>
             </div>
         </div>
     </section>
