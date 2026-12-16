@@ -2,7 +2,7 @@
 const { Op } = require('sequelize');
 const today = () => new Date().toISOString().slice(0, 10);
 const {
-    User, Announcement, GalleryImage, ContactMessage, LessonRequest, Visit, Slider, Homework
+    User, Announcement, GalleryImage, ContactMessage, LessonRequest, Visit, Slider, Homework, Review
 } = require('../../models');
 
 exports.index = async (req, res, next) => {
@@ -29,6 +29,7 @@ exports.index = async (req, res, next) => {
                 unreadMessages: await ContactMessage.count({ where: { isRead: false } }),
                 pendingRequests: await LessonRequest.count({ where: { status: 'Beklemede' } }),
                 pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor', sender: 'ogrenci' } }),
+                pendingReviews: await Review.count({ where: { status: 'Bekliyor' } }),
                 activeSubscribers: await User.count({ where: { subscriptionEnd: { [Op.gte]: today() } } })
             },
             chart

@@ -220,3 +220,17 @@ table.dataTable { color: #e9e6df; }
 .comment-teacher { align-self: flex-end; background: #f6a21a14; }
 .comment-student { align-self: flex-start; background: #ffffff0a; }
 .comment-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Öğrenci yorumları (referans) */
+.stars { color: var(--brand); display: inline-flex; gap: .15rem; }
+.review { margin: 0; padding-top: 1.1rem; border-top: 2px solid var(--brand); }
+.review-text { white-space: pre-line; overflow-wrap: anywhere; }
+.review .review-text { margin: .7rem 0; font-size: 1.12rem; }
+.star-input { display: inline-flex; flex-direction: row-reverse; position: relative; }
+.star-input input { position: absolute; opacity: 0; pointer-events: none; }
+.star-input label { font-size: 2rem; padding: .15rem .3rem; color: #ffffff38; cursor: pointer; }
+.star-input input:checked ~ label { color: var(--brand); }
+.star-input:hover label { color: #ffffff38; }
+.star-input label:hover, .star-input label:hover ~ label { color: #ffb43c !important; }
+.star-input input:focus-visible + label { outline: 2px solid var(--paper); border-radius: 4px; }
+.hp-field { position: absolute; left: -9999px; }

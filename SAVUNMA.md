@@ -287,6 +287,18 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 ---
 
+## 10.1.2 Öğrenci yorumları (sitede görünen referanslar)
+
+Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar → kayıt `Bekliyor` olur → yönetici `/admin/reviews`'ta **Yayınla** der → ana sayfada (son 3) ve `/yorumlar`'da (hepsi) görünür.
+
+| Soru | Cevap / dosya |
+|---|---|
+| Genel yorumdan farkı? | `models/comment.js` eğitmen–öğrenci arasındaki **özel** yazışma, `models/review.js` herkesin gördüğü **referans** yorumudur. |
+| Onaysız yorum neden görünmez? | Ziyaretçi sayfalarının sorgusunda `where: { status: 'Yayında' }` var (`controllers/review.js`, `controllers/home.js`). |
+| Kişi kendi yorumunu yayına alabilir mi? | Hayır. Formdan sadece `name`, `rating`, `text` alınır; isteğe `status` eklense de yok sayılır (mass assignment engeli). Durumu sadece `isAdmin` korumalı route değiştirir. |
+| Giriş gerekmiyor, spam? | Onay zorunlu + CSRF + görünmez "bal küpü" alanı (botlar doldurur, kayıt yapılmaz) + aynı oturumdan 10 dakikada bir yorum. |
+| Yıldızlar nasıl çalışıyor? | JavaScript yok: 5 radio buton, CSS `:checked ~ label` ile boyanır. Puan sunucuda 1–5 arası doğrulanır. |
+
 ## 10.2 Abonelik
 
 | Soru | Cevap / dosya |
@@ -330,7 +342,7 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 | Sayfa | Route | Controller | Gönderilen veri | View |
 |---|---|---|---|---|
-| Ana sayfa | `GET /` | `home.index` | `sliders`, `announcements`, `site` | `index.ejs` |
+| Ana sayfa | `GET /` | `home.index` | `sliders`, `announcements`, `reviews`, `site` | `index.ejs` |
 | Duyurular | `GET /duyurular` | `announcement.list` | `announcements`, `currentPage`, `totalPages` | `announcements/list.ejs` |
 | Duyuru detay | `GET /duyurular/:slug` | `announcement.detail` | `announcement`, `others` | `announcements/detail.ejs` |
 | Galeri | `GET /galeri(/:slug)` | `gallery.index/album` | `albums` | `gallery/index.ejs` |
@@ -339,6 +351,8 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | İlgilenenler | `GET /admin/leads` | `lead.list` | `leads` (e-postaya göre gruplanmış) | `admin/lead-list.ejs` |
 | Öğrenci ekle (admin) | `GET/POST /admin/users/create` | `admin/user.get_create / post_create` | `values`, `errors`, `created` | `admin/user-create.ejs` |
 | Öğrenci klasörleri (admin) | `GET /admin/students(/:id)`, `POST .../video`, `.../comments` | `admin/student.*` | `folders` / `received`, `sent`, `comments` | `admin/student-list.ejs`, `student-panel.ejs` |
+| Öğrenci yorumları | `GET /yorumlar`, `GET/POST /yorum-yaz` | `review.*` | `reviews` / `values`, `errors`, `sent` | `reviews.ejs`, `review-form.ejs` |
+| Yorum onaylama (admin) | `GET /admin/reviews`, `POST .../:id/status`, `/delete` | `admin/review.*` | `reviews`, `link` | `admin/review-list.ejs` |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Ödev ver (admin) | `GET/POST /admin/assignments(/create, /:id/edit)` | `admin/assignment.*` | `assignment`, `students` | `admin/assignment-*.ejs` |
 | Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `fromTeacher`, `comments`, `config` | `student/homework-*.ejs` |
@@ -415,3 +429,4 @@ C: `helpers/video-compress.js`: yükleme bitince kaydın id'si kuyruğa eklenir,
 10. Admin: öğrencinin aboneliğini "Bugün bitir" yap → öğrencide yükleme kapandı, materyaller kilitlendi, silinme tarihi görünüyor. İletişim formunu iki kez doldur → İlgilenenler'de tek satır, 2 mesaj; formu tekrar açınca "Tekrar hoş geldin".
 11. Admin: **Ödev Ver** → başlık + 3-4 şarkı (her satıra bir) → kimseyi seçmeden kaydet. Öğrenci: Ödevlerim → ödev ve şarkılar görünür → bir şarkıya video yükle (ilerleme çubuğu) → "küçültülüyor…" → birkaç saniye sonra yenile, boyut küçülmüş. Admin: ödevin Teslimler sayfası → öğrenci/şarkı gruplu → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/teslim/99/video` → 404.
 12. Admin: **Kullanıcılar → Öğrenci Ekle** → hesap aç, bilgileri kopyala. **Öğrenciler** → klasöre gir → video gönder, genel yorum yaz. Gizli pencerede o kullanıcı adıyla gir → Ödevlerim'de video ve yorum görünür, cevap yaz → admin klasöründe "Yorum yazdı" etiketi.
+13. Gizli pencerede `/yorum-yaz` → yıldız ver, yorum yaz → ana sayfada henüz yok. Admin: **Öğrenci Yorumları** → Yayınla → ana sayfada göründü.

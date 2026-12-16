@@ -7,6 +7,7 @@ const home = require('../controllers/home');
 const announcement = require('../controllers/announcement');
 const gallery = require('../controllers/gallery');
 const contact = require('../controllers/contact');
+const review = require('../controllers/review');
 const sitemap = require('../controllers/sitemap');
 
 router.get('/', home.index);
@@ -23,6 +24,11 @@ router.get('/galeri/:slug', gallery.album);
 router.get('/iletisim', contact.get_contact);
 router.post('/iletisim', contact.post_contact);
 router.post('/iletisim/unut', contact.post_forget);
+
+// Öğrenci yorumları: liste ve öğrencilere gönderilen form linki
+router.get('/yorumlar', review.list);
+router.get('/yorum-yaz', review.get_create);
+router.post('/yorum-yaz', review.post_create);
 
 router.get('/sitemap.xml', sitemap.xml);
 router.get('/site-haritasi', sitemap.html);

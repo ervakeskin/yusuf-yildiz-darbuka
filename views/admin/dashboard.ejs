@@ -11,6 +11,7 @@
         ['Okunmamış mesaj', stats.unreadMessages, 'envelope', '/admin/messages'],
         ['Bekleyen talep', stats.pendingRequests, 'calendar-check', '/admin/requests'],
         ['İncelenecek ödev', stats.pendingHomeworks, 'camera-video', '/admin/students'],
+        ['Onay bekleyen yorum', stats.pendingReviews, 'star', '/admin/reviews'],
         ['Aktif abone', stats.activeSubscribers, 'patch-check', '/admin/users']
     ].forEach(([label, value, icon, href]) => { %>
         <div class="col-6 col-md-3">

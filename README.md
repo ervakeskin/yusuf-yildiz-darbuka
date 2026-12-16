@@ -31,6 +31,7 @@ npm start                # http://localhost:3000
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
 | Ödev sistemi (ek) | Eğitmen ödev verir (`controllers/admin/assignment.js`, sınırsız şarkı, hedef öğrenci), öğrenci her şarkıya video yükler (`controllers/homework.js`), `helpers/video-storage.js` (disk veya S3/R2, buluta doğrudan yükleme), `helpers/video-compress.js` (ffmpeg ile otomatik 720p sıkıştırma), `helpers/homework-cleanup.js` |
 | Öğrenci klasörleri ve genel yorum (ek) | `controllers/admin/student.js`, `models/comment.js` – öğrenci başına tek panel |
+| Öğrenci yorumları / referans (ek) | `models/review.js`, `controllers/review.js` (`/yorum-yaz`, `/yorumlar`), `controllers/admin/review.js` – yönetici onaylamadan yayınlanmaz |
 | Öğrenci hesabı açma (ek) | `controllers/admin/user.js → post_create` – kullanıcı adı ve şifreyi eğitmen verir |
 | Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
 | İlgilenenler (ek) | `helpers/returning-visitor.js`, `controllers/admin/lead.js` |

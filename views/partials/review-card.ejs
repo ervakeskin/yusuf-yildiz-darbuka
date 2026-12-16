@@ -1,0 +1,6 @@
+<%# Tek bir öğrenci yorumu. Metin kaçışlı basılır (HTML çalışmaz, yazı olarak görünür) %>
+<figure class="review">
+    <%- include('stars', { rating: r.rating }) %>
+    <blockquote class="review-text"><%= r.text %></blockquote>
+    <figcaption><strong class="text-paper"><%= r.name %></strong> <span class="small text-muted-2">· <%= new Date(r.createdAt).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) %></span></figcaption>
+</figure>

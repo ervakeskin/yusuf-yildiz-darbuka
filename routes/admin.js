@@ -19,6 +19,7 @@ const homework = require('../controllers/admin/homework');
 const lead = require('../controllers/admin/lead');
 const assignment = require('../controllers/admin/assignment');
 const student = require('../controllers/admin/student');
+const review = require('../controllers/admin/review');
 
 router.use(isAuth, isAdmin);
 
@@ -73,6 +74,10 @@ router.post('/messages/:id/delete', message.message_delete);
 router.get('/requests', message.requests);
 router.post('/requests/:id/status', message.request_status);
 
+// Öğrenci yorumları (referans): yayınla / gizle / sil
+router.get('/reviews', review.list);
+router.post('/reviews/:id/status', review.post_status);
+router.post('/reviews/:id/delete', review.post_delete);
 
 // Öğrenci klasörleri: gönderilen/gelen videolar, geri bildirim ve genel yorumlar tek panelde
 router.get('/students', student.list);

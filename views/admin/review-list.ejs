@@ -1,0 +1,51 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4">Öğrenci Yorumları</h1>
+
+<div class="card card-dark p-3 mb-4">
+    <label class="form-label" for="reviewLink">Öğrencilere gönderilecek link</label>
+    <div class="d-flex flex-wrap gap-2">
+        <input class="form-control flex-grow-1 w-auto" id="reviewLink" value="<%= link %>" readonly onfocus="this.select()">
+        <button type="button" class="btn btn-brand" id="copyLink"><i class="bi bi-clipboard"></i> Kopyala</button>
+        <a class="btn btn-outline-brand" target="_blank" rel="noopener" href="https://wa.me/?text=<%= encodeURIComponent('Merhaba! Darbuka dersleriyle ilgili yorumunu buradan yazabilirsin: ' + link) %>"><i class="bi bi-whatsapp"></i> WhatsApp'tan gönder</a>
+    </div>
+    <div class="form-text">Gelen yorumlar aşağıya düşer. "Yayınla" demediğin yorum sitede görünmez.</div>
+</div>
+
+<% if (!reviews.length) { %><p class="text-muted-2">Henüz yorum gelmedi.</p><% } %>
+<% const badge = { 'Bekliyor': 'bg-warning text-dark', 'Yayında': 'bg-success', 'Gizli': 'bg-secondary' }; %>
+<% reviews.forEach(r => { %>
+    <div class="card card-dark p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <strong class="text-paper"><%= r.name %></strong>
+            <%- include('../partials/stars', { rating: r.rating }) %>
+            <span class="badge <%= badge[r.status] %>"><%= r.status %></span>
+            <span class="small text-muted-2"><%= new Date(r.createdAt).toLocaleString('tr-TR') %></span>
+        </div>
+        <p class="review-text my-2"><%= r.text %></p>
+        <div class="d-flex flex-wrap gap-2">
+            <% const buttons = [['Yayında', 'Yayınla', 'btn-brand'], ['Gizli', r.status === 'Yayında' ? 'Yayından kaldır' : 'Gizle', 'btn-outline-brand']]; %>
+            <% buttons.filter(b => b[0] !== r.status).forEach(([status, text, cls]) => { %>
+                <form action="/admin/reviews/<%= r.id %>/status" method="POST" class="m-0">
+                    <%- include('../partials/csrf') %>
+                    <input type="hidden" name="status" value="<%= status %>">
+                    <button class="btn btn-sm <%= cls %>"><%= text %></button>
+                </form>
+            <% }) %>
+            <form action="/admin/reviews/<%= r.id %>/delete" method="POST" class="m-0" onsubmit="return confirm('Yorum kalıcı olarak silinsin mi?')">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+<% }) %>
+<%- include('../partials/admin-bottom') %>
+<script>
+    document.getElementById('copyLink').addEventListener('click', async (e) => {
+        const input = document.getElementById('reviewLink'), btn = e.currentTarget;
+        try { await navigator.clipboard.writeText(input.value); }
+        catch { input.select(); document.execCommand('copy'); }
+        btn.textContent = 'Kopyalandı';
+    });
+</script>
+</body>
+</html>

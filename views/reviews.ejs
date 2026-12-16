@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <h1>Öğrenci Yorumları</h1>
+                <p class="text-muted-2 mb-0">Derslere katılanların kendi sözleriyle</p>
+            </div>
+            <a href="/yorum-yaz" class="btn btn-brand">Yorum yaz</a>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <% if (reviews.length) { %>
+                <div class="row g-4 g-lg-5">
+                    <% reviews.forEach(r => { %><div class="col-md-6 col-lg-4"><%- include('partials/review-card', { r }) %></div><% }) %>
+                </div>
+            <% } else { %>
+                <p class="text-muted-2 mb-0">Henüz yayınlanmış yorum yok. Ders aldıysan ilk yorumu sen yazabilirsin.</p>
+            <% } %>
+        </div>
+    </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -14,6 +14,7 @@ const Visit = require('./visit');
 const Homework = require('./homework');
 const Assignment = require('./assignment');
 const Comment = require('./comment');
+const Review = require('./review');
 
 // Kullanıcı <-> Rol: çoka-çok. Ara tablo "userRoles" otomatik oluşur (userId, roleId).
 // Böylece user.getRoles(), user.addRole(), role.getUsers() gibi metotlar gelir.
@@ -48,5 +49,5 @@ Comment.belongsTo(User, { as: 'author', foreignKey: 'authorId', onDelete: 'CASCA
 
 module.exports = {
     sequelize, User, Role, Slider, Announcement, GalleryAlbum, GalleryImage,
-    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework, Assignment, Comment
+    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework, Assignment, Comment, Review
 };

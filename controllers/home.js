@@ -1,5 +1,5 @@
 // ZİYARETÇİ SAYFALARI: ana sayfa, hakkında, online eğitim
-const { Slider, Announcement } = require('../models');
+const { Slider, Announcement, Review } = require('../models');
 
 // Sosyal medya istatistikleri ve popüler videolar (sabit tanıtım içeriği)
 const site = require('../helpers/site-info');
@@ -19,7 +19,9 @@ exports.index = async (req, res, next) => {
             order: [['createdAt', 'DESC']],
             limit: 3
         });
-        res.render('index', { title: 'Ana Sayfa', sliders, announcements, site });
+        // Yöneticinin yayına aldığı son 3 öğrenci yorumu
+        const reviews = await Review.findAll({ where: { status: 'Yayında' }, order: [['createdAt', 'DESC']], limit: 3 });
+        res.render('index', { title: 'Ana Sayfa', sliders, announcements, reviews, site });
     } catch (err) {
         next(err);
     }

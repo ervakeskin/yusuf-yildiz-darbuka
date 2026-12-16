@@ -10,6 +10,7 @@ const staticPages = [
     { loc: '/online-egitim', title: 'Online Darbuka Eğitimi' },
     { loc: '/duyurular', title: 'Duyurular & Haberler' },
     { loc: '/galeri', title: 'Galeri' },
+    { loc: '/yorumlar', title: 'Öğrenci Yorumları' },
     { loc: '/iletisim', title: 'İletişim' }
 ];
 
