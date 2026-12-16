@@ -28,7 +28,7 @@ exports.index = async (req, res, next) => {
                 sliders: await Slider.count(),
                 unreadMessages: await ContactMessage.count({ where: { isRead: false } }),
                 pendingRequests: await LessonRequest.count({ where: { status: 'Beklemede' } }),
-                pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor' } }),
+                pendingHomeworks: await Homework.count({ where: { status: 'İnceleme bekliyor', sender: 'ogrenci' } }),
                 activeSubscribers: await User.count({ where: { subscriptionEnd: { [Op.gte]: today() } } })
             },
             chart

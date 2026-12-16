@@ -1,0 +1,44 @@
+<%- include('../partials/admin-top') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+    <h1 class="mb-0">Öğrenciler</h1>
+    <a href="/admin/users/create" class="btn btn-brand"><i class="bi bi-person-plus"></i> Öğrenci Ekle</a>
+</div>
+<p class="small text-muted-2 mb-4">Her öğrencinin klasöründe gönderdiğin videolar, ondan gelen videolar, geri bildirimler ve genel yorumlar bir arada. Toplam video alanı: <strong><%= totalMb %> MB</strong></p>
+<% if (folders.length) { %>
+    <label class="visually-hidden" for="folderSearch">Öğrenci ara</label>
+    <input class="form-control mb-3" id="folderSearch" type="search" placeholder="Öğrenci ara..." style="max-width: 320px">
+<% } %>
+<div class="row g-3" id="folders">
+    <% folders.forEach(f => { %>
+        <div class="col-sm-6 col-xl-4" data-name="<%= f.fullname %> <%= f.login %>">
+            <a href="/admin/students/<%= f.id %>" class="card-dark folder-card">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi bi-folder-fill"></i>
+                    <div style="min-width: 0">
+                        <strong class="d-block text-break"><%= f.fullname %></strong>
+                        <span class="small text-muted-2 text-break"><%= f.login %></span>
+                    </div>
+                </div>
+                <div class="small mt-3">Gelen <strong><%= f.received %></strong> · Gönderilen <strong><%= f.sent %></strong> video</div>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                    <span class="badge <%= f.sub.active ? 'bg-success' : 'bg-secondary' %>"><%= f.sub.label %></span>
+                    <% if (f.waiting) { %><span class="badge bg-warning text-dark"><%= f.waiting %> video bekliyor</span><% } %>
+                    <% if (f.newComment) { %><span class="badge bg-info text-dark">Yorum yazdı</span><% } %>
+                </div>
+            </a>
+        </div>
+    <% }) %>
+</div>
+<% if (!folders.length) { %><div class="card card-dark p-4 text-muted-2">Henüz öğrenci yok. "Öğrenci Ekle" ile ilk hesabı aç.</div><% } %>
+<script>
+    // Türkçe büyük/küçük harfe duyarsız isim arama
+    document.getElementById('folderSearch')?.addEventListener('input', e => {
+        const q = e.target.value.trim().toLocaleLowerCase('tr');
+        document.querySelectorAll('#folders > [data-name]').forEach(el => {
+            el.classList.toggle('d-none', !el.dataset.name.toLocaleLowerCase('tr').includes(q));
+        });
+    });
+</script>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

@@ -5,7 +5,7 @@
     <tbody>
         <% requests.forEach(r => { %>
             <tr>
-                <td><%= r.user ? r.user.fullname : '-' %><div class="small text-muted-2"><%= r.user ? r.user.email : '' %></div></td>
+                <td><%= r.user ? r.user.fullname : '-' %><div class="small text-muted-2"><%= r.user ? r.user.username || r.user.email : '' %></div></td>
                 <td><%= r.level %></td>
                 <td><%= r.preferredTime %></td>
                 <td class="small"><%= r.note %></td>

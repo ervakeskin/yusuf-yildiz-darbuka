@@ -1,9 +1,11 @@
 // =====================================================================
-//  KİMLİK DOĞRULAMA (Authentication): kayıt, giriş, beni hatırla, çıkış
+//  KİMLİK DOĞRULAMA (Authentication): giriş, beni hatırla, çıkış
+//  (Hesapları eğitmen açar: controllers/admin/user.js -> post_create)
 //  YETKİ BURADA VERİLİR: başarılı girişte kullanıcının rolleri session'a yazılır,
 //  sonra middlewares/is-admin.js ve is-student.js bu bilgiye bakarak izin verir.
 // =====================================================================
 const bcrypt = require('bcrypt');
+const { Op } = require('sequelize');
 const { User, Role } = require('../models');
 
 const REMEMBER_ME_DAYS = 30;
@@ -14,11 +16,11 @@ function safeReturnUrl(url) {
 }
 
 // ---------------- GİRİŞ ----------------
-// GET /auth/login -> giriş sayfası. "Beni hatırla" cookie'si varsa e-posta dolu gelir.
-function renderLogin(req, res, status, email, returnUrl) {
+// GET /auth/login -> giriş sayfası. "Beni hatırla" cookie'si varsa kullanıcı adı dolu gelir.
+function renderLogin(req, res, status, login, returnUrl) {
     res.status(status).render('auth/login', {
         title: 'Giriş Yap',
-        email: email || req.cookies.rememberEmail || (res.locals.returning && res.locals.returning.email) || '',
+        login: login || req.cookies.rememberEmail || '',
         returnUrl: safeReturnUrl(returnUrl) || ''
     });
 }
@@ -28,21 +30,23 @@ exports.get_login = (req, res) => {
 };
 
 exports.post_login = async (req, res, next) => {
-    const { email, password, remember, returnUrl } = req.body;
-    // Hata olursa giriş sayfası mesajla ve girilen e-postayla tekrar gösterilir (422)
+    const { password, remember, returnUrl } = req.body;
+    const login = String(req.body.login || '').trim().toLowerCase();   // kullanıcı adı ya da e-posta
+    // Hata olursa giriş sayfası mesajla ve girilen kullanıcı adıyla tekrar gösterilir (422)
     const renderError = (text) => {
         res.locals.loginError = text;
-        renderLogin(req, res, 422, email, returnUrl);
+        renderLogin(req, res, 422, login, returnUrl);
     };
 
     try {
         // 1) Kullanıcıyı rolleriyle birlikte bul
-        const user = await User.findOne({ where: { email: String(email || '').trim().toLowerCase() }, include: Role });
-        if (!user) return renderError('E-posta veya şifre hatalı.');
+        if (!login) return renderError('Kullanıcı adı veya şifre hatalı.');
+        const user = await User.findOne({ where: { [Op.or]: [{ username: login }, { email: login }] }, include: Role });
+        if (!user) return renderError('Kullanıcı adı veya şifre hatalı.');
 
         // 2) Girilen şifreyi veritabanındaki hash ile karşılaştır (bcrypt)
         const match = await bcrypt.compare(password || '', user.password);
-        if (!match) return renderError('E-posta veya şifre hatalı.');
+        if (!match) return renderError('Kullanıcı adı veya şifre hatalı.');
 
         // 3) Session fixation saldırısına karşı girişte yeni session id üret
         req.session.regenerate((err) => {
@@ -59,8 +63,8 @@ exports.post_login = async (req, res, next) => {
             if (remember) {
                 // Session cookie'si 30 gün yaşar -> tarayıcı kapansa da giriş açık kalır
                 req.session.cookie.maxAge = REMEMBER_ME_DAYS * 24 * 60 * 60 * 1000;
-                // E-posta ayrıca ayrı bir cookie'de saklanır -> çıkıştan sonra login formu dolu gelir
-                res.cookie('rememberEmail', user.email, {
+                // Giriş adı ayrıca ayrı bir cookie'de saklanır -> çıkıştan sonra login formu dolu gelir
+                res.cookie('rememberEmail', login, {
                     maxAge: REMEMBER_ME_DAYS * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax'
                 });
             } else {
@@ -85,42 +89,11 @@ exports.post_login = async (req, res, next) => {
 };
 
 // ---------------- KAYIT ----------------
+// Kendi kendine kayıt KAPALI: öğrenci hesabını eğitmen açar, kullanıcı adı ve şifreyi o verir.
+// Eski bağlantıdan gelenler iletişim sayfasına yönlendirilir.
 exports.get_register = (req, res) => {
-    // Daha önce iletişim formu dolduran ziyaretçinin adı/e-postası dolu gelir
-    const r = res.locals.returning || {};
-    res.render('auth/register', { title: 'Kayıt Ol', values: { fullname: r.name, email: r.email }, errors: [] });
-};
-
-exports.post_register = async (req, res, next) => {
-    const { fullname, email, password, password2 } = req.body;
-    const values = { fullname, email };
-    const errors = [];
-
-    // Sunucu tarafı doğrulama (tarayıcıdaki "required" atlatılabilir, burası atlatılamaz)
-    if (!password || password.length < 6) errors.push('Şifre en az 6 karakter olmalıdır.');
-    if (password !== password2) errors.push('Şifreler eşleşmiyor.');
-    if (errors.length) return res.status(422).render('auth/register', { title: 'Kayıt Ol', values, errors });
-
-    try {
-        // Şifre veritabanına HASH olarak yazılır (10 = salt round)
-        const hashed = await bcrypt.hash(password, 10);
-        const user = await User.create({ fullname, email, password: hashed });
-
-        // Yeni kayıt olan herkes "ogrenci" rolü alır. Admin rolünü sadece admin verebilir.
-        const studentRole = await Role.findOne({ where: { rolename: 'ogrenci' } });
-        await user.addRole(studentRole);
-
-        req.session.message = { text: 'Kaydınız oluşturuldu, şimdi giriş yapabilirsiniz.', class: 'success' };
-        res.redirect('/auth/login');
-    } catch (err) {
-        // Model validation (email formatı, ad soyad uzunluğu) ve unique (aynı e-posta) hataları
-        if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
-            return res.status(422).render('auth/register', {
-                title: 'Kayıt Ol', values, errors: err.errors.map(e => e.message)
-            });
-        }
-        next(err);
-    }
+    req.session.message = { text: 'Öğrenci hesaplarını eğitmen açıyor. Derslere başlamak için bize yazın, kullanıcı adınızı ve şifrenizi size iletelim.', class: 'info' };
+    res.redirect('/iletisim');
 };
 
 // ---------------- ÇIKIŞ ----------------

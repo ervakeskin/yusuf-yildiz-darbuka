@@ -1,0 +1,19 @@
+// GENEL YORUM MODELİ
+// Belirli bir videoya bağlı olmayan, eğitmen ile öğrenci arasındaki yazışma.
+// studentId: hangi öğrencinin klasörü, authorId: yazan kişi (öğrencinin kendisi ya da eğitmen).
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/db');
+
+const Comment = sequelize.define('comment', {
+    text: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+        set(v) { this.setDataValue('text', String(v || '').trim()); },
+        validate: {
+            notEmpty: { msg: 'Yorum boş olamaz.' },
+            len: { args: [1, 2000], msg: 'Yorum en fazla 2000 karakter olabilir.' }
+        }
+    }
+});
+
+module.exports = Comment;

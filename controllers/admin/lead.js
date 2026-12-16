@@ -28,7 +28,8 @@ exports.list = async (req, res, next) => {
             touch(l, m.createdAt);
         });
         users.filter(u => !subscription.isAdminUser(u)).forEach(u => {
-            const l = get(u.email);
+            // E-postası olmayan öğrenci kullanıcı adıyla listelenir
+            const l = get(u.email || u.username);
             l.user = u; l.name = u.fullname; l.phone = u.phone || l.phone; l.requests = u.lessonRequests.length;
             touch(l, u.createdAt);
             u.lessonRequests.forEach(r => touch(l, r.createdAt));

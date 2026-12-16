@@ -210,3 +210,13 @@ table.dataTable { color: #e9e6df; }
     .navbar-brand .logo-mark { width: 30px; height: 30px; }
     .navbar-brand .logo-main { font-size: .92rem; }
 }
+
+/* Öğrenci klasörleri ve genel yorumlar */
+.folder-card { display: block; height: 100%; padding: 1rem 1.1rem; color: inherit; text-decoration: none; transition: border-color .15s; }
+.folder-card:hover, .folder-card:focus-visible { border-color: var(--brand); color: inherit; }
+.folder-card .bi-folder-fill { color: var(--brand); font-size: 1.9rem; line-height: 1; }
+.comment-thread { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; }
+.comment { max-width: 92%; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 6px; }
+.comment-teacher { align-self: flex-end; background: #f6a21a14; }
+.comment-student { align-self: flex-start; background: #ffffff0a; }
+.comment-text { white-space: pre-line; overflow-wrap: anywhere; }

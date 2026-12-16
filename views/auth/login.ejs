@@ -23,22 +23,22 @@
                         <%- include('../partials/csrf') %>
                         <input type="hidden" name="returnUrl" value="<%= returnUrl %>">
                         <div class="mb-3">
-                            <label class="form-label" for="loginEmail">E-posta</label>
-                            <%# "Beni hatırla" ile giriş yapıldıysa e-posta cookie'den dolu gelir %>
-                            <input type="email" class="form-control" id="loginEmail" name="email" value="<%= email %>" autocomplete="username" required <%= email ? '' : 'autofocus' %>>
+                            <label class="form-label" for="loginName">Kullanıcı adı</label>
+                            <%# "Beni hatırla" ile giriş yapıldıysa kullanıcı adı cookie'den dolu gelir %>
+                            <input class="form-control" id="loginName" name="login" value="<%= login %>" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Kullanıcı adı veya e-posta" required <%= login ? '' : 'autofocus' %>>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="loginPassword">Şifre</label>
-                            <input type="password" class="form-control" id="loginPassword" name="password" autocomplete="current-password" required <%= email ? 'autofocus' : '' %>>
+                            <input type="password" class="form-control" id="loginPassword" name="password" autocomplete="current-password" required <%= login ? 'autofocus' : '' %>>
                         </div>
                         <div class="form-check mb-4">
-                            <%# BENİ HATIRLA: işaretliyse oturum 30 gün açık kalır, e-posta da hatırlanır %>
+                            <%# BENİ HATIRLA: işaretliyse oturum 30 gün açık kalır, kullanıcı adı da hatırlanır %>
                             <input class="form-check-input" type="checkbox" id="remember" name="remember" <%= rememberEmail ? 'checked' : '' %>>
                             <label class="form-check-label" for="remember">Beni hatırla <span class="text-muted-2 small">(30 gün)</span></label>
                         </div>
                         <button class="btn btn-brand w-100 py-2">Giriş Yap</button>
                     </form>
-                    <p class="text-muted-2 mt-3 mb-0">Hesabın yok mu? <a href="/auth/register">Öğrenci kaydı oluştur</a></p>
+                    <p class="text-muted-2 mt-3 mb-0">Hesabın yok mu? Kullanıcı adını ve şifreni eğitmen verir: <a href="/iletisim">bize yaz</a></p>
                 </div>
             </div>
         </div>

@@ -1,0 +1,99 @@
+<%- include('../partials/admin-top') %>
+<h1 class="mb-4"><%= title %></h1>
+<% if (created) { %>
+    <%# Şifre sadece bu sayfada bir kez görünür; veritabanında bcrypt hash'i durur %>
+    <div class="card card-dark p-4" style="max-width: 640px">
+        <p class="mb-3"><i class="bi bi-check-circle text-success"></i> <strong><%= created.fullname %></strong> için hesap açıldı. Giriş bilgilerini öğrenciye ilet:</p>
+        <pre class="border rounded p-3 mb-3" id="loginInfo" style="white-space: pre-wrap">Online Darbuka Dersleri giriş bilgilerin
+Adres: <%= created.loginUrl %>
+Kullanıcı adı: <%= created.username %>
+Şifre: <%= created.password %></pre>
+        <p class="small text-muted-2">Şifre bu sayfadan çıkınca bir daha gösterilmez. Unutulursa kullanıcı düzenleme ekranından yenisini verebilirsin.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-brand" id="copyInfo"><i class="bi bi-clipboard"></i> Bilgileri kopyala</button>
+            <a href="/admin/students/<%= created.id %>" class="btn btn-outline-brand"><i class="bi bi-folder2-open"></i> Klasörünü aç</a>
+            <a href="/admin/users/create" class="btn btn-link">Başka öğrenci ekle</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById('copyInfo').addEventListener('click', async e => {
+            const btn = e.currentTarget;
+            try {
+                await navigator.clipboard.writeText(document.getElementById('loginInfo').textContent);
+                btn.innerHTML = '<i class="bi bi-check2"></i> Kopyalandı';
+            } catch {
+                getSelection().selectAllChildren(document.getElementById('loginInfo'));   // kopyalanamazsa metni seç
+            }
+        });
+    </script>
+<% } else { %>
+    <%- include('../partials/errors') %>
+    <form action="/admin/users/create" method="POST" class="card card-dark p-4" style="max-width: 640px" autocomplete="off">
+        <%- include('../partials/csrf') %>
+        <div class="mb-3">
+            <label class="form-label" for="fullname">Ad Soyad</label>
+            <input class="form-control" id="fullname" name="fullname" value="<%= values.fullname || '' %>" required>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="username">Kullanıcı adı</label>
+                <input class="form-control" id="username" name="username" value="<%= values.username || '' %>" maxlength="30" autocapitalize="none" spellcheck="false" autocomplete="off" required>
+                <div class="form-text">Türkçe karakter ve boşluk olmadan, ör. ahmet.yilmaz</div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="password">Şifre</label>
+                <div class="input-group">
+                    <input class="form-control" id="password" name="password" value="<%= values.password || '' %>" minlength="6" spellcheck="false" autocomplete="off" required>
+                    <button type="button" class="btn btn-outline-brand" id="makePassword">Üret</button>
+                </div>
+                <div class="form-text">En az 6 karakter</div>
+            </div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="phone">Telefon <span class="text-muted-2 small">(isteğe bağlı)</span></label>
+                <input class="form-control" id="phone" name="phone" value="<%= values.phone || '' %>" placeholder="05xx xxx xx xx">
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="email">E-posta <span class="text-muted-2 small">(isteğe bağlı)</span></label>
+                <input type="email" class="form-control" id="email" name="email" value="<%= values.email || '' %>">
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label class="form-label" for="subscriptionStart">Abonelik başlangıcı</label>
+                <input type="date" class="form-control" id="subscriptionStart" name="subscriptionStart" value="<%= values.subscriptionStart || '' %>">
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="subscriptionEnd">Abonelik bitişi</label>
+                <input type="date" class="form-control" id="subscriptionEnd" name="subscriptionEnd" value="<%= values.subscriptionEnd || '' %>">
+            </div>
+            <div class="form-text">Boş bırakılırsa öğrenci giriş yapabilir ama ödev videosu yükleyemez.</div>
+        </div>
+        <div>
+            <button class="btn btn-brand">Hesabı Aç</button>
+            <a href="/admin/users" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+    <script>
+        // Ad soyaddan kullanıcı adı önerir (elle değiştirilirse dokunmaz) ve rastgele şifre üretir
+        (() => {
+            const name = document.getElementById('fullname'), user = document.getElementById('username');
+            const suggest = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .trim().replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '').slice(0, 30);
+            let auto = !user.value;
+            const fill = () => { if (auto) user.value = suggest(name.value); };
+            name.addEventListener('input', fill);
+            user.addEventListener('input', () => { auto = !user.value; });
+            fill();
+            document.getElementById('makePassword').addEventListener('click', () => {
+                const abc = 'abcdefghjkmnpqrstuvwxyz23456789';   // karışan harfler (l, i, o, 0, 1) yok
+                const nums = crypto.getRandomValues(new Uint32Array(10));
+                document.getElementById('password').value = [...nums].map(n => abc[n % abc.length]).join('');
+            });
+        })();
+    </script>
+<% } %>
+<%- include('../partials/admin-bottom') %>
+</body>
+</html>

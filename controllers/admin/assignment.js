@@ -9,7 +9,7 @@ const { decorate } = require('../homework');
 // Seçilebilecek öğrenciler (rolü "ogrenci" olanlar)
 const allStudents = () => User.findAll({
     include: { model: Role, where: { rolename: 'ogrenci' }, attributes: [] },
-    attributes: ['id', 'fullname', 'email'], order: [['fullname', 'ASC']]
+    attributes: ['id', 'fullname', 'username', 'email'], order: [['fullname', 'ASC']]
 });
 
 // Formdan gelen değerleri modele uygun hale getirir
@@ -98,7 +98,7 @@ exports.detail = async (req, res, next) => {
         const a = await Assignment.findByPk(req.params.id, {
             include: [
                 { model: User, as: 'students', attributes: ['id', 'fullname'], through: { attributes: [] } },
-                { model: Homework, as: 'homeworks', include: { model: User, attributes: ['id', 'fullname', 'email', 'subscriptionEnd'], include: Role } }
+                { model: Homework, as: 'homeworks', include: { model: User, attributes: ['id', 'fullname', 'username', 'email', 'subscriptionEnd'], include: Role } }
             ],
             order: [[{ model: Homework, as: 'homeworks' }, 'createdAt', 'DESC']]
         });

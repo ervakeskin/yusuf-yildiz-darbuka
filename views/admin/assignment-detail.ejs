@@ -19,7 +19,7 @@
 <% if (!groups.length) { %><p class="text-muted-2">Henüz teslim yok.</p><% } %>
 <% groups.forEach(g => { %>
     <div class="card card-dark p-3 mb-3">
-        <h5 class="mb-3"><i class="bi bi-person-circle text-brand"></i> <%= g.user ? g.user.fullname : '-' %> <span class="small text-muted-2"><%= g.user ? g.user.email : '' %></span></h5>
+        <h5 class="mb-3"><i class="bi bi-person-circle text-brand"></i> <% if (g.user) { %><a href="/admin/students/<%= g.user.id %>"><%= g.user.fullname %></a> <span class="small text-muted-2"><%= g.user.username || g.user.email %></span><% } %></h5>
         <div class="table-responsive"><table class="table table-sm align-middle mb-0">
             <thead><tr><th>Şarkı</th><th>Yüklenme</th><th>Boyut</th><th>Durum</th><th></th></tr></thead>
             <tbody>

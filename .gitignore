@@ -10,3 +10,6 @@ storage/tmp/*
 !storage/tmp/.gitkeep
 storage/islem/*
 !storage/islem/.gitkeep
+
+# Demo videosu (büyük dosya, repoya eklenmez)
+demo/*.mp4

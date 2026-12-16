@@ -30,12 +30,12 @@
     </div>
     <div class="mb-4">
         <label class="form-label">Kime verilsin?</label>
-        <div class="form-text mt-0 mb-2">Hiçbiri seçilmezse ödev <strong>tüm öğrencilere</strong> görünür (sonradan kayıt olanlar dahil).</div>
+        <div class="form-text mt-0 mb-2">Hiçbiri seçilmezse ödev <strong>tüm öğrencilere</strong> görünür (sonradan eklenenler dahil).</div>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-2" style="max-height: 260px; overflow:auto">
             <% students.forEach(s => { %>
                 <div class="col"><div class="form-check">
                     <input class="form-check-input" type="checkbox" name="students" value="<%= s.id %>" id="st<%= s.id %>" <%= studentIds.includes(s.id) ? 'checked' : '' %>>
-                    <label class="form-check-label" for="st<%= s.id %>"><%= s.fullname %> <span class="small text-muted-2"><%= s.email %></span></label>
+                    <label class="form-check-label" for="st<%= s.id %>"><%= s.fullname %> <span class="small text-muted-2"><%= s.username || s.email %></span></label>
                 </div></div>
             <% }) %>
             <% if (!students.length) { %><p class="text-muted-2 small">Henüz öğrenci yok.</p><% } %>

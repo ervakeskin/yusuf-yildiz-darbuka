@@ -11,14 +11,13 @@
                 Telefonundan çektiğin videoyu olduğu gibi yükleyebilirsin; büyük videolar yüklendikten sonra otomatik küçültülür.
             </p>
             <%- include('../partials/errors') %>
-            <div class="alert alert-danger d-none" id="jsError"></div>
             <% if (!sub.active) { %>
                 <div class="alert alert-warning">Video yüklemek için <strong>aktif abonelik</strong> gerekir. Aboneliğini yenilemek için eğitmene <a href="https://wa.me/905376887699" target="_blank" rel="noopener">WhatsApp</a>'tan yazabilirsin.</div>
             <% } else { %>
             <%# DİSK: multipart formda body multer'dan önce okunamaz; CSRF token adres satırında (?_csrf=) gönderilir.
                 BULUT: aynı form JavaScript ile önce imzalı adres alır, videoyu doğrudan buluta gönderir. %>
-            <form id="homeworkForm" action="/ogrenci/odevler/<%= assignment.id %>/yukle?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"
-                  data-direct="<%= config.directUpload ? '1' : '' %>" data-base="/ogrenci/odevler/<%= assignment.id %>" data-csrf="<%= csrfToken %>">
+            <form action="/ogrenci/odevler/<%= assignment.id %>/yukle?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"
+                  data-video-upload data-max-mb="<%= config.maxMb %>" data-direct="<%= config.directUpload ? '1' : '' %>" data-base="/ogrenci/odevler/<%= assignment.id %>" data-csrf="<%= csrfToken %>">
                 <div class="mb-3">
                     <label class="form-label" for="song">Şarkı</label>
                     <select class="form-select" id="song" name="song" required>
@@ -29,16 +28,7 @@
                     <label class="form-label" for="note">Eğitmene not</label>
                     <textarea class="form-control" id="note" name="note" rows="3" placeholder="Zorlandığın yer, sorun..."><%= values.note || '' %></textarea>
                 </div>
-                <div class="mb-4">
-                    <label class="form-label" for="video">Video dosyası</label>
-                    <input class="form-control" type="file" id="video" name="video" accept="video/*,.mp4,.webm,.mov,.m4v,.3gp,.mkv" required>
-                    <div class="form-text" id="fileInfo"></div>
-                </div>
-                <div class="progress mb-1 d-none" id="progressWrap" role="progressbar" aria-label="Yükleme durumu">
-                    <div class="progress-bar bg-warning text-dark fw-semibold" id="progressBar" style="width: 0%">0%</div>
-                </div>
-                <div class="small text-muted-2 mb-3 d-none" id="progressText">Yükleniyor, sayfayı kapatma…</div>
-                <button class="btn btn-brand" id="submitBtn"><i class="bi bi-cloud-arrow-up"></i> Yükle</button>
+                <%- include('../partials/video-upload-fields', { buttonText: 'Yükle' }) %>
                 <a href="/ogrenci/odevler" class="btn btn-link">Vazgeç</a>
             </form>
             <% } %>
@@ -46,89 +36,6 @@
     </div>
 </main>
 <%- include('../partials/footer') %>
-<script>
-    // Büyük videolarda yüzde göstermek için yükleme XMLHttpRequest ile yapılır.
-    const form = document.getElementById('homeworkForm');
-    if (form) {
-        const maxBytes = <%= config.maxMb %> * 1024 * 1024;
-        const input = document.getElementById('video');
-        const info = document.getElementById('fileInfo');
-        const bar = document.getElementById('progressBar');
-        const errBox = document.getElementById('jsError');
-        const fmt = b => b > 1024 ** 3 ? (b / 1024 ** 3).toFixed(2) + ' GB' : (b / 1024 ** 2).toFixed(1) + ' MB';
-
-        input.addEventListener('change', () => {
-            const f = input.files[0];
-            if (!f) return info.textContent = '';
-            info.textContent = f.size > maxBytes ? `Seçilen dosya ${fmt(f.size)} – sınırı aşıyor!` : `Seçilen dosya: ${fmt(f.size)}`;
-            info.className = 'form-text ' + (f.size > maxBytes ? 'text-danger' : '');
-        });
-
-        const started = Date.now();
-        function progress(ev) {
-            if (!ev.lengthComputable) return;
-            const p = Math.round(ev.loaded / ev.total * 100);
-            bar.style.width = p + '%'; bar.textContent = p + '%';
-            const sec = (Date.now() - started) / 1000, speed = ev.loaded / sec;
-            const left = speed ? Math.round((ev.total - ev.loaded) / speed / 60) : 0;
-            document.getElementById('progressText').textContent =
-                `${fmt(ev.loaded)} / ${fmt(ev.total)} · yaklaşık ${left < 1 ? '1 dakikadan az' : left + ' dk'} kaldı. Sayfayı kapatma…`;
-        }
-        function fail(msg) {
-            errBox.textContent = msg; errBox.classList.remove('d-none');
-            document.getElementById('submitBtn').disabled = false;
-            document.getElementById('progressWrap').classList.add('d-none');
-            document.getElementById('progressText').classList.add('d-none');
-        }
-        // fetch POST: uygulama JSON gövde okumaz, form gibi (URLSearchParams) gönderilir; _csrf gövdede
-        async function post(url, data) {
-            const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ ...data, _csrf: form.dataset.csrf }) });
-            const json = await r.json().catch(() => ({ error: 'Sunucu hatası (' + r.status + ').' }));
-            if (!r.ok) throw new Error(json.error || 'Hata');
-            return json;
-        }
-        function send(method, url, body, headers = {}) {
-            return new Promise((resolve, reject) => {
-                const xhr = new XMLHttpRequest();
-                xhr.upload.onprogress = progress;
-                xhr.onload = () => resolve(xhr);
-                xhr.onerror = () => reject(new Error('Bağlantı hatası, tekrar deneyin.'));
-                xhr.open(method, url);
-                Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
-                xhr.send(body);
-            });
-        }
-
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            const f = input.files[0];
-            if (!f) return;
-            if (f.size > maxBytes) return fail('Video boyutu sınırı aşıyor.');
-            errBox.classList.add('d-none');
-            document.getElementById('submitBtn').disabled = true;
-            document.getElementById('progressWrap').classList.remove('d-none');
-            document.getElementById('progressText').classList.remove('d-none');
-            try {
-                if (form.dataset.direct) {
-                    // BULUT: 1) izin al  2) videoyu doğrudan buluta PUT et  3) sunucuya "bitti" de
-                    const type = f.type || 'video/mp4';
-                    const meta = { song: form.song.value, note: form.note.value, originalName: f.name, mimeType: type, size: f.size };
-                    const { url, name } = await post(form.dataset.base + '/yukleme-izni', meta);
-                    const xhr = await send('PUT', url, f, { 'Content-Type': type });
-                    if (xhr.status < 200 || xhr.status >= 300) throw new Error('Bulut yüklemesi başarısız (' + xhr.status + ').');
-                    const done = await post(form.dataset.base + '/tamamla', { name });
-                    location.href = done.redirect;
-                } else {
-                    // DİSK: form olduğu gibi sunucuya; başarılıysa sunucu listeye yönlendirir
-                    const xhr = await send('POST', form.action, new FormData(form));
-                    if (xhr.status === 200 && !xhr.responseURL.includes('/yukle')) location.href = xhr.responseURL;
-                    else { document.open(); document.write(xhr.responseText); document.close(); }
-                }
-            } catch (err) {
-                fail(err.message);
-            }
-        });
-    }
-</script>
+<script src="/js/video-upload.js"></script>
 </body>
 </html>

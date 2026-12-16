@@ -89,18 +89,20 @@ User.belongsToMany(Role, { through: 'userRoles' });
 
 **Yetki 3 adımda:**
 1. **Giriş (yetkinin verildiği yer):** `controllers/auth.js → post_login`
-   - `User.findOne({ where: { email }, include: Role })` → kullanıcı + rolleri
+   - `User.findOne({ where: { [Op.or]: [{ username: login }, { email: login }] }, include: Role })` → kullanıcı adı **ya da** e-posta ile bulunur, rolleri de gelir
    - `bcrypt.compare(password, user.password)` → şifre doğru mu
    - `req.session.isAuth = true; req.session.userId = ...; req.session.roles = ['admin']`
 2. **Kontrol:** `middlewares/is-auth.js` (giriş yapmış mı?) ve `middlewares/is-admin.js` (rolü admin mi?)
 3. **Uygulama:** `routes/admin.js` başında `router.use(isAuth, isAdmin);` → bu dosyadaki **tüm** route'lar korunur. `routes/student.js` de `router.use(isAuth, isStudent)`.
 
-**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Giriş sayfası:** sağ üstteki "Giriş Yap" butonu ayrı giriş sayfasına (`GET /auth/login` → `views/auth/login.ejs`) götürür. Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/auth/login?returnUrl=/admin` adresine yönlendirir ve "giriş yapmalısınız" mesajı gösterilir. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür; hatalı şifrede aynı sayfa 422 koduyla, mesaj ve girilen e-postayla tekrar çizilir. `returnUrl` sadece `/` ile başlayan site içi adres olabilir (open redirect engeli).
+**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Giriş sayfası:** sağ üstteki "Giriş Yap" butonu ayrı giriş sayfasına (`GET /auth/login` → `views/auth/login.ejs`) götürür. Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/auth/login?returnUrl=/admin` adresine yönlendirir ve "giriş yapmalısınız" mesajı gösterilir. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür; hatalı şifrede aynı sayfa 422 koduyla, mesaj ve girilen kullanıcı adıyla tekrar çizilir. `returnUrl` sadece `/` ile başlayan site içi adres olabilir (open redirect engeli).
 
 **Geri butonu:** `middlewares/locals.js` → `parentPath()` adresin bir üst seviyesini hesaplar (`/admin/sliders/3` → `/admin/sliders`), `nav.ejs` bunu her sayfada "Geri" butonu olarak basar.
 ⚠️ Menüyü gizlemek güvenlik değildir! Asıl koruma middleware'de. Öğrenci adres çubuğuna `/admin` yazsa bile `is-admin.js` 403 döner.
 
-**Rol nasıl değişir?** Kayıt olan herkes `ogrenci` olur (`post_register`). Admin rolünü sadece admin verir: `/admin/users/:id` → `controllers/admin/user.js → post_edit` → `user.setRoles(roleIds)`.
+**Öğrenci hesabı nasıl açılır?** Kendi kendine kayıt **kapalıdır**; `/auth/register` iletişim sayfasına yönlendirir. Hesabı eğitmen açar: **Kullanıcılar → Öğrenci Ekle** (`/admin/users/create` → `controllers/admin/user.js → post_create`). Kullanıcı adı ve şifreyi o belirler, e-posta isteğe bağlıdır, hesap `ogrenci` rolü alır. Şifre veritabanına `bcrypt.hash` ile yazılır; düz hali eğitmene **sadece o cevapta bir kez** gösterilir. Öğrenci şifresini unutursa eğitmen `/admin/users/:id` sayfasından yenisini verir. Öğrenci şifresini Profilim sayfasından değiştirebilir.
+
+**Rol nasıl değişir?** Admin rolünü sadece admin verir: `/admin/users/:id` → `controllers/admin/user.js → post_edit` → `user.setRoles(roleIds)`.
 
 **Soru: "Ziyaretçi için rol tablosunda kayıt var mı?"** Hayır; giriş yapmamış herkes ziyaretçidir. Session'da `isAuth` olmaması yeterli.
 
@@ -113,7 +115,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 ```js
 if (remember) {
     req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;   // 30 gün
-    res.cookie('rememberEmail', user.email, { maxAge: ..., httpOnly: true });
+    res.cookie('rememberEmail', login, { maxAge: ..., httpOnly: true });
 } else {
     req.session.cookie.expires = false;   // tarayıcı kapanınca silinir
 }
@@ -121,7 +123,7 @@ if (remember) {
 
 - **İşaretli değilse:** `connect.sid` cookie'si "session cookie"dir, tarayıcı kapanınca silinir → tekrar giriş gerekir.
 - **İşaretliyse:** cookie 30 gün yaşar; tarayıcı kapanıp açılsa da giriş devam eder. Session veritabanında olduğu için **sunucu yeniden başlasa bile** oturum kaybolmaz.
-- Ek olarak e-posta `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş sayfası e-posta dolu ve kutu işaretli gelir (`controllers/auth.js → renderLogin`, `res.locals.rememberEmail`).
+- Ek olarak girişte yazılan kullanıcı adı (ya da e-posta) `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş sayfası kullanıcı adı dolu ve kutu işaretli gelir (`controllers/auth.js → renderLogin`, `res.locals.rememberEmail`).
 
 **Gösterim:** F12 → Application → Cookies → `connect.sid`'in **Expires** sütunu: işaretsizde "Session", işaretlide 30 gün sonrası.
 
@@ -244,7 +246,7 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 2. Ödev `assignments` tablosuna (`models/assignment.js`) yazılır. Hedef öğrenciler çoka-çok ara tabloda tutulur (`assignmentStudents`, `models/index.js`). **Hiç öğrenci seçilmezse ödev tüm öğrencilere** görünür.
 3. Öğrenci `/ogrenci/odevler` sayfasında kendisine görünen ödevleri ve her şarkıyı görür (`helpers/assignments.js → visibleAssignments`). Kural: hedef listesi boş **ya da** öğrenci listede. Kapatılan ödev, öğrencinin teslimi varsa arşiv olarak görünür (yükleme butonu olmaz).
 4. Öğrenci bir şarkının **Video yükle** butonuna basar → `/ogrenci/odevler/:aid/yukle` → video `homeworks` tablosuna `assignmentId` + `song` ile kaydedilir. **Öğrenci başına video sayısı sınırı yok**; aynı şarkıya birden fazla video da yüklenebilir.
-5. Eğitmen ödevin **Teslimler** sayfasında (`/admin/assignments/:id`) videoları öğrenci → şarkı gruplu görür, izler, geri bildirim yazar → öğrenci "İncelendi" ve yorumu görür.
+5. Eğitmen ödevin **Teslimler** sayfasında (`/admin/assignments/:id`) videoları öğrenci → şarkı gruplu görür, **İzle** deyince öğrencinin klasöründeki videoya gider, geri bildirim yazar → öğrenci "İncelendi" ve yorumu görür.
 
 | Soru | Cevap / dosya |
 |---|---|
@@ -261,12 +263,27 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Videolar çok büyük, ne yapıldı? | 1) Tek video **2 GB**'a kadar (`ODEV_MAX_MB=2048`). 2) **Otomatik sıkıştırma** (`helpers/video-compress.js`): yüklenen video arka planda **ffmpeg** ile 720p H.264 MP4'e çevrilir (en uzun kenar 1280, CRF 28, `faststart`). Testte 25 saniyelik 1080p video **36.7 MB → 1.9 MB** oldu. 3) Saklama süresi dolunca silme. Admin listesinde toplam MB ve orijinal boyut görünür. |
 | Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır, id **kuyruğa** eklenir, öğrenci beklemeden listeye döner. Kuyruk videoları **sırayla (aynı anda tek)** işler ki sunucu kilitlenmesin. Bitince yeni dosya depoya konur, kayıt güncellenir (`fileName`, `size`, `originalSize`), eski dosya silinir. Sonuç %10'dan fazla küçülmediyse ya da hata olursa **orijinal korunur**. Sıkıştırma sürerken orijinal izlenebilir. Sunucu kapanıp açılırsa yarım kalanlar yeniden kuyruğa alınır. 15 MB altı videolar olduğu gibi kalır. ffmpeg programı `ffmpeg-static` npm paketiyle gelir. |
 | Bulutta sıkıştırma? | Aynı kod: video buluttan `storage/islem`'e indirilir, sıkıştırılır, buluta geri yüklenir (`fetchToTemp` / `putFile`). |
-| 2 GB video sunucuyu yormaz mı? | Bulut sürücüsünde (`s3`) video **sunucudan geçmez**: 1) tarayıcı `POST /ogrenci/odevler/:aid/yukleme-izni` ile izin ister (abonelik, ödev, şarkı, tür, boyut kontrol edilir), sunucu 2 saat geçerli **imzalı PUT adresi** verir ve dosya adını session'a (`pendingUploads`) yazar; 2) tarayıcı videoyu **doğrudan buluta** yükler (ilerleme çubuğuyla); 3) `POST .../tamamla` ile sunucu dosyanın gerçekten bulutta olduğunu ve boyutunu kontrol edip kaydı oluşturur. Session kontrolü sayesinde öğrenci başkasının dosya adını "tamamla"yamaz. Diskte (`local`) multer kullanılır; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. |
+| 2 GB video sunucuyu yormaz mı? | Bulut sürücüsünde (`s3`) video **sunucudan geçmez**: 1) tarayıcı `POST /ogrenci/odevler/:aid/yukleme-izni` ile izin ister (abonelik, ödev, şarkı, tür, boyut kontrol edilir), sunucu 2 saat geçerli **imzalı PUT adresi** verir ve dosya adını session'a (`pendingUploads`) yazar; 2) tarayıcı videoyu **doğrudan buluta** yükler (ilerleme çubuğuyla); 3) `POST .../tamamla` ile sunucu dosyanın gerçekten bulutta olduğunu ve boyutunu kontrol edip kaydı oluşturur (ortak kod: `helpers/direct-upload.js`). Session kontrolü sayesinde öğrenci başkasının dosya adını "tamamla"yamaz. Diskte (`local`) multer kullanılır; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. |
 | Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
 | CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
 | Hata olursa dosya? | Doğrulama hatasında (ör. geçersiz şarkı) yüklenen geçici dosya hemen silinir (`discardTemp`). |
-| Yükleme yüzdesi? | `views/student/homework-form.ejs` içindeki script formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
+| Yükleme yüzdesi? | `public/js/video-upload.js` (öğrenci ve eğitmen formlarında ortak) formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
 | Onlarca öğrenci olunca? | `STORAGE_DRIVER=s3` yapılır, R2/S3 bilgileri `.env`'e yazılır; **kod değişmez**. Disk dolma derdi kalmaz, sunucu değişse de videolar kaybolmaz. Yükleme: multer önce `storage/tmp`'ye yazar, sonra parça parça (multipart) buluta gönderir ve geçici dosyayı siler. Kurulum: `YAYINLAMA.md` bölüm 7. |
+
+---
+
+## 10.1.1 Öğrenci klasörleri, eğitmenin videoları ve genel yorumlar
+
+**Admin → Öğrenciler** (`/admin/students`) her öğrenciyi bir klasör olarak gösterir. Klasöre girince **tek panelde**: öğrenciden gelen videolar + geri bildirim, eğitmenin gönderdiği videolar, genel yorumlar.
+
+| Soru | Cevap / dosya |
+|---|---|
+| Klasör diskte gerçek klasör mü? | Hayır. Videolar depoda rastgele adla durur; klasör, `homeworks.userId` ile **gruplanmış görünümdür** (`controllers/admin/student.js → list, panel`). |
+| Eğitmenin videosu ile öğrencininki nasıl ayrılıyor? | Aynı tabloda `homeworks.sender` sütunu: `ogrenci` ya da `egitmen`. `userId` iki durumda da **klasörün sahibi öğrencidir**. Böylece sahiplik kontrolü, sıkıştırma, saklama süresi ve temizlik tek kodla çalışır. |
+| Öğrenci eğitmenin videosunu silebilir mi? | Hayır, `homework.post_delete` sorgusunda `sender: 'ogrenci'` şartı var. İzleyebilir; başka öğrenci ise 404 alır. |
+| Genel yorum nedir? | Bir videoya bağlı olmayan yazışma: `models/comment.js` (`studentId` = klasör, `authorId` = yazan). Eğitmen klasörden, öğrenci Ödevlerim sayfasının altından yazar. Öğrencinin `studentId` değeri formdan değil **session'dan** alınır, başkasının klasörüne yazamaz. |
+| XSS? | Yorum `<%= %>` ile basılır; `<b>` gibi etiketler çalışmaz, yazı olarak görünür. |
+| Eski veritabanı ne oldu? | `sequelize.sync()` var olan tabloya sütun eklemez. `helpers/migrate.js` açılışta eksik sütunları (`sender`, `username`) veri kaybetmeden ekler; güncelse hiçbir şey yapmaz. |
 
 ---
 
@@ -286,8 +303,8 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 | Taraf | Nasıl | Dosya |
 |---|---|---|
-| Ziyaretçi | İletişim formunda "Bilgilerimi hatırla" işaretliyse ad, e-posta, telefon tarayıcıda 1 yıllık `ilgilenen` cookie'sine (httpOnly) yazılır. Tekrar gelince "Tekrar hoş geldin" denir, iletişim, kayıt ve giriş formları dolu gelir. "Ben değilim / beni unut" ile silinir. | `helpers/returning-visitor.js`, `controllers/contact.js`, `middlewares/locals.js` (`res.locals.returning`) |
-| Admin | **İlgilenenler** sayfası: iletişim mesajları, kayıtlı kullanıcılar ve ders talepleri **e-postaya göre tek satırda** toplanır. Durum: İlgilendi / Kayıtlı, abone değil / Aktif öğrenci / Eski öğrenci. Mesaj sayısı, ilk ve son temas tarihi, WhatsApp kısayolu. | `controllers/admin/lead.js`, `views/admin/lead-list.ejs` |
+| Ziyaretçi | İletişim formunda "Bilgilerimi hatırla" işaretliyse ad, e-posta, telefon tarayıcıda 1 yıllık `ilgilenen` cookie'sine (httpOnly) yazılır. Tekrar gelince "Tekrar hoş geldin" denir, iletişim formu dolu gelir. "Ben değilim / beni unut" ile silinir. | `helpers/returning-visitor.js`, `controllers/contact.js`, `middlewares/locals.js` (`res.locals.returning`) |
+| Admin | **İlgilenenler** sayfası: iletişim mesajları, kayıtlı kullanıcılar ve ders talepleri **e-postaya göre tek satırda** toplanır (e-postası olmayan öğrenci kullanıcı adıyla listelenir). Hesabı olmayan kişide **öğrenci hesabı aç** butonu var, form dolu gelir. Durum: İlgilendi / Kayıtlı, abone değil / Aktif öğrenci / Eski öğrenci. Mesaj sayısı, ilk ve son temas tarihi, WhatsApp kısayolu. | `controllers/admin/lead.js`, `views/admin/lead-list.ejs` |
 | Mesaj detayı | "Bu kişi daha önce N kez yazdı", kayıtlı öğrenciyse kullanıcı sayfasına link. Kullanıcı düzenleme sayfasında da iletişim geçmişi var. | `controllers/admin/message.js`, `views/admin/user-edit.ejs` |
 | Eşleştirme | E-postalar model setter'ı ile **küçük harfe** çevrilip kaydedilir; `Ayse@X.com` ile `ayse@x.com` aynı kişidir. | `models/user.js`, `models/contact-message.js` |
 
@@ -297,12 +314,12 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 
 | Konu | Nerede |
 |---|---|
-| Şifre hash (bcrypt) | `controllers/auth.js` → `bcrypt.hash(password, 10)`, girişte `bcrypt.compare` |
+| Şifre hash (bcrypt) | `controllers/admin/user.js → post_create` → `bcrypt.hash(password, 10)`, girişte `controllers/auth.js` → `bcrypt.compare` |
 | Session fixation | `post_login` → `req.session.regenerate()` (girişte yeni session id) |
 | httpOnly cookie | `app.js` session ayarı – JS cookie'yi okuyamaz |
 | Open redirect engeli | `safeReturnUrl()` – sadece `/` ile başlayan site içi adres |
 | Sunucu tarafı doğrulama | Sequelize model `validate` (örn. `models/user.js` isEmail) + controller kontrolleri |
-| Form hatasında eski değerler | `values` objesi forma geri gönderilir (`views/auth/register.ejs`) |
+| Form hatasında eski değerler | `values` objesi forma geri gönderilir (`views/admin/user-create.ejs`) |
 | Global hata yönetimi | `catch (err) { next(err) }` → `middlewares/error-handler.js` → 500/403 sayfası |
 | 404 | `app.js` en sonda |
 | Gizli bilgiler | `.env` (git'e gönderilmez), `.env.example` şablon |
@@ -318,12 +335,14 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Duyuru detay | `GET /duyurular/:slug` | `announcement.detail` | `announcement`, `others` | `announcements/detail.ejs` |
 | Galeri | `GET /galeri(/:slug)` | `gallery.index/album` | `albums` | `gallery/index.ejs` |
 | İletişim | `GET/POST /iletisim` | `contact.*` | `values`, `errors` | `contact.ejs` |
-| Giriş | `GET/POST /auth/login` | `auth.get_login / post_login` | `email`, `returnUrl`, `rememberEmail`, `loginError` | `auth/login.ejs` |
+| Giriş | `GET/POST /auth/login` | `auth.get_login / post_login` | `login`, `returnUrl`, `rememberEmail`, `loginError` | `auth/login.ejs` |
 | İlgilenenler | `GET /admin/leads` | `lead.list` | `leads` (e-postaya göre gruplanmış) | `admin/lead-list.ejs` |
+| Öğrenci ekle (admin) | `GET/POST /admin/users/create` | `admin/user.get_create / post_create` | `values`, `errors`, `created` | `admin/user-create.ejs` |
+| Öğrenci klasörleri (admin) | `GET /admin/students(/:id)`, `POST .../video`, `.../comments` | `admin/student.*` | `folders` / `received`, `sent`, `comments` | `admin/student-list.ejs`, `student-panel.ejs` |
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Ödev ver (admin) | `GET/POST /admin/assignments(/create, /:id/edit)` | `admin/assignment.*` | `assignment`, `students` | `admin/assignment-*.ejs` |
-| Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `config` | `student/homework-*.ejs` |
-| Buluta doğrudan yükleme | `POST /ogrenci/odevler/:aid/yukleme-izni`, `/tamamla` (fetch, JSON cevap) | `homework.post_upload_url/done` | imzalı PUT adresi | `homework-form.ejs` script |
+| Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `fromTeacher`, `comments`, `config` | `student/homework-*.ejs` |
+| Buluta doğrudan yükleme | `POST /ogrenci/odevler/:aid/yukleme-izni`, `/tamamla` (fetch, JSON cevap) | `homework.post_upload_url/done` | imzalı PUT adresi | `public/js/video-upload.js` |
 | Ödev videosu | `GET /ogrenci/odevler/teslim/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
@@ -395,3 +414,4 @@ C: `helpers/video-compress.js`: yükleme bitince kaydın id'si kuyruğa eklenir,
 9. F12 → formdaki `_csrf` input'unu sil → gönder → 403 (CSRF).
 10. Admin: öğrencinin aboneliğini "Bugün bitir" yap → öğrencide yükleme kapandı, materyaller kilitlendi, silinme tarihi görünüyor. İletişim formunu iki kez doldur → İlgilenenler'de tek satır, 2 mesaj; formu tekrar açınca "Tekrar hoş geldin".
 11. Admin: **Ödev Ver** → başlık + 3-4 şarkı (her satıra bir) → kimseyi seçmeden kaydet. Öğrenci: Ödevlerim → ödev ve şarkılar görünür → bir şarkıya video yükle (ilerleme çubuğu) → "küçültülüyor…" → birkaç saniye sonra yenile, boyut küçülmüş. Admin: ödevin Teslimler sayfası → öğrenci/şarkı gruplu → İzle → geri bildirim yaz → öğrencide "İncelendi". Başka id ile `/ogrenci/odevler/teslim/99/video` → 404.
+12. Admin: **Kullanıcılar → Öğrenci Ekle** → hesap aç, bilgileri kopyala. **Öğrenciler** → klasöre gir → video gönder, genel yorum yaz. Gizli pencerede o kullanıcı adıyla gir → Ödevlerim'de video ve yorum görünür, cevap yaz → admin klasöründe "Yorum yazdı" etiketi.

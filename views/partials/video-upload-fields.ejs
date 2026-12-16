@@ -1,0 +1,12 @@
+<%# Video seçme + ilerleme çubuğu (public/js/video-upload.js). Parametre: maxMb, buttonText %>
+<div class="mb-3">
+    <label class="form-label" for="video">Video dosyası</label>
+    <input class="form-control" type="file" id="video" name="video" accept="video/*,.mp4,.webm,.mov,.m4v,.3gp,.mkv" required>
+    <div class="form-text" data-file-info></div>
+</div>
+<div class="alert alert-danger py-2 d-none" data-error role="alert"></div>
+<div class="progress mb-1 d-none" data-progress role="progressbar" aria-label="Yükleme durumu">
+    <div class="progress-bar bg-warning text-dark fw-semibold" style="width: 0%">0%</div>
+</div>
+<div class="small text-muted-2 mb-3 d-none" data-progress-text>Yükleniyor, sayfayı kapatma…</div>
+<button class="btn btn-brand" data-submit><i class="bi bi-cloud-arrow-up"></i> <%= buttonText %></button>

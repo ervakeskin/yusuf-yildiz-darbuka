@@ -12,7 +12,7 @@
     <h6 class="mb-2">Bu kişi hakkında</h6>
     <p class="small mb-2">
         <% if (user) { %><span class="badge bg-success">Kayıtlı öğrenci</span> <a href="/admin/users/<%= user.id %>"><%= user.fullname %> – kullanıcı / abonelik</a>
-        <% } else { %><span class="badge bg-info text-dark">Henüz kayıt olmadı</span><% } %>
+        <% } else { %><span class="badge bg-info text-dark">Henüz hesabı yok</span><% } %>
     </p>
     <% if (history.length) { %>
         <p class="small text-muted-2 mb-1">Daha önce <strong><%= history.length %></strong> kez yazdı:</p>

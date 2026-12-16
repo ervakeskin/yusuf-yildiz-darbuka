@@ -9,11 +9,12 @@
 // - Disk (local): form -> multer -> sunucu
 // - Bulut (s3): sunucu imzalı adres verir, tarayıcı videoyu DOĞRUDAN buluta yükler (sunucu yorulmaz)
 // Yüklenen video arka planda otomatik küçültülür (helpers/video-compress.js).
-const { Homework, User, Role } = require('../models');
+const { Homework, User, Role, Comment } = require('../models');
 const storage = require('../helpers/video-storage');
 const subscription = require('../helpers/subscription');
 const { visibleAssignments, canSubmit } = require('../helpers/assignments');
 const compress = require('../helpers/video-compress');
+const directUpload = require('../helpers/direct-upload');
 
 const MB = 1024 * 1024;
 
@@ -34,14 +35,22 @@ const config = () => ({ ...storage.config, ...subscription.config, directUpload:
 // Kayıt başlığı: "Ödev başlığı – Şarkı" (modeldeki 120 karakter sınırına göre kısaltılır)
 const makeTitle = (a, song) => `${a.title} – ${song}`.slice(0, 120);
 
-// Yeni teslim kaydını oluşturur ve sıkıştırma kuyruğuna ekler
-async function createHomework({ user, assignment, song, note, fileName, originalName, mimeType, size }) {
-    const hw = await Homework.create({
-        title: makeTitle(assignment, song), song, note, fileName, originalName, mimeType, size,
-        expiresAt: new Date(Date.now() + subscription.config.maxDays * subscription.DAY),
-        userId: user.id, assignmentId: assignment.id
-    });
-    compress.enqueue(hw.id);      // arka planda küçültülür, öğrenci beklemez
+// Videoyu depoya koyar, kaydını oluşturur ve sıkıştırma kuyruğuna ekler.
+// Eğitmenin öğrenciye gönderdiği videolar da bunu kullanır (controllers/admin/student.js).
+// file: multer dosyası; bulut yüklemesinde null (video zaten depoda, bilgileri fields içinde)
+async function saveHomework(file, fields) {
+    if (file) fields = { ...fields, fileName: file.filename, originalName: file.originalname, mimeType: file.mimetype, size: file.size };
+    const hw = Homework.build({ ...fields, expiresAt: new Date(Date.now() + subscription.config.maxDays * subscription.DAY) });
+    try {
+        await hw.validate();
+        if (file) await storage.saveVideo(file);      // geçici klasörden kalıcı depoya
+        await hw.save();
+    } catch (err) {
+        storage.discardTemp(file);
+        storage.deleteVideo(fields.fileName);
+        throw err;
+    }
+    compress.enqueue(hw.id);      // arka planda küçültülür, kimse beklemez
     return hw;
 }
 
@@ -49,7 +58,11 @@ async function createHomework({ user, assignment, song, note, fileName, original
 exports.list = async (req, res, next) => {
     try {
         const user = await currentUser(req);
-        const mine = await Homework.findAll({ where: { userId: user.id }, order: [['createdAt', 'DESC']] });
+        const videos = await Homework.findAll({ where: { userId: user.id }, order: [['createdAt', 'DESC']] });
+        const mine = videos.filter(h => h.sender === 'ogrenci');
+        const comments = await Comment.findAll({
+            where: { studentId: user.id }, include: { model: User, as: 'author', attributes: ['id', 'fullname'] }, order: [['createdAt', 'ASC'], ['id', 'ASC']]
+        });
         const assignments = (await visibleAssignments(user.id))
             .map(a => {
                 const own = mine.filter(h => h.assignmentId === a.id).map(h => decorate(h, user));
@@ -60,7 +73,11 @@ exports.list = async (req, res, next) => {
                 };
             })
             .filter(a => a.isOpen || a.submitted);   // kapanan ödev sadece teslimin varsa (arşiv) görünür
-        res.render('student/homework-list', { title: 'Ödevlerim', assignments, config: config(), sub: subscription.status(user) });
+        res.render('student/homework-list', {
+            title: 'Ödevlerim', assignments, comments, userId: user.id,
+            fromTeacher: videos.filter(h => h.sender === 'egitmen').map(h => decorate(h, user)),
+            config: config(), sub: subscription.status(user)
+        });
     } catch (err) {
         next(err);
     }
@@ -71,6 +88,10 @@ function renderForm(res, status, data) {
         title: 'Ödev Videosu Yükle', values: {}, errors: [], config: config(), ...data
     });
 }
+
+const submission = (user, assignment, song, note) =>
+    ({ userId: user.id, assignmentId: assignment.id, title: makeTitle(assignment, song), song, note });
+const uploaded = song => ({ text: `"${song}" videon yüklendi. Arka planda otomatik küçültülecek.`, class: 'success' });
 
 // Yükleme öncesi ortak kontroller: abonelik + ödev bana açık mı
 async function prepare(req) {
@@ -97,38 +118,29 @@ exports.post_upload = async (req, res, next) => {
     try {
         const { user, sub, assignment, songs } = await prepare(req);
         if (!assignment) return res.status(404).render('error/404', { title: 'Ödev Bulunamadı' });
+        // Tarayıcı betiği (public/js/video-upload.js) JSON bekler; JavaScript kapalıysa form tekrar çizilir
+        const fail = (status, msg, values) => req.xhr ? res.status(status).json({ error: msg })
+            : renderForm(res, status, { sub, assignment, songs, values, errors: [msg] });
         // 1) Abonelik kontrolü dosya alınmadan ÖNCE yapılır
-        if (!sub.active) {
-            return renderForm(res, 403, { sub, assignment, songs, errors: ['Aboneliğin aktif olmadığı için video yükleyemezsin.'] });
-        }
+        if (!sub.active) return fail(403, 'Aboneliğin aktif olmadığı için video yükleyemezsin.');
 
         // 2) multer videoyu geçici klasöre yazar -> req.file
         storage.uploadVideo(req, res, async uploadErr => {
             const values = req.body || {};
-            const fail = msg => {
+            const error = storage.uploadError(uploadErr)
+                || (!songs.includes(values.song) && 'Lütfen listeden bir şarkı seçin.')
+                || (!req.file && 'Lütfen bir video dosyası seçin.');
+            if (error) {
                 storage.discardTemp(req.file);
-                renderForm(res, 422, { sub, assignment, songs, values, errors: [msg] });
-            };
-            if (uploadErr) {
-                return fail(uploadErr.code === 'LIMIT_FILE_SIZE' ? `Video en fazla ${storage.config.maxMb} MB olabilir.`
-                    : uploadErr.code === 'INVALID_VIDEO' ? uploadErr.message : 'Video yüklenemedi.');
+                return fail(422, error, values);
             }
-            if (!songs.includes(values.song)) return fail('Lütfen listeden bir şarkı seçin.');
-            if (!req.file) return fail('Lütfen bir video dosyası seçin.');
-
             try {
-                await storage.saveVideo(req.file);          // geçici klasörden kalıcı depoya
-                await createHomework({
-                    user, assignment, song: values.song, note: values.note,
-                    fileName: req.file.filename, originalName: req.file.originalname,
-                    mimeType: req.file.mimetype, size: req.file.size
-                });
+                await saveHomework(req.file, submission(user, assignment, values.song, values.note));
             } catch (err) {
-                storage.discardTemp(req.file);
-                storage.deleteVideo(req.file.filename);
                 return next(err);
             }
-            req.session.message = { text: `"${values.song}" videon yüklendi. Arka planda otomatik küçültülecek.`, class: 'success' };
+            req.session.message = uploaded(values.song);
+            if (req.xhr) return res.json({ redirect: '/ogrenci/odevler' });
             res.redirect('/ogrenci/odevler');
         });
     } catch (err) {
@@ -137,53 +149,44 @@ exports.post_upload = async (req, res, next) => {
 };
 
 // POST /ogrenci/odevler/:aid/yukleme-izni  (BULUT sürücüsü, 1. adım)
-// Tarayıcı dosya bilgisini gönderir; sunucu kontrol edip 2 saat geçerli İMZALI yükleme adresi verir.
-// Hangi dosya adının kime verildiği session'da tutulur (başkası "tamamla" diyemez).
+// Abonelik, ödev ve şarkı kontrol edilir; dosya kontrolü ve imzalı adres helpers/direct-upload.js'te
 exports.post_upload_url = async (req, res, next) => {
     try {
-        const { user, sub, assignment, songs } = await prepare(req);
-        const { song, note, originalName, mimeType } = req.body;
-        const size = Number(req.body.size);
-        let error = null;
-        if (!storage.directUpload) error = 'Doğrudan yükleme kapalı.';
-        else if (!assignment) error = 'Ödev bulunamadı ya da kapandı.';
-        else if (!sub.active) error = 'Aboneliğin aktif olmadığı için video yükleyemezsin.';
-        else if (!songs.includes(song)) error = 'Lütfen listeden bir şarkı seçin.';
-        else if (!storage.isAllowed(originalName, mimeType)) error = 'Sadece video dosyası yükleyebilirsiniz (MP4, MOV, WEBM, M4V, 3GP, MKV).';
-        else if (!size || size > storage.config.maxMb * MB) error = `Video en fazla ${storage.config.maxMb} MB olabilir.`;
-        if (error) return res.status(422).json({ error });
-
-        const name = storage.makeName(user.id, originalName);
-        const url = await storage.createUploadUrl(name, mimeType);
-        // Yarım bırakılmış (2 saatten eski) izinler session'dan atılır
-        const fresh = Object.entries(req.session.pendingUploads || {}).filter(([, p]) => Date.now() - p.at < 2 * 60 * 60 * 1000);
-        req.session.pendingUploads = { ...Object.fromEntries(fresh),
-            [name]: { aid: assignment.id, song, note, originalName, mimeType, size, at: Date.now() } };
-        res.json({ url, name });
+        const { sub, assignment, songs } = await prepare(req);
+        const { song, note } = req.body;
+        const error = !assignment ? 'Ödev bulunamadı ya da kapandı.'
+            : !sub.active ? 'Aboneliğin aktif olmadığı için video yükleyemezsin.'
+            : !songs.includes(song) ? 'Lütfen listeden bir şarkı seçin.' : null;
+        const result = error ? { error } : await directUpload.createPermit(req, `odev:${assignment.id}`, { song, note });
+        res.status(result.error ? 422 : 200).json(result);
     } catch (err) {
         next(err);
     }
 };
 
 // POST /ogrenci/odevler/:aid/tamamla  (BULUT sürücüsü, 2. adım: yükleme bitti)
-// Dosyanın gerçekten bulutta olduğu ve boyutu kontrol edilir, sonra kayıt oluşturulur.
 exports.post_upload_done = async (req, res, next) => {
     try {
-        const pending = (req.session.pendingUploads || {})[req.body.name];
-        if (!pending || pending.aid !== Number(req.params.aid)) return res.status(422).json({ error: 'Yükleme bulunamadı.' });
         const { user, assignment } = await prepare(req);
-        const stored = await storage.statVideo(req.body.name);
-        if (!assignment || !stored || stored.size > storage.config.maxMb * MB) {
-            await storage.deleteVideo(req.body.name);
-            return res.status(422).json({ error: 'Video doğrulanamadı, tekrar yükleyin.' });
-        }
-        delete req.session.pendingUploads[req.body.name];
-        await createHomework({ user, assignment, song: pending.song, note: pending.note, fileName: req.body.name,
-            originalName: pending.originalName, mimeType: pending.mimeType, size: stored.size });
-        req.session.message = { text: `"${pending.song}" videon yüklendi. Arka planda otomatik küçültülecek.`, class: 'success' };
+        const result = assignment ? await directUpload.finishUpload(req, `odev:${assignment.id}`) : { error: 'Ödev bulunamadı ya da kapandı.' };
+        if (result.error) return res.status(422).json({ error: result.error });
+        await saveHomework(null, { ...submission(user, assignment, result.meta.song, result.meta.note), ...result.file });
+        req.session.message = uploaded(result.meta.song);
         res.json({ redirect: '/ogrenci/odevler' });
     } catch (err) {
         next(err);
+    }
+};
+
+// POST /ogrenci/odevler/yorum -> genel yorum (eğitmen öğrencinin klasöründe görür)
+exports.post_comment = async (req, res, next) => {
+    try {
+        await Comment.create({ studentId: req.session.userId, authorId: req.session.userId, text: req.body.text });
+        res.redirect('/ogrenci/odevler#yorumlar');
+    } catch (err) {
+        if (err.name !== 'SequelizeValidationError') return next(err);
+        req.session.message = { text: err.errors.map(e => e.message).join(' '), class: 'danger' };
+        res.redirect('/ogrenci/odevler');
     }
 };
 
@@ -198,10 +201,10 @@ exports.video = async (req, res, next) => {
     }
 };
 
-// POST /ogrenci/odevler/teslim/:id/delete
+// POST /ogrenci/odevler/teslim/:id/delete (sadece kendi gönderdiği; eğitmenin videosunu silemez)
 exports.post_delete = async (req, res, next) => {
     try {
-        const hw = await Homework.findOne({ where: { id: req.params.id, userId: req.session.userId } });
+        const hw = await Homework.findOne({ where: { id: req.params.id, userId: req.session.userId, sender: 'ogrenci' } });
         if (hw) {
             await storage.deleteVideo(hw.fileName);
             await hw.destroy();
@@ -214,3 +217,4 @@ exports.post_delete = async (req, res, next) => {
 };
 
 exports.decorate = decorate;
+exports.saveHomework = saveHomework;

@@ -66,6 +66,10 @@ module.exports = {
     putFile: (filePath, name, mimeType) => driver.save(filePath, name, mimeType),
     // 2) Geçici dosyayı kalıcı depoya (disk veya bulut) aktarır
     saveVideo: file => driver.save(file.path, file.filename, file.mimetype),
+    // multer hatasını kullanıcıya gösterilecek metne çevirir (hata yoksa null)
+    uploadError: err => !err ? null
+        : err.code === 'LIMIT_FILE_SIZE' ? `Video en fazla ${config.maxMb} MB olabilir.`
+        : err.code === 'INVALID_VIDEO' ? err.message : 'Video yüklenemedi.',
     // Doğrulama hatasında geçici dosyayı atar
     discardTemp: file => file && fs.promises.unlink(file.path).catch(() => {}),
     // Videoyu tarayıcıya gönderir (yetki kontrolü ÇAĞIRAN controller'da yapılmış olmalı)

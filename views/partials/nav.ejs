@@ -34,7 +34,7 @@
                 <% } else { %>
                     <%# Giriş ayrı sayfada: /auth/login (views/auth/login.ejs). Dönülecek adres returnUrl ile taşınır %>
                     <a class="btn btn-sm btn-outline-brand" href="/auth/login<%= currentPath !== '/' && !currentPath.startsWith('/auth') ? '?returnUrl=' + encodeURIComponent(currentPath) : '' %>"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
-                    <a class="btn btn-sm btn-brand" href="/auth/register">Kayıt Ol</a>
+                    <a class="btn btn-sm btn-brand" href="/iletisim">Derse Başla</a>
                 <% } %>
             </div>
         </div>

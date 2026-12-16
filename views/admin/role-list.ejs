@@ -7,7 +7,7 @@
                 <h4><span class="badge <%= r.rolename === 'admin' ? 'bg-danger' : 'bg-secondary' %>"><%= r.rolename %></span> <small class="text-muted-2 fs-6"><%= r.users.length %> kullanıcı</small></h4>
                 <p class="small text-muted-2"><%= r.rolename === 'admin' ? 'Yönetim paneline (/admin) tam erişim.' : 'Öğrenci paneline (/ogrenci) erişim: materyaller, ders talebi, profil.' %></p>
                 <ul class="mb-0">
-                    <% r.users.forEach(u => { %><li><a href="/admin/users/<%= u.id %>"><%= u.fullname %></a> <small class="text-muted-2"><%= u.email %></small></li><% }) %>
+                    <% r.users.forEach(u => { %><li><a href="/admin/users/<%= u.id %>"><%= u.fullname %></a> <small class="text-muted-2"><%= u.username || u.email %></small></li><% }) %>
                 </ul>
             </div>
         </div>

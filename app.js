@@ -13,6 +13,7 @@ const csurf = require('csurf');
 
 const { sequelize } = require('./models');
 const populate = require('./models/dummy-data');
+const migrate = require('./helpers/migrate');
 const { startHomeworkCleanup } = require('./helpers/homework-cleanup');
 const { resumeCompression } = require('./helpers/video-compress');
 
@@ -99,6 +100,7 @@ app.use(errorHandler);
 // Veritabanı tablolarını oluştur, boşsa örnek verileri ekle, sonra sunucuyu başlat
 (async () => {
     try {
+        await migrate();            // önceki sürümden kalan veritabanını günceller (helpers/migrate.js)
         await sequelize.sync();
         await sessionStore.sync();
         await populate();

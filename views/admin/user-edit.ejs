@@ -7,8 +7,16 @@
         <input class="form-control" id="fullname" name="fullname" value="<%= user.fullname %>" required>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="email">E-posta</label>
-        <input type="email" class="form-control" id="email" name="email" value="<%= user.email %>" required>
+        <label class="form-label" for="username">Kullanıcı adı</label>
+        <input class="form-control" id="username" name="username" value="<%= user.username || '' %>" maxlength="30" autocapitalize="none" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="newPassword">Yeni şifre <span class="text-muted-2 small">(boş bırakılırsa değişmez)</span></label>
+        <input class="form-control" id="newPassword" name="newPassword" minlength="6" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="email">E-posta <span class="text-muted-2 small">(isteğe bağlı)</span></label>
+        <input type="email" class="form-control" id="email" name="email" value="<%= user.email || '' %>">
     </div>
     <div class="mb-4">
         <label class="form-label" for="phone">Telefon</label>

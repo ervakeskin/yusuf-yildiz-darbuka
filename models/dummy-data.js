@@ -17,6 +17,7 @@ async function populate() {
     // --- Kullanıcılar (şifreler bcrypt ile hash'lenerek kaydedilir) ---
     const admin = await User.create({
         fullname: 'Yusuf Yıldız',
+        username: 'yusuf',
         email: process.env.ADMIN_EMAIL,
         password: await bcrypt.hash(process.env.ADMIN_PASSWORD, 10)
     });
@@ -24,6 +25,7 @@ async function populate() {
 
     const student = await User.create({
         fullname: 'Örnek Öğrenci',
+        username: 'ornek.ogrenci',
         email: process.env.STUDENT_EMAIL,
         phone: '0555 000 00 00',
         // Örnek öğrencinin aboneliği bugünden itibaren 1 ay aktif

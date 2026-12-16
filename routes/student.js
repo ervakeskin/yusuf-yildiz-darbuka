@@ -21,6 +21,7 @@ router.get('/odevler/:aid/yukle', homework.get_upload);
 router.post('/odevler/:aid/yukle', homework.post_upload);              // disk: multer
 router.post('/odevler/:aid/yukleme-izni', homework.post_upload_url);   // bulut: imzalı adres al
 router.post('/odevler/:aid/tamamla', homework.post_upload_done);       // bulut: yükleme bitti
+router.post('/odevler/yorum', homework.post_comment);                 // genel yorum
 // Teslim edilen video (sahiplik kontrolüyle) ve silme
 router.get('/odevler/teslim/:id/video', homework.video);
 router.post('/odevler/teslim/:id/delete', homework.post_delete);

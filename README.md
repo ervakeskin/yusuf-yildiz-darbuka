@@ -30,6 +30,8 @@ npm start                # http://localhost:3000
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
 | Ödev sistemi (ek) | Eğitmen ödev verir (`controllers/admin/assignment.js`, sınırsız şarkı, hedef öğrenci), öğrenci her şarkıya video yükler (`controllers/homework.js`), `helpers/video-storage.js` (disk veya S3/R2, buluta doğrudan yükleme), `helpers/video-compress.js` (ffmpeg ile otomatik 720p sıkıştırma), `helpers/homework-cleanup.js` |
+| Öğrenci klasörleri ve genel yorum (ek) | `controllers/admin/student.js`, `models/comment.js` – öğrenci başına tek panel |
+| Öğrenci hesabı açma (ek) | `controllers/admin/user.js → post_create` – kullanıcı adı ve şifreyi eğitmen verir |
 | Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
 | İlgilenenler (ek) | `helpers/returning-visitor.js`, `controllers/admin/lead.js` |
 | Beni hatırla | `controllers/auth.js → post_login`, giriş sayfası `views/auth/login.ejs` |
@@ -40,4 +42,4 @@ Hosting, domain ve nameserver ayarları: [YAYINLAMA.md](YAYINLAMA.md)
 
 **Mimari:** MVC (`models/`, `views/`, `controllers/` + `routes/`, `middlewares/`). **Tasarım:** Bootstrap 5 ile responsive (mobil / tablet / masaüstü).
 
-**Kullanıcılar:** Ziyaretçi (giriş yok) · Öğrenci (kayıt olup şifreyle girer, `/ogrenci`) · Admin (`/admin`).
+**Kullanıcılar:** Ziyaretçi (giriş yok) · Öğrenci (hesabını eğitmen açar, kullanıcı adı ve şifreyle girer, `/ogrenci`) · Admin (`/admin`).

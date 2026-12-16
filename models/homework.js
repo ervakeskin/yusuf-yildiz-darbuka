@@ -11,6 +11,9 @@ const Homework = sequelize.define('homework', {
         allowNull: false,
         validate: { notEmpty: { msg: 'Ödev başlığı boş olamaz.' }, len: { args: [2, 120], msg: 'Başlık 2-120 karakter olmalıdır.' } }
     },
+    // Videoyu kim gönderdi: öğrenci (ödev teslimi) ya da eğitmen (öğrenciye özel video).
+    // İki durumda da userId = videonun ait olduğu ÖĞRENCİ klasörü.
+    sender: { type: DataTypes.STRING, allowNull: false, defaultValue: 'ogrenci', validate: { isIn: [['ogrenci', 'egitmen']] } },
     song: { type: DataTypes.STRING },                       // ödevdeki hangi şarkı
     note: { type: DataTypes.TEXT },                         // öğrencinin notu
     fileName: { type: DataTypes.STRING, allowNull: false },  // diskteki dosya adı (rastgele)

@@ -1,10 +1,19 @@
 // ADMIN - KULLANICI ve ROL YÖNETİMİ
 // Bir kullanıcıya admin yetkisi SADECE buradan (admin tarafından) verilebilir.
+const bcrypt = require('bcrypt');
 const { User, Role, LessonRequest, ContactMessage, Homework } = require('../../models');
 const subscription = require('../../helpers/subscription');
 const storage = require('../../helpers/video-storage');
 
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+const MIN_PASSWORD = 6;
+
+// Abonelik tarihleri geçerli mi? Hata metni ya da null döner.
+function dateError(start, end) {
+    if ((start && !isDate(start)) || (end && !isDate(end))) return 'Abonelik tarihleri geçersiz.';
+    if (start && end && end < start) return 'Abonelik bitişi başlangıçtan önce olamaz.';
+    return null;
+}
 
 exports.list = async (req, res, next) => {
     try {
@@ -16,13 +25,51 @@ exports.list = async (req, res, next) => {
     } catch (err) { next(err); }
 };
 
+// ---------------- ÖĞRENCİ HESABI AÇMA ----------------
+// Öğrenci kendi kayıt olamaz; kullanıcı adı ve şifreyi eğitmen belirleyip öğrenciye iletir.
+// GET /admin/users/create (İlgilenenler sayfasından ad, e-posta ve telefon dolu gelebilir)
+exports.get_create = (req, res) => {
+    const { fullname, email, phone } = req.query;
+    res.render('admin/user-create', { title: 'Öğrenci Ekle', values: { fullname, email, phone }, errors: [], created: null });
+};
+
+exports.post_create = async (req, res, next) => {
+    const { fullname, username, email, phone, password, subscriptionStart, subscriptionEnd } = req.body;
+    const values = { fullname, username, email, phone, password, subscriptionStart, subscriptionEnd };
+    const fail = errors => res.status(422).render('admin/user-create', { title: 'Öğrenci Ekle', values, errors, created: null });
+    const errors = [];
+    if (!String(username || '').trim()) errors.push('Kullanıcı adı boş bırakılamaz.');
+    if (!password || password.length < MIN_PASSWORD) errors.push(`Şifre en az ${MIN_PASSWORD} karakter olmalıdır.`);
+    const badDate = dateError(subscriptionStart, subscriptionEnd);
+    if (badDate) errors.push(badDate);
+    if (errors.length) return fail(errors);
+
+    try {
+        const user = await User.create({
+            fullname, username, email, phone: phone || null, password: await bcrypt.hash(password, 10),
+            subscriptionStart: subscriptionStart || null, subscriptionEnd: subscriptionEnd || null
+        });
+        await user.addRole(await Role.findOne({ where: { rolename: 'ogrenci' } }));
+        // Şifre veritabanında hash'li durur, sonradan görülemez. Bu yüzden yönlendirme yapılmaz:
+        // bilgiler eğitmene SADECE bu cevapta bir kez gösterilir, hiçbir yere kaydedilmez.
+        res.set('Cache-Control', 'no-store');
+        res.render('admin/user-create', {
+            title: 'Öğrenci Eklendi', values: {}, errors: [],
+            created: { id: user.id, fullname: user.fullname, username: user.username, password, loginUrl: `${req.protocol}://${req.get('host')}/auth/login` }
+        });
+    } catch (err) {
+        if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') return fail(err.errors.map(e => e.message));
+        next(err);
+    }
+};
+
 exports.get_edit = async (req, res, next) => {
     try {
         const user = await User.findByPk(req.params.id, { include: Role });
         if (!user) return res.redirect('/admin/users');
         const roles = await Role.findAll();
         // Bu kişinin daha önceki iletişim formu mesajları (aynı e-posta) -> "ilgilenen" geçmişi
-        const contacts = await ContactMessage.findAll({ where: { email: user.email.toLowerCase() }, order: [['createdAt', 'DESC']] });
+        const contacts = user.email ? await ContactMessage.findAll({ where: { email: user.email }, order: [['createdAt', 'DESC']] }) : [];
         res.render('admin/user-edit', {
             title: 'Kullanıcı Düzenle', user, roles, contacts,
             sub: subscription.status(user), config: subscription.config,
@@ -37,17 +84,27 @@ exports.post_edit = async (req, res, next) => {
         const user = await User.findByPk(req.params.id);
         if (!user) return res.redirect('/admin/users');
         user.fullname = req.body.fullname;
+        user.username = req.body.username;
         user.email = req.body.email;
+        if (!user.username && !user.email) {
+            req.session.message = { text: 'Kullanıcı adı ya da e-postadan en az biri dolu olmalı (giriş için gerekir).', class: 'danger' };
+            return res.redirect('/admin/users/' + user.id);
+        }
+        // Öğrenci şifresini unutursa eğitmen buradan yenisini verir (boşsa şifre değişmez)
+        if (req.body.newPassword) {
+            if (req.body.newPassword.length < MIN_PASSWORD) {
+                req.session.message = { text: `Yeni şifre en az ${MIN_PASSWORD} karakter olmalıdır.`, class: 'danger' };
+                return res.redirect('/admin/users/' + user.id);
+            }
+            user.password = await bcrypt.hash(req.body.newPassword, 10);
+        }
         user.phone = req.body.phone || null;
 
         // ABONELİK: boş bırakılırsa abonelik yok demektir
         const { subscriptionStart, subscriptionEnd } = req.body;
-        if ((subscriptionStart && !isDate(subscriptionStart)) || (subscriptionEnd && !isDate(subscriptionEnd))) {
-            req.session.message = { text: 'Abonelik tarihleri geçersiz.', class: 'danger' };
-            return res.redirect('/admin/users/' + user.id);
-        }
-        if (subscriptionStart && subscriptionEnd && subscriptionEnd < subscriptionStart) {
-            req.session.message = { text: 'Abonelik bitişi başlangıçtan önce olamaz.', class: 'danger' };
+        const badDate = dateError(subscriptionStart, subscriptionEnd);
+        if (badDate) {
+            req.session.message = { text: badDate, class: 'danger' };
             return res.redirect('/admin/users/' + user.id);
         }
         user.subscriptionStart = subscriptionStart || null;
