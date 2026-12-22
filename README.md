@@ -49,6 +49,7 @@ Controller'lardaki isimler çoğunlukla aynı düzendedir: `list` listeler, `get
 | Öğrenci klasörleri ve genel yorum (ek) | `controllers/admin/student.js`, `models/comment.js` – öğrenci başına tek panel |
 | Öğrenci yorumları / referans (ek) | `models/review.js`, `controllers/review.js` (`/yorum-yaz`, `/yorumlar`), `controllers/admin/review.js` – yönetici onaylamadan yayınlanmaz |
 | Öğrenci hesabı açma (ek) | `controllers/admin/user.js → post_create` – kullanıcı adı ve şifreyi eğitmen verir |
+| Ödev hatırlatma (ek) | Yüklemeyenler: `controllers/admin/assignment.js → detail`. WhatsApp linki: `helpers/whatsapp.js` |
 | Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
 | Ders talebi (ek) | Öğrenci gönderir: `controllers/student.js → post_request`. Eğitmen onaylar: `controllers/admin/request.js` |
 | Slider | Panelden ekleme: `controllers/admin/slider.js`. Ana sayfaya gönderme: `controllers/home.js → index`. Gösterme: `views/partials/slider.ejs` |

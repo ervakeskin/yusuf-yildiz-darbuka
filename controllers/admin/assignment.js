@@ -4,6 +4,9 @@
 const { Assignment, Homework, User, Role } = require('../../models');
 const formErrors = require('../../helpers/form-errors');
 const { videoInfo, deleteHomeworks } = require('../../helpers/video');
+const { songsOf } = require('../../helpers/assignments');
+const subscription = require('../../helpers/subscription');
+const whatsappLink = require('../../helpers/whatsapp');
 
 // Formdan gelen ödev bilgileri
 function readForm(body) {
@@ -21,11 +24,22 @@ function selectedStudents(body) {
     return [].concat(body.students || []).map(Number).filter(Boolean);
 }
 
-// Ekleme ve düzenleme aynı formu kullanır
-async function renderForm(res, assignment, studentIds, errors = []) {
-    const students = await User.findAll({
+function allStudents() {
+    return User.findAll({
         include: { model: Role, where: { rolename: 'ogrenci' } }, order: [['fullname', 'ASC']]
     });
+}
+
+// WhatsApp'ta yazılı gelecek hatırlatma mesajı
+function reminderText(student, assignment, songs, link) {
+    let text = `Merhaba ${student.fullname}, "${assignment.title}" ödevin seni bekliyor.\nYüklenecek: ${songs.join(', ')}`;
+    if (assignment.dueDate) text += `\nSon tarih: ${new Date(assignment.dueDate).toLocaleDateString('tr-TR')}`;
+    return text + `\nVideonu buradan yükleyebilirsin: ${link}`;
+}
+
+// Ekleme ve düzenleme aynı formu kullanır
+async function renderForm(res, assignment, studentIds, errors = []) {
+    const students = await allStudents();
     res.status(errors.length ? 422 : 200).render('admin/assignment-form', {
         title: assignment.id ? 'Ödevi Düzenle' : 'Yeni Ödev Ver', assignment, studentIds, errors, students
     });
@@ -81,7 +95,7 @@ exports.post_edit = async (req, res) => {
 exports.detail = async (req, res) => {
     const assignment = await Assignment.findByPk(req.params.id, {
         include: [
-            { model: User, as: 'students' },
+            { model: User, as: 'students', include: Role },
             { model: Homework, as: 'homeworks', include: { model: User, include: Role } }
         ],
         order: [[{ model: Homework, as: 'homeworks' }, 'createdAt', 'DESC']]
@@ -96,8 +110,23 @@ exports.detail = async (req, res) => {
         if (!bySong[hw.song]) bySong[hw.song] = [];
         bySong[hw.song].push(videoInfo(hw, hw.user));
     }
+
+    // YÜKLEMEYENLER: ödevin verildiği her öğrencinin eksik şarkıları bulunur
+    const students = assignment.students.length ? assignment.students : await allStudents();
+    const link = `${req.protocol}://${req.get('host')}/ogrenci/odevler`;
+    const missing = [];
+    for (const student of students) {
+        const uploaded = groups[student.id] ? groups[student.id].bySong : {};
+        const missingSongs = songsOf(assignment).filter(song => !uploaded[song]);
+        if (!missingSongs.length) continue;   // hepsini yüklemiş
+        missing.push({
+            student, songs: missingSongs,
+            canUpload: subscription.status(student).active,   // aboneliği bitmiş öğrenci yükleyemez
+            whatsapp: whatsappLink(student.phone, reminderText(student, assignment, missingSongs, link))
+        });
+    }
     res.render('admin/assignment-detail', {
-        title: assignment.title, assignment, songs: assignment.songList(), groups: Object.values(groups)
+        title: assignment.title, assignment, songs: assignment.songList(), groups: Object.values(groups), missing
     });
 };
 

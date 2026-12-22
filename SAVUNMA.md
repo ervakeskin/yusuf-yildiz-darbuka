@@ -309,6 +309,7 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 |---|---|
 | Ödev–teslim ilişkisi? | `Assignment.hasMany(Homework)` (bir ödevin çok teslimi), `Homework.belongsTo(User)` (teslim bir öğrencinin), `Assignment.belongsToMany(User, { through: 'assignmentStudents' })` (hedef öğrenciler). Ödev silinince teslimleri ve videoları da silinir. |
 | Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Yükleme adreslerinin önünde `middlewares/can-upload.js → checkAssignment` çalışır: ödev bu öğrenciye verilmiş **ve açık** değilse 404. Şarkı da ödevin listesinde olmalı (`homework.post_upload`, yoksa 422). |
+| Yüklemeyene hatırlatma nasıl gidiyor? | Ödev sayfasında (`/admin/assignments/:id`) **Henüz yüklemeyenler** listesi çıkar. `controllers/admin/assignment.js → detail` ödevin şarkılarını öğrencinin yükledikleriyle karşılaştırıp eksikleri bulur. **Hatırlat** butonu `helpers/whatsapp.js`'in ürettiği `https://wa.me/numara?text=mesaj` linkidir: WhatsApp mesaj yazılı açılır, eğitmen gönderir. Mesajı site kendisi göndermez; bunun için ücretli WhatsApp Business API gerekir. |
 | Şarkı sayısı neden sınırsız? | Şarkılar ayrı tablo yerine `songs` metin alanında satır satır tutulur (`songList()` metodu diziye çevirir). Eğitmen istediği kadar satır yazar. |
 
 | Soru | Cevap / dosya |
