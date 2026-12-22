@@ -27,7 +27,7 @@ Tarayıcı  ◀──HTML──  views/index.ejs  ◀── res.render('index', 
 | 8 | `res.locals.csrfToken = req.csrfToken()` | token'ı formlara göndermek için |
 | 9 | route'lar | `/auth`, `/ogrenci`, `/admin`, ziyaretçi |
 | 10 | 404 | hiçbir route eşleşmezse |
-| 11 | `errorHandler` | `next(err)` ile gelen tüm hatalar |
+| 11 | `errorHandler` | controller'larda oluşan tüm hatalar (Express 5 kendisi yönlendirir) |
 
 **Neden bu sıra?** csurf, token'ın gizli anahtarını session'da tuttuğu için **session'dan sonra** gelmeli. Route'lar da csurf'ten sonra olmalı ki her POST kontrol edilsin.
 
@@ -73,6 +73,63 @@ Site her ekran boyutuna göre şekil alır (mobil 360px – tablet 768px – mas
 
 **Gösterim:** Tarayıcı penceresini daralt/genişlet ya da F12 → cihaz simgesi (Ctrl+Shift+M) → iPhone seç.
 
+## 0.3 Kodu okurken: tekrar eden 5 kalıp
+
+Controller'ların neredeyse tamamı bu kalıplardan oluşur. Bunları anlarsan hangi dosya açılırsa açılsın anlatabilirsin.
+
+**1) Listele:** veritabanından al, sayfaya gönder.
+```js
+exports.list = async (req, res) => {
+    const sliders = await Slider.findAll({ order: [['order', 'ASC']] });
+    res.render('admin/slider-list', { title: 'Slider Yönetimi', sliders });
+};
+```
+- `async / await`: veritabanı cevap verene kadar bekle, sonra alt satıra geç.
+- `findAll` = `SELECT * FROM sliders ORDER BY ...`
+- `res.render(sayfa, { ... })`: süslü parantezdeki veriler EJS sayfasında aynı adla kullanılır.
+
+**2) Formdan kaydet:** (`controllers/admin/material.js → post_create`)
+```js
+const material = form(req.body);                       // formdan sadece izin verilen alanları al
+try {
+    await LessonMaterial.create(material);             // INSERT. Model kuralları burada kontrol edilir
+} catch (err) {                                        // kural bozulduysa formu hatalarla tekrar göster
+    return res.status(422).render('admin/material-form', { ..., material, errors: formErrors(err) });
+}
+req.session.message = { text: 'Materyal eklendi.', class: 'success' };   // sonraki sayfada bir kez görünür
+res.redirect('/admin/materials');                                        // kaydettikten sonra listeye dön
+```
+- `formErrors` (`helpers/form-errors.js`): hata model doğrulamasından geldiyse mesajları verir, başka bir hataysa tekrar fırlatır.
+- Neden `redirect`? Kullanıcı sayfayı yenileyince form ikinci kez gönderilmesin.
+
+**3) Tek kaydı bul / düzenle / sil:** `findByPk(req.params.id)` → `kayit.update(...)` ya da `kayit.destroy()`. `req.params.id` adresteki `/sliders/:id` kısmıdır.
+
+**4) Middleware zinciri:** istek soldan sağa ilerler, biri `next()` demezse durur.
+```js
+router.post('/odevler/:aid/yukle', checkAssignment, checkSubscription, uploadVideo, homework.post_upload);
+//                                  ödev bana açık mı  aboneliğim var mı   videoyu al    kaydet
+```
+
+**5) Hata yönetimi:** Express 5'te `async` fonksiyonda oluşan hata otomatik olarak `middlewares/error-handler.js`'e gider. Bu yüzden `try/catch` sadece **formu tekrar göstermek** istediğimiz yerlerde vardır.
+
+| `req` içindekiler | Nereden gelir |
+|---|---|
+| `req.body` | formdaki alanlar (`name="..."`) |
+| `req.params` | adresteki değişken: `/duyurular/:slug` |
+| `req.query` | adresteki soru işaretinden sonrası: `?page=2` |
+| `req.session` | sunucuda tutulan giriş bilgisi |
+| `req.file` | multer'ın aldığı dosya |
+
+| Sequelize | SQL karşılığı |
+|---|---|
+| `findAll({ where, order, limit })` | `SELECT ... WHERE ... ORDER BY ... LIMIT` |
+| `findByPk(5)` / `findOne({ where })` | `SELECT ... WHERE id = 5` / ilk eşleşen |
+| `create` / `update` / `destroy` / `count` | `INSERT` / `UPDATE` / `DELETE` / `COUNT(*)` |
+| `include: Role` | `JOIN` (ilişkili tabloyu da getir) |
+| `[Op.gt]` / `[Op.ne]` / `[Op.or]` | `>` / `<>` / `OR` |
+
+---
+
 ## 1. Üç kullanıcı tipi ve YETKİ nerede veriliyor?
 
 | Tip | Nasıl anlaşılır | Ne görebilir |
@@ -95,7 +152,7 @@ User.belongsToMany(Role, { through: 'userRoles' });
 2. **Kontrol:** `middlewares/is-auth.js` (giriş yapmış mı?) ve `middlewares/is-admin.js` (rolü admin mi?)
 3. **Uygulama:** `routes/admin.js` başında `router.use(isAuth, isAdmin);` → bu dosyadaki **tüm** route'lar korunur. `routes/student.js` de `router.use(isAuth, isStudent)`.
 
-**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Giriş sayfası:** sağ üstteki "Giriş Yap" butonu ayrı giriş sayfasına (`GET /auth/login` → `views/auth/login.ejs`) götürür. Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/auth/login?returnUrl=/admin` adresine yönlendirir ve "giriş yapmalısınız" mesajı gösterilir. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür; hatalı şifrede aynı sayfa 422 koduyla, mesaj ve girilen kullanıcı adıyla tekrar çizilir. `returnUrl` sadece `/` ile başlayan site içi adres olabilir (open redirect engeli).
+**Frontend tarafı:** `middlewares/locals.js` → `res.locals.isAuth / isAdmin`. `views/partials/nav.ejs` içinde `<% if (isAuth) { %>` ile menü değişir: giriş yapan kişinin rol rozeti (Admin/Öğrenci), panel ve Çıkış butonları görünür. **Giriş sayfası:** sağ üstteki "Giriş Yap" butonu ayrı giriş sayfasına (`GET /auth/login` → `views/auth/login.ejs`) götürür. Ziyaretçi `/admin` gibi korumalı bir adrese giderse `is-auth.js` onu `/auth/login?returnUrl=/admin` adresine yönlendirir ve "giriş yapmalısınız" mesajı gösterilir. Giriş başarılı olunca `returnUrl`'e (örn. /admin) dönülür; hatalı şifrede aynı sayfa 422 koduyla, mesaj ve girilen kullanıcı adıyla tekrar çizilir. `returnUrl` sadece `/` ile başlayan site içi adres olabilir; `//` ile başlayan ya da ters bölü (`\`) içeren adres reddedilir (open redirect engeli).
 
 **Geri butonu:** `middlewares/locals.js` → `parentPath()` adresin bir üst seviyesini hesaplar (`/admin/sliders/3` → `/admin/sliders`), `nav.ejs` bunu her sayfada "Geri" butonu olarak basar.
 ⚠️ Menüyü gizlemek güvenlik değildir! Asıl koruma middleware'de. Öğrenci adres çubuğuna `/admin` yazsa bile `is-admin.js` 403 döner.
@@ -123,7 +180,7 @@ if (remember) {
 
 - **İşaretli değilse:** `connect.sid` cookie'si "session cookie"dir, tarayıcı kapanınca silinir → tekrar giriş gerekir.
 - **İşaretliyse:** cookie 30 gün yaşar; tarayıcı kapanıp açılsa da giriş devam eder. Session veritabanında olduğu için **sunucu yeniden başlasa bile** oturum kaybolmaz.
-- Ek olarak girişte yazılan kullanıcı adı (ya da e-posta) `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş sayfası kullanıcı adı dolu ve kutu işaretli gelir (`controllers/auth.js → renderLogin`, `res.locals.rememberEmail`).
+- Ek olarak girişte yazılan kullanıcı adı (ya da e-posta) `rememberEmail` cookie'sine yazılır; çıkış yapınca giriş sayfası kullanıcı adı dolu ve kutu işaretli gelir (`controllers/auth.js → get_login`, `res.locals.rememberEmail`).
 
 **Gösterim:** F12 → Application → Cookies → `connect.sid`'in **Expires** sütunu: işaretsizde "Session", işaretlide 30 gün sonrası.
 
@@ -251,24 +308,24 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Soru | Cevap / dosya |
 |---|---|
 | Ödev–teslim ilişkisi? | `Assignment.hasMany(Homework)` (bir ödevin çok teslimi), `Homework.belongsTo(User)` (teslim bir öğrencinin), `Assignment.belongsToMany(User, { through: 'assignmentStudents' })` (hedef öğrenciler). Ödev silinince teslimleri ve videoları da silinir. |
-| Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Her yükleme isteğinde sunucu `canSubmit(userId, aid)` ile ödevin bu öğrenciye görünür **ve açık** olduğunu kontrol eder; değilse 404. Şarkı da ödevin şarkı listesinde olmalı (yoksa 422). |
+| Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Yükleme adreslerinin önünde `middlewares/can-upload.js → checkAssignment` çalışır: ödev bu öğrenciye verilmiş **ve açık** değilse 404. Şarkı da ödevin listesinde olmalı (`homework.readForm`, yoksa 422). |
 | Şarkı sayısı neden sınırsız? | Şarkılar ayrı tablo yerine `songs` metin alanında satır satır tutulur (`songList()` metodu diziye çevirir). Eğitmen istediği kadar satır yazar. |
 
 | Soru | Cevap / dosya |
 |---|---|
-| Video nerede saklanıyor? | `.env` → `STORAGE_DRIVER`. **local** (varsayılan): sunucunun diskinde `storage/odevler/`. **s3**: Cloudflare R2 / Amazon S3 / Backblaze B2 bulut deposu. Controller'lar videonun nerede durduğunu bilmez, sadece `helpers/video-storage.js` fonksiyonlarını çağırır (`saveVideo`, `serveVideo`, `deleteVideo`, `listStored`); asıl iş `helpers/storage/local.js` veya `helpers/storage/s3.js` içinde. Veritabanında sadece dosya adı, boyut, tarih tutulur. |
+| Video nerede saklanıyor? | Sunucunun diskinde `storage/odevler/` klasöründe (`helpers/storage/local.js`). Veritabanında sadece dosya adı, boyut, tarih tutulur. Controller'lar `helpers/video-storage.js` fonksiyonlarını çağırır (`saveVideo`, `serveVideo`, `deleteVideo`). İstenirse `.env`'de `STORAGE_DRIVER=s3` yazılarak bulut deposuna (Cloudflare R2 / Amazon S3) geçilir: `helpers/storage/s3.js`. |
 | Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/teslim/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
 | Video nasıl oynatılıyor? | Önce controller yetkiyi kontrol eder. Disk: `res.sendFile` HTTP **Range** isteğini destekler (206) → video tamamı inmeden oynar, ileri sarılabilir. Bulut: bucket herkese kapalıdır; controller **10 dakika geçerli imzalı (presigned) adres** üretip tarayıcıyı oraya yönlendirir (302). Video trafiği bizim sunucudan değil buluttan akar. |
 | Ne kadar saklanıyor? | **Aboneliğe bağlı** (`helpers/subscription.js`). Silinme tarihi = min(yükleme + `ODEV_MAX_GUN` (90), abonelik bitişi + `ABONELIK_BITINCE_SAKLAMA_GUN` (30)). Abonelik sürdükçe videolar durur, bitince 30 gün sonra video + ödev bilgileri (başlık, not, geri bildirim) silinir. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** bu kuralı uygular; kaydı olmayan sahipsiz videoları ve yarım kalan geçici yüklemeleri de temizler. |
 | Videolar çok büyük, ne yapıldı? | 1) Tek video **2 GB**'a kadar (`ODEV_MAX_MB=2048`). 2) **Otomatik sıkıştırma** (`helpers/video-compress.js`): yüklenen video arka planda **ffmpeg** ile 720p H.264 MP4'e çevrilir (en uzun kenar 1280, CRF 28, `faststart`). Testte 25 saniyelik 1080p video **36.7 MB → 1.9 MB** oldu. 3) Saklama süresi dolunca silme. Admin listesinde toplam MB ve orijinal boyut görünür. |
-| Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır, id **kuyruğa** eklenir, öğrenci beklemeden listeye döner. Kuyruk videoları **sırayla (aynı anda tek)** işler ki sunucu kilitlenmesin. Bitince yeni dosya depoya konur, kayıt güncellenir (`fileName`, `size`, `originalSize`), eski dosya silinir. Sonuç %10'dan fazla küçülmediyse ya da hata olursa **orijinal korunur**. Sıkıştırma sürerken orijinal izlenebilir. Sunucu kapanıp açılırsa yarım kalanlar yeniden kuyruğa alınır. 15 MB altı videolar olduğu gibi kalır. ffmpeg programı `ffmpeg-static` npm paketiyle gelir. |
-| Bulutta sıkıştırma? | Aynı kod: video buluttan `storage/islem`'e indirilir, sıkıştırılır, buluta geri yüklenir (`fetchToTemp` / `putFile`). |
-| 2 GB video sunucuyu yormaz mı? | Bulut sürücüsünde (`s3`) video **sunucudan geçmez**: 1) tarayıcı `POST /ogrenci/odevler/:aid/yukleme-izni` ile izin ister (abonelik, ödev, şarkı, tür, boyut kontrol edilir), sunucu 2 saat geçerli **imzalı PUT adresi** verir ve dosya adını session'a (`pendingUploads`) yazar; 2) tarayıcı videoyu **doğrudan buluta** yükler (ilerleme çubuğuyla); 3) `POST .../tamamla` ile sunucu dosyanın gerçekten bulutta olduğunu ve boyutunu kontrol edip kaydı oluşturur (ortak kod: `helpers/direct-upload.js`). Session kontrolü sayesinde öğrenci başkasının dosya adını "tamamla"yamaz. Diskte (`local`) multer kullanılır; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. |
-| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` MIME tipi (`fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı` (path traversal / üzerine yazma engeli). |
+| Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır ve `enqueue(id)` ile **sıraya** girer; öğrenci beklemez. Sıra bir Promise zinciridir: `queue = queue.then(() => compressOne(id))` → her video bir öncekinin bitmesini bekler, aynı anda tek video işlenir. `compressOne` ffmpeg programını çalıştırır; yeni dosya en az %10 küçükse eskisinin yerine geçer, değilse ya da hata olursa **orijinal kalır**. Sunucu kapanıp açılırsa yarım kalanlar yeniden sıraya alınır (`resumeCompression`). 15 MB altına dokunulmaz. |
+| Bulutta sıkıştırma? | Aynı kod: video buluttan `storage/islem`'e indirilir (`fetchToTemp`), sıkıştırılır, geri yüklenir (`save`). |
+| 2 GB video sunucuyu yormaz mı? | Diskte multer dosyayı belleğe almadan parça parça diske yazar; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. Bulut kullanılırsa video **sunucudan hiç geçmez** (`controllers/cloud-upload.js`): 1) `permit` kontrol eder ve 2 saat geçerli **imzalı adres** verir, 2) tarayıcı videoyu doğrudan buluta yükler, 3) `done` videonun gerçekten orada olduğunu doğrulayıp kaydeder. Bu bölüm şu an **kapalı**, isteğe bağlı bir eklentidir. |
+| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` türü (`helpers/video-storage.js → isVideo`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı`. Böylece kimse başka dosyanın üzerine yazamaz. |
 | CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
-| Hata olursa dosya? | Doğrulama hatasında (ör. geçersiz şarkı) yüklenen geçici dosya hemen silinir (`discardTemp`). |
+| Hata olursa dosya? | `helpers/homework-video.js → receiveVideo`: form hatalıysa geçici dosya silinir (`discardTemp`), doğruysa `saveVideo` + `saveHomework` çalışır. |
 | Yükleme yüzdesi? | `public/js/video-upload.js` (öğrenci ve eğitmen formlarında ortak) formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
-| Onlarca öğrenci olunca? | `STORAGE_DRIVER=s3` yapılır, R2/S3 bilgileri `.env`'e yazılır; **kod değişmez**. Disk dolma derdi kalmaz, sunucu değişse de videolar kaybolmaz. Yükleme: multer önce `storage/tmp`'ye yazar, sonra parça parça (multipart) buluta gönderir ve geçici dosyayı siler. Kurulum: `YAYINLAMA.md` bölüm 7. |
+| Onlarca öğrenci olunca? | Disk yetmezse `STORAGE_DRIVER=s3` yapılır, bilgiler `.env`'e yazılır; **kod değişmez**. Kurulum: `YAYINLAMA.md` bölüm 7. |
 
 ---
 
@@ -283,7 +340,6 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Öğrenci eğitmenin videosunu silebilir mi? | Hayır, `homework.post_delete` sorgusunda `sender: 'ogrenci'` şartı var. İzleyebilir; başka öğrenci ise 404 alır. |
 | Genel yorum nedir? | Bir videoya bağlı olmayan yazışma: `models/comment.js` (`studentId` = klasör, `authorId` = yazan). Eğitmen klasörden, öğrenci Ödevlerim sayfasının altından yazar. Öğrencinin `studentId` değeri formdan değil **session'dan** alınır, başkasının klasörüne yazamaz. |
 | XSS? | Yorum `<%= %>` ile basılır; `<b>` gibi etiketler çalışmaz, yazı olarak görünür. |
-| Eski veritabanı ne oldu? | `sequelize.sync()` var olan tabloya sütun eklemez. `helpers/migrate.js` açılışta eksik sütunları (`sender`, `username`) veri kaybetmeden ekler; güncelse hiçbir şey yapmaz. |
 
 ---
 
@@ -305,7 +361,7 @@ Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar �
 |---|---|
 | Abonelik nerede tutuluyor? | `users` tablosunda `subscriptionStart` ve `subscriptionEnd` (tarih). Admin `/admin/users/:id` sayfasından girer; "+1 ay", "+3 ay", "Bugün bitir" butonları tarihi doldurur. |
 | Aktif mi nasıl anlaşılıyor? | `helpers/subscription.js → status(user)`: `subscriptionEnd` bugün veya sonrasıysa aktif. Admin her zaman aktif sayılır. |
-| Neye etki ediyor? | Aktif değilse: ödev yükleme **sunucuda** reddedilir (`controllers/homework.js → post_upload`, 403), buton kapanır; ders materyallerinin videoları gönderilmez (`controllers/student.js`, sadece başlık + kilit). Saklama süresi aboneliğe göre hesaplanır (10.1). |
+| Neye etki ediyor? | Aktif değilse: ödev yükleme **sunucuda**, video alınmadan önce reddedilir (`middlewares/can-upload.js → checkSubscription`, 403), buton kapanır; ders materyallerinin videoları gönderilmez (`controllers/student.js`, sadece başlık + kilit). Saklama süresi aboneliğe göre hesaplanır (10.1). |
 | Öğrenci ne görüyor? | Panelde ve Ödevlerim'de abonelik kutusu (`views/partials/subscription-box.ejs`): kalan gün, bitiş, bittiyse verilerin silineceği tarih. |
 | Abonelik bitince hesap silinir mi? | Hayır. Hesap ve iletişim geçmişi kalır (yeniden abone olursa tanınır); sadece ödev videoları ve bilgileri süre dolunca silinir. |
 
@@ -329,10 +385,10 @@ Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar �
 | Şifre hash (bcrypt) | `controllers/admin/user.js → post_create` → `bcrypt.hash(password, 10)`, girişte `controllers/auth.js` → `bcrypt.compare` |
 | Session fixation | `post_login` → `req.session.regenerate()` (girişte yeni session id) |
 | httpOnly cookie | `app.js` session ayarı – JS cookie'yi okuyamaz |
-| Open redirect engeli | `safeReturnUrl()` – sadece `/` ile başlayan site içi adres |
+| Open redirect engeli | `safeReturnUrl()` – sadece `/` ile başlayan site içi adres; `//` ve ters bölü reddedilir |
 | Sunucu tarafı doğrulama | Sequelize model `validate` (örn. `models/user.js` isEmail) + controller kontrolleri |
 | Form hatasında eski değerler | `values` objesi forma geri gönderilir (`views/admin/user-create.ejs`) |
-| Global hata yönetimi | `catch (err) { next(err) }` → `middlewares/error-handler.js` → 500/403 sayfası |
+| Global hata yönetimi | Express 5 `async` hataları kendisi yakalar → `middlewares/error-handler.js` → 500/403 sayfası |
 | 404 | `app.js` en sonda |
 | Gizli bilgiler | `.env` (git'e gönderilmez), `.env.example` şablon |
 
@@ -356,7 +412,7 @@ Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar �
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Ödev ver (admin) | `GET/POST /admin/assignments(/create, /:id/edit)` | `admin/assignment.*` | `assignment`, `students` | `admin/assignment-*.ejs` |
 | Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `fromTeacher`, `comments`, `config` | `student/homework-*.ejs` |
-| Buluta doğrudan yükleme | `POST /ogrenci/odevler/:aid/yukleme-izni`, `/tamamla` (fetch, JSON cevap) | `homework.post_upload_url/done` | imzalı PUT adresi | `public/js/video-upload.js` |
+| Buluta doğrudan yükleme (kapalı) | `POST .../yukleme-izni`, `.../tamamla` (JSON cevap) | `cloud-upload.*` | imzalı yükleme adresi | `public/js/video-upload.js` |
 | Ödev videosu | `GET /ogrenci/odevler/teslim/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
@@ -364,6 +420,12 @@ Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar �
 ---
 
 ## 13. Hocanın sorabileceği sorular – kısa cevaplar
+
+**S: Her fonksiyonda neden try/catch yok?**
+C: Express 5 kullanıyoruz; `async` fonksiyonda oluşan hatayı kendisi yakalayıp hata middleware'ine gönderir. `try/catch`'i sadece form hatasında formu tekrar göstermek için yazdım.
+
+**S: `[].concat(req.body.roles || [])` ne yapıyor?**
+C: Tek kutu işaretlenince formdan metin, birden fazla işaretlenince dizi gelir. `concat` ikisini de diziye çevirir, kodun devamı hep diziyle çalışır.
 
 **S: Cookie ile session farkı ne?**
 C: Cookie tarayıcıda tutulur, kullanıcı değiştirebilir. Session sunucuda (bizde veritabanında) tutulur; tarayıcıda sadece imzalı session id'si (`connect.sid`) vardır. Rolleri session'da tuttuğumuz için kullanıcı kendine admin yetkisi veremez.
@@ -410,10 +472,10 @@ C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/c
 ---
 
 **S: Öğretmen ödev verince öğrenci nasıl görüyor?**
-C: Ödev `assignments` tablosuna yazılır. Öğrenci `/ogrenci/odevler`'e girince `helpers/assignments.js → visibleAssignments` hedef öğrenci listesi boş olan (herkese) ya da bu öğrenciyi içeren ödevleri getirir. Yükleme isteğinde aynı kontrol sunucuda tekrar yapılır (`canSubmit`); butonu gizlemek tek başına güvenlik değildir.
+C: Ödev `assignments` tablosuna yazılır. Öğrenci `/ogrenci/odevler`'e girince `helpers/assignments.js → visibleAssignments` hedef öğrenci listesi boş olan (herkese) ya da bu öğrenciyi içeren ödevleri getirir. Yükleme isteğinde aynı kontrol sunucuda tekrar yapılır (`middlewares/can-upload.js`); butonu gizlemek tek başına güvenlik değildir.
 
 **S: Büyük videoları nasıl küçülttünüz?**
-C: `helpers/video-compress.js`: yükleme bitince kaydın id'si kuyruğa eklenir, arka planda ffmpeg ile 720p H.264 MP4'e çevrilir (sırayla, aynı anda tek video). Öğrenci beklemez; bitince dosya değiştirilir, eski silinir. Küçülmezse ya da hata olursa orijinal kalır.
+C: `helpers/video-compress.js`: yükleme bitince kaydın id'si sıraya eklenir, arka planda ffmpeg ile 720p H.264 MP4'e çevrilir (sırayla, aynı anda tek video). Öğrenci beklemez; bitince dosya değiştirilir, eski silinir. Küçülmezse ya da hata olursa orijinal kalır.
 
 ## 14. Demo senaryosu (sunumda sırayla göster)
 

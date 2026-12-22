@@ -1,48 +1,54 @@
 // ADMIN: İLGİLENENLER (/admin/leads)
-// Siteyle temas etmiş herkes e-posta adresine göre TEK satırda toplanır:
-//  - iletişim formu dolduranlar (ContactMessage)
-//  - kayıt olan öğrenciler (User) ve ders talepleri (LessonRequest)
-// Böylece eğitmen "bu kişi daha önce yazmış mıydı, kayıt olmuş mu, aboneliği var mı?" sorusunu tek ekranda görür.
+// İletişim formunu dolduranlar ve öğrenciler e-posta adresine göre TEK satırda birleştirilir.
+// Böylece eğitmen "bu kişi daha önce yazmış mı, hesabı var mı, aboneliği sürüyor mu?" sorusunu tek ekranda görür.
 const { ContactMessage, User, Role, LessonRequest } = require('../../models');
 const subscription = require('../../helpers/subscription');
 
-exports.list = async (req, res, next) => {
-    try {
-        const [messages, users] = await Promise.all([
-            ContactMessage.findAll({ order: [['createdAt', 'ASC']] }),
-            User.findAll({ include: [Role, LessonRequest] })
-        ]);
-        const leads = new Map();
-        const get = email => {
-            if (!leads.has(email)) leads.set(email, { email, name: '', phone: '', messages: 0, requests: 0, first: null, last: null, user: null });
-            return leads.get(email);
+// Kişinin durumu ve rozet rengi
+function stageOf(sub) {
+    if (!sub) return { stage: 'İlgilendi', stageClass: 'bg-info text-dark' };   // hesabı yok
+    if (sub.active) return { stage: 'Aktif öğrenci', stageClass: 'bg-success' };
+    if (sub.never) return { stage: 'Kayıtlı, abone değil', stageClass: 'bg-warning text-dark' };
+    return { stage: 'Eski öğrenci', stageClass: 'bg-secondary' };
+}
+
+exports.list = async (req, res) => {
+    const people = {};   // { 'can@example.com': { name, phone, messages, dates, ... } }
+    const find = (email) => {
+        if (!people[email]) people[email] = { email, name: '', phone: '', messages: 0, requests: 0, user: null, dates: [] };
+        return people[email];
+    };
+
+    // 1) İletişim formunu dolduranlar
+    for (const m of await ContactMessage.findAll({ order: [['createdAt', 'ASC']] })) {
+        const person = find(m.email);
+        person.name = m.name;
+        person.phone = m.phone || person.phone;
+        person.messages++;
+        person.dates.push(m.createdAt);
+    }
+
+    // 2) Hesabı olanlar (e-postası yoksa kullanıcı adıyla listelenir)
+    for (const user of await User.findAll({ include: [Role, LessonRequest] })) {
+        if (subscription.isAdminUser(user)) continue;
+        const person = find(user.email || user.username);
+        person.user = user;
+        person.name = user.fullname;
+        person.phone = user.phone || person.phone;
+        person.requests = user.lessonRequests.length;
+        person.dates.push(user.createdAt, ...user.lessonRequests.map(r => r.createdAt));
+    }
+
+    // 3) Durum, ilk ve son temas tarihi; en son temas eden en üstte
+    const leads = Object.values(people).map((person) => {
+        const sub = person.user ? subscription.status(person.user) : null;
+        return {
+            ...person, sub, ...stageOf(sub),
+            first: new Date(Math.min(...person.dates)),
+            last: new Date(Math.max(...person.dates))
         };
-        const touch = (l, date) => {
-            if (!l.first || date < l.first) l.first = date;
-            if (!l.last || date > l.last) l.last = date;
-        };
+    });
+    leads.sort((a, b) => b.last - a.last);
 
-        messages.forEach(m => {
-            const l = get(m.email);
-            l.name = m.name; l.phone = m.phone || l.phone; l.messages++;
-            touch(l, m.createdAt);
-        });
-        users.filter(u => !subscription.isAdminUser(u)).forEach(u => {
-            // E-postası olmayan öğrenci kullanıcı adıyla listelenir
-            const l = get(u.email || u.username);
-            l.user = u; l.name = u.fullname; l.phone = u.phone || l.phone; l.requests = u.lessonRequests.length;
-            touch(l, u.createdAt);
-            u.lessonRequests.forEach(r => touch(l, r.createdAt));
-        });
-
-        const list = [...leads.values()].map(l => {
-            const sub = l.user ? subscription.status(l.user) : null;
-            l.stage = !l.user ? 'İlgilendi' : sub.active ? 'Aktif öğrenci' : sub.never ? 'Kayıtlı, abone değil' : 'Eski öğrenci';
-            l.stageClass = { 'İlgilendi': 'bg-info text-dark', 'Aktif öğrenci': 'bg-success', 'Kayıtlı, abone değil': 'bg-warning text-dark', 'Eski öğrenci': 'bg-secondary' }[l.stage];
-            l.sub = sub;
-            return l;
-        }).sort((a, b) => b.last - a.last);
-
-        res.render('admin/lead-list', { title: 'İlgilenenler', leads: list });
-    } catch (err) { next(err); }
+    res.render('admin/lead-list', { title: 'İlgilenenler', leads });
 };

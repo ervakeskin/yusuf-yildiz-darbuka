@@ -1,25 +1,21 @@
 // ONLINE KULLANICI SAYISI
-// Session'lar veritabanındaki "Sessions" tablosunda tutulur (connect-session-sequelize).
-// Her istekte session'a lastSeen yazıyoruz; session değiştiği için store kaydı günceller
-// ve satırın updatedAt sütunu yenilenir.
-// Online sayısı = updatedAt'i SON 5 DAKİKA içinde olan ve lastSeen bilgisi olan
-// (yani gerçek tarayıcıyla gezen) session sayısı.
+// Session'lar veritabanındaki "Sessions" tablosunda durur. Her sayfa açılışında session'a lastSeen
+// yazılır; session değiştiği için satırın updatedAt sütunu yenilenir.
+// Online = son 5 dakika içinde güncellenmiş session sayısı.
 const { Op } = require('sequelize');
-const { isBrowserPage } = require('./visitor-counter');
+const isBrowser = require('../helpers/is-browser');
 
-const ONLINE_WINDOW = 5 * 60 * 1000; // 5 dakika
+const FIVE_MINUTES = 5 * 60 * 1000;
 
-module.exports = (store) => async (req, res, next) => {
-    try {
-        if (isBrowserPage(req)) req.session.lastSeen = Date.now();
-        const since = new Date(Date.now() - ONLINE_WINDOW);
-        const count = await store.sessionModel.count({
-            where: { updatedAt: { [Op.gt]: since }, data: { [Op.like]: '%"lastSeen"%' } }
-        });
-        // Bu isteğin session'ı henüz kaydedilmemiş olabilir (ilk ziyaret); en az 1 göster
-        res.locals.onlineCount = Math.max(count, 1);
-        next();
-    } catch (err) {
-        next(err);
-    }
+module.exports = sessionStore => async (req, res, next) => {
+    if (isBrowser(req)) req.session.lastSeen = Date.now();
+
+    const count = await sessionStore.sessionModel.count({
+        where: {
+            updatedAt: { [Op.gt]: new Date(Date.now() - FIVE_MINUTES) },   // gt: daha büyük (daha yeni)
+            data: { [Op.like]: '%"lastSeen"%' }                            // botları sayma
+        }
+    });
+    res.locals.onlineCount = Math.max(count, 1);   // ilk ziyarette kendi session'ı henüz yazılmamıştır
+    next();
 };

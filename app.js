@@ -13,7 +13,6 @@ const csurf = require('csurf');
 
 const { sequelize } = require('./models');
 const populate = require('./models/dummy-data');
-const migrate = require('./helpers/migrate');
 const { startHomeworkCleanup } = require('./helpers/homework-cleanup');
 const { resumeCompression } = require('./helpers/video-compress');
 
@@ -44,7 +43,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // 3) Form verisi (application/x-www-form-urlencoded) -> req.body
 app.use(express.urlencoded({ extended: false }));
 
-// 4) Cookie okuma -> req.cookies  (Beni hatırla e-posta cookie'si için)
+// 4) Cookie okuma -> req.cookies  ("Beni hatırla" ve ilgilenen ziyaretçi için)
 app.use(cookieParser());
 
 // 5) SESSION: Kullanıcıya ait bilgiler SUNUCUDA (veritabanında "Sessions" tablosu) tutulur.
@@ -84,7 +83,7 @@ app.use((req, res, next) => {
 });
 
 // 9) ROUTE'LAR
-app.use('/auth', authRoutes);        // giriş, kayıt, çıkış
+app.use('/auth', authRoutes);        // giriş, çıkış
 app.use('/ogrenci', studentRoutes);  // isAuth + isStudent korumalı
 app.use('/admin', adminRoutes);      // isAuth + isAdmin korumalı
 app.use(userRoutes);                 // ziyaretçi sayfaları
@@ -94,16 +93,16 @@ app.use((req, res) => {
     res.status(404).render('error/404', { title: 'Sayfa Bulunamadı' });
 });
 
-// 11) Global hata yakalayıcı (next(err) ile gelen tüm hatalar)
+// 11) Global hata yakalayıcı. Express 5, async fonksiyonlarda oluşan hataları kendisi yakalayıp
+//     buraya gönderir; bu yüzden controller'larda sürekli try/catch yazmaya gerek yoktur.
 app.use(errorHandler);
 
 // Veritabanı tablolarını oluştur, boşsa örnek verileri ekle, sonra sunucuyu başlat
 (async () => {
     try {
-        await migrate();            // önceki sürümden kalan veritabanını günceller (helpers/migrate.js)
-        await sequelize.sync();
-        await sessionStore.sync();
-        await populate();
+        await sequelize.sync();     // olmayan tabloları oluşturur
+        await sessionStore.sync();  // Sessions tablosu
+        await populate();           // veritabanı boşsa örnek veriler (models/dummy-data.js)
         startHomeworkCleanup();   // süresi dolan ödev videolarını siler (helpers/homework-cleanup.js)
         resumeCompression();      // yarım kalan video sıkıştırmalarına devam (helpers/video-compress.js)
         const port = process.env.PORT || 3000;

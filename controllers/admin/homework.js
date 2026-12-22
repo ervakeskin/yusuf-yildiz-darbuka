@@ -1,50 +1,40 @@
-// ADMIN: TEK VİDEO İŞLEMLERİ  (/admin/homeworks/:id/...)
-// Videolar öğrenci klasöründe listelenir (controllers/admin/student.js); burada izleme,
-// geri bildirim ve silme işlemleri vardır.
+// ADMIN: TEK VİDEO İŞLEMLERİ  (/admin/homeworks/:id/...) -> izleme, geri bildirim, silme
+// Admin bütün videoları görebilir, bu yüzden burada userId şartı yoktur.
 const { Homework } = require('../../models');
 const storage = require('../../helpers/video-storage');
+const { deleteHomeworks } = require('../../helpers/homework-video');
 
-const videoUrl = hw => `/admin/students/${hw.userId}#video-${hw.id}`;
-
-// GET /admin/homeworks/:id -> videonun öğrenci klasöründeki yeri
-exports.detail = async (req, res, next) => {
-    try {
-        const hw = await Homework.findByPk(req.params.id);
-        if (!hw) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
-        res.redirect(videoUrl(hw));
-    } catch (err) { next(err); }
+// MIDDLEWARE: adresteki :id'ye ait videoyu bulur -> req.homework (routes/admin.js)
+exports.findHomework = async (req, res, next) => {
+    req.homework = await Homework.findByPk(req.params.id);
+    if (!req.homework) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
+    next();
 };
 
-// Admin her videoyu izleyebilir (userId filtresi yok)
-exports.video = async (req, res, next) => {
-    try {
-        const hw = await Homework.findByPk(req.params.id);
-        if (!hw) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
-        storage.serveVideo(res, hw, next);
-    } catch (err) { next(err); }
+// Videonun öğrenci klasöründeki yerine götürür
+exports.detail = (req, res) => {
+    res.redirect(`/admin/students/${req.homework.userId}#video-${req.homework.id}`);
 };
 
-// Geri bildirim kaydedilince durum "İncelendi" olur, öğrenci panelinde görünür
-exports.post_feedback = async (req, res, next) => {
-    try {
-        const hw = await Homework.findOne({ where: { id: req.params.id, sender: 'ogrenci' } });
-        if (!hw) return res.redirect('/admin/students');
-        hw.feedback = (req.body.feedback || '').trim();
-        hw.status = hw.feedback ? 'İncelendi' : 'İnceleme bekliyor';
-        hw.reviewedAt = hw.feedback ? new Date() : null;
-        await hw.save();
+exports.video = (req, res, next) => storage.serveVideo(res, req.homework, next);
+
+// Geri bildirim yazılınca durum "İncelendi" olur ve öğrenci panelinde görünür
+exports.post_feedback = async (req, res) => {
+    const hw = req.homework;
+    const feedback = (req.body.feedback || '').trim();
+    if (hw.sender === 'ogrenci') {
+        await hw.update({
+            feedback,
+            status: feedback ? 'İncelendi' : 'İnceleme bekliyor',
+            reviewedAt: feedback ? new Date() : null
+        });
         req.session.message = { text: 'Geri bildirim kaydedildi.', class: 'success' };
-        res.redirect(videoUrl(hw));
-    } catch (err) { next(err); }
+    }
+    res.redirect(`/admin/students/${hw.userId}#video-${hw.id}`);
 };
 
-exports.post_delete = async (req, res, next) => {
-    try {
-        const hw = await Homework.findByPk(req.params.id);
-        if (!hw) return res.redirect('/admin/students');
-        await storage.deleteVideo(hw.fileName);
-        await hw.destroy();
-        req.session.message = { text: 'Video silindi.', class: 'warning' };
-        res.redirect(`/admin/students/${hw.userId}`);
-    } catch (err) { next(err); }
+exports.post_delete = async (req, res) => {
+    await deleteHomeworks({ id: req.homework.id });
+    req.session.message = { text: 'Video silindi.', class: 'warning' };
+    res.redirect(`/admin/students/${req.homework.userId}`);
 };

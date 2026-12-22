@@ -1,5 +1,5 @@
 // GLOBAL HATA YÖNETİMİ
-// Controller'larda catch bloğunda next(err) çağrılınca hata buraya gelir.
+// Controller'larda oluşan hatalar buraya gelir (Express 5 async hataları kendisi yakalar).
 // Express 4 parametreli (err, req, res, next) fonksiyonu hata middleware'i olarak tanır.
 module.exports = (err, req, res, next) => {
     // csurf: formdaki _csrf token'ı yoksa veya yanlışsa bu kodla hata fırlatır

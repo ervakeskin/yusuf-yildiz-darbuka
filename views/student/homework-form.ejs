@@ -10,7 +10,7 @@
                 abonelik: <strong class="<%= sub.active ? 'text-success' : 'text-danger' %>"><%= sub.label %></strong><br>
                 Telefonundan çektiğin videoyu olduğu gibi yükleyebilirsin; büyük videolar yüklendikten sonra otomatik küçültülür.
             </p>
-            <%- include('../partials/errors') %>
+            <%- include('../partials/message') %>
             <% if (!sub.active) { %>
                 <div class="alert alert-warning">Video yüklemek için <strong>aktif abonelik</strong> gerekir. Aboneliğini yenilemek için eğitmene <a href="https://wa.me/905376887699" target="_blank" rel="noopener">WhatsApp</a>'tan yazabilirsin.</div>
             <% } else { %>

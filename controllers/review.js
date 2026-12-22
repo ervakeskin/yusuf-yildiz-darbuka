@@ -1,45 +1,46 @@
 // REFERANS YORUMLARI (herkese açık taraf)
 const { Review } = require('../models');
+const formErrors = require('../helpers/form-errors');
 
-const WAIT_MS = 10 * 60 * 1000; // aynı tarayıcıdan 10 dakikada bir yorum
+const TEN_MINUTES = 10 * 60 * 1000;
 
-// GET /yorumlar -> SADECE yayındaki yorumlar
-exports.list = async (req, res, next) => {
-    try {
-        const reviews = await Review.findAll({ where: { status: 'Yayında' }, order: [['createdAt', 'DESC']] });
-        res.render('reviews', { title: 'Öğrenci Yorumları', reviews });
-    } catch (err) { next(err); }
+// GET /yorumlar -> SADECE yöneticinin yayına aldığı yorumlar
+exports.list = async (req, res) => {
+    const reviews = await Review.findAll({ where: { status: 'Yayında' }, order: [['createdAt', 'DESC']] });
+    res.render('reviews', { title: 'Öğrenci Yorumları', reviews });
 };
 
-// GET /yorum-yaz -> öğrencilere gönderilen link. Giriş gerekmez; giriş yapmışsa adı dolu gelir.
+// GET /yorum-yaz -> öğrencilere gönderilen link. Giriş gerekmez; giriş yapmış öğrencinin adı dolu gelir.
 exports.get_create = (req, res) => {
-    const sent = !!req.session.reviewSent;   // az önce gönderdiyse form yerine teşekkür gösterilir
+    const sent = req.session.reviewSent;   // az önce gönderdiyse form yerine teşekkür gösterilir
     delete req.session.reviewSent;
-    const name = req.session.isAuth && !res.locals.isAdmin ? req.session.fullname : '';
+    const name = res.locals.isAdmin ? '' : req.session.fullname;
     res.render('review-form', { title: 'Yorum Yaz', sent, values: { name }, errors: [] });
 };
 
 // POST /yorum-yaz
-exports.post_create = async (req, res, next) => {
+exports.post_create = async (req, res) => {
     const { name, rating, text, website } = req.body;
-    const fail = (status, errors) => res.status(status).render('review-form', {
-        title: 'Yorum Yaz', sent: false, values: { name, rating, text }, errors
-    });
-    try {
-        // Bal küpü: "website" alanı insanlara görünmez, sadece spam botları doldurur.
-        // Bot anlamasın diye teşekkür gösterilir ama hiçbir şey kaydedilmez.
-        if (!website) {
-            if (req.session.reviewAt && Date.now() - req.session.reviewAt < WAIT_MS) {
-                return fail(429, ['Az önce bir yorum gönderdin. Yenisi için birkaç dakika bekle.']);
-            }
-            // status formdan ALINMAZ: kimse kendi yorumunu yayına alamaz
-            await Review.create({ name, rating: rating ? Number(rating) : null, text });
-            req.session.reviewAt = Date.now();
-        }
+    const showErrors = (status, errors) =>
+        res.status(status).render('review-form', { title: 'Yorum Yaz', sent: false, values: req.body, errors });
+
+    // "website" kutusu sayfada görünmez, onu sadece spam botları doldurur.
+    // Bot anlamasın diye teşekkür gösterilir ama yorum kaydedilmez.
+    if (website) {
         req.session.reviewSent = true;
-        res.redirect('/yorum-yaz');
-    } catch (err) {
-        if (err.name === 'SequelizeValidationError') return fail(422, err.errors.map(e => e.message));
-        next(err);
+        return res.redirect('/yorum-yaz');
     }
+    // Aynı kişi art arda yorum gönderemesin
+    if (Date.now() - (req.session.reviewAt || 0) < TEN_MINUTES) {
+        return showErrors(429, ['Az önce bir yorum gönderdin. Yenisi için birkaç dakika bekle.']);
+    }
+    try {
+        // Sadece bu üç alan alınır. status alınmaz -> kimse kendi yorumunu yayına alamaz.
+        await Review.create({ name, rating: rating || null, text });
+    } catch (err) {
+        return showErrors(422, formErrors(err));
+    }
+    req.session.reviewAt = Date.now();
+    req.session.reviewSent = true;
+    res.redirect('/yorum-yaz');
 };

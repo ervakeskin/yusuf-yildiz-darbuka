@@ -1,36 +1,41 @@
-// ORTAK EJS DEĞİŞKENLERİ (res.locals)
-// res.locals'a yazılan her değer, res.render ile çizilen TÜM .ejs sayfalarında
-// doğrudan kullanılabilir. Böylece her controller'da tekrar tekrar göndermeyiz.
-// Örn: nav.ejs içinde <% if (isAuth) { %> ile giriş yapan kişiye farklı menü gösterilir.
-// "/admin/sliders/3" -> "/admin/sliders", "/egitmen" -> "/", "/" -> null (geri butonu yok)
+// ORTAK EJS DEĞİŞKENLERİ
+// res.locals'a yazılan her değer BÜTÜN .ejs sayfalarında kullanılabilir; her controller'da tekrar
+// göndermeye gerek kalmaz. Örn: nav.ejs içinde <% if (isAuth) { %> ile menü değişir.
+const visitor = require('../helpers/returning-visitor');
+
+// "Geri" butonunun adresi: "/admin/sliders/3" -> "/admin/sliders",  "/egitmen" -> "/"
 function parentPath(path) {
-    if (path === '/') return null;
-    const parts = path.replace(/\/+$/, '').split('/').filter(Boolean);
-    parts.pop();
+    if (path === '/') return null;                        // ana sayfada geri butonu yok
+    const parts = path.split('/').filter(Boolean);        // ['admin', 'sliders', '3']
+    parts.pop();                                          // son parçayı at
     const parent = '/' + parts.join('/');
-    return parent === '/auth' ? '/' : parent;   // /auth sayfası yok, ana sayfaya dön
+    return parent === '/auth' ? '/' : parent;             // /auth diye bir sayfa yok
 }
 
 module.exports = (req, res, next) => {
+    // Giriş yapan kişi (controllers/auth.js session'a yazar)
     res.locals.isAuth = !!req.session.isAuth;
     res.locals.fullname = req.session.fullname || '';
     res.locals.roles = req.session.roles || [];
     res.locals.isAdmin = res.locals.roles.includes('admin');
-    res.locals.currentPath = req.path;      // menüde aktif sayfayı işaretlemek için
-    res.locals.backUrl = parentPath(req.path); // "Geri" butonunun gideceği üst sayfa
-    res.locals.csrfToken = '';              // csurf sonrası gerçek değerle doldurulur (app.js)
-    res.locals.visitors = { today: 0, total: 0 }; // sayaç middleware'i doldurur
-    res.locals.onlineCount = 1;
 
-    // GİRİŞ SAYFASI (views/auth/login.ejs)
-    res.locals.rememberEmail = req.cookies.rememberEmail || '';      // "Beni hatırla" cookie'si
+    // Sayfa bilgisi
+    res.locals.currentPath = req.path;                    // menüde aktif sayfayı işaretlemek için
+    res.locals.backUrl = parentPath(req.path);
+
+    // Cookie'lerden gelenler
+    res.locals.rememberEmail = req.cookies.rememberEmail || '';   // "Beni hatırla"
+    res.locals.returning = visitor.read(req);                      // daha önce iletişim formu dolduran
+
+    // Tek seferlik mesajlar: gösterilir ve session'dan silinir
+    res.locals.message = req.session.message || null;
     res.locals.loginError = req.session.loginError || null;
-    // Daha önce iletişim formu dolduran ziyaretçi (helpers/returning-visitor.js)
-    res.locals.returning = require('../helpers/returning-visitor').read(req);          // ör. "Bu sayfa için giriş yapmalısınız"
+    delete req.session.message;
     delete req.session.loginError;
 
-    // Tek seferlik bilgi mesajı ("flash"): göster ve session'dan sil
-    res.locals.message = req.session.message || null;
-    delete req.session.message;
+    // Sonraki middleware'ler gerçek değerleri yazar; hata sayfası önce açılırsa boş kalmasın
+    res.locals.csrfToken = '';
+    res.locals.visitors = { today: 0, total: 0 };
+    res.locals.onlineCount = 1;
     next();
 };

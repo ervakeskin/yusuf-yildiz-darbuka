@@ -16,4 +16,11 @@ const Comment = sequelize.define('comment', {
     }
 });
 
+// Bir öğrencinin klasöründeki yorumlar, eskiden yeniye, yazanın adıyla
+Comment.ofStudent = studentId => Comment.findAll({
+    where: { studentId },
+    include: { association: 'author', attributes: ['id', 'fullname'] },   // ilişki: models/index.js
+    order: [['createdAt', 'ASC'], ['id', 'ASC']]
+});
+
 module.exports = Comment;

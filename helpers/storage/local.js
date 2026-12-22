@@ -1,58 +1,39 @@
-// YEREL DİSK DEPOLAMA (STORAGE_DRIVER=local, varsayılan)
-// Videolar sunucunun diskinde storage/odevler klasöründe durur. Tek sunuculu, az öğrencili
-// kurulum ve yerel geliştirme için yeterlidir.
+// YEREL DİSK DEPOLAMA (varsayılan): videolar sunucuda storage/odevler klasöründe durur
 const path = require('path');
 const fs = require('fs/promises');
 
 const dir = path.join(__dirname, '..', '..', 'storage', 'odevler');
 require('fs').mkdirSync(dir, { recursive: true });
 
-const full = name => path.join(dir, path.basename(name));
+const fullPath = name => path.join(dir, path.basename(name));
 
 module.exports = {
-    name: 'local',
-    directUpload: false,      // tarayıcı dosyayı bizim sunucuya gönderir (multer)
+    directUpload: false,   // video önce bizim sunucuya gelir (multer)
 
-    // multer'ın geçici klasöre yazdığı dosyayı kalıcı klasöre taşır
-    async save(tmpPath, name) {
-        try {
-            await fs.rename(tmpPath, full(name));
-        } catch (err) {
-            if (err.code !== 'EXDEV') throw err;     // farklı diskler arası taşıma
-            await fs.copyFile(tmpPath, full(name));
-            await fs.unlink(tmpPath);
-        }
-    },
+    // Geçici klasördeki dosyayı kalıcı klasöre taşır (ikisi de storage/ içinde, aynı diskte)
+    save: (tmpPath, name) => fs.rename(tmpPath, fullPath(name)),
 
-    // res.sendFile Range isteklerini destekler -> video ileri sarılabilir
-    serve(res, name, mimeType, next) {
-        res.sendFile(full(name), {
-            headers: { 'Content-Type': mimeType || 'video/mp4', 'Cache-Control': 'private, no-store' }
-        }, err => {
-            if (err && !res.headersSent) {
-                if (err.code === 'ENOENT') return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
-                next(err);
-            }
+    // res.sendFile videoyu parça parça gönderebilir (HTTP Range) -> video ileri sarılabilir
+    serve(res, name, mimeType) {
+        const headers = { 'Content-Type': mimeType, 'Cache-Control': 'private, no-store' };
+        res.sendFile(fullPath(name), { headers }, err => {
+            if (err && !res.headersSent) res.status(404).render('error/404', { title: 'Video Bulunamadı' });
         });
     },
 
-    // Sıkıştırma için: dosyanın diskteki yolu (indirmeye gerek yok)
-    async fetchToTemp(name) {
-        return { path: full(name), temporary: false };
-    },
+    // force: dosya zaten yoksa hata verme
+    remove: name => fs.rm(fullPath(name), { force: true }),
 
-    async stat(name) {
-        const st = await fs.stat(full(name)).catch(() => null);
-        return st ? { size: st.size } : null;
-    },
+    // Sıkıştırma için dosyanın yolu (disk zaten bizde, indirmeye gerek yok)
+    fetchToTemp: async name => ({ path: fullPath(name), temporary: false }),
 
-    async remove(name) {
-        await fs.unlink(full(name)).catch(err => { if (err.code !== 'ENOENT') throw err; });
-    },
-
-    // Depodaki tüm dosyalar (sahipsiz dosya temizliği için)
+    // Klasördeki tüm videolar (sahipsiz dosya temizliği için)
     async list() {
-        const names = (await fs.readdir(dir)).filter(n => n !== '.gitkeep');
-        return Promise.all(names.map(async name => ({ name, modified: (await fs.stat(full(name))).mtime })));
+        const files = [];
+        for (const name of await fs.readdir(dir)) {
+            if (name === '.gitkeep') continue;
+            files.push({ name, modified: (await fs.stat(fullPath(name))).mtime });
+        }
+        return files;
     }
 };

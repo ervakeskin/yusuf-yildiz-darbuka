@@ -20,6 +20,8 @@ const lead = require('../controllers/admin/lead');
 const assignment = require('../controllers/admin/assignment');
 const student = require('../controllers/admin/student');
 const review = require('../controllers/admin/review');
+const cloud = require('../controllers/cloud-upload');
+const { uploadVideo } = require('../helpers/video-storage');
 
 router.use(isAuth, isAdmin);
 
@@ -81,12 +83,13 @@ router.post('/reviews/:id/delete', review.post_delete);
 
 // Öğrenci klasörleri: gönderilen/gelen videolar, geri bildirim ve genel yorumlar tek panelde
 router.get('/students', student.list);
-router.get('/students/:id', student.panel);
-router.post('/students/:id/video', student.post_video);                         // disk: multer
-router.post('/students/:id/video/yukleme-izni', student.post_video_permit);     // bulut: imzalı adres al
-router.post('/students/:id/video/tamamla', student.post_video_done);            // bulut: yükleme bitti
-router.post('/students/:id/comments', student.post_comment);
+router.get('/students/:id', student.findStudent, student.panel);
+router.post('/students/:id/video', student.findStudent, uploadVideo, student.post_video);
+router.post('/students/:id/comments', student.findStudent, student.post_comment);
 router.post('/students/:id/comments/:cid/delete', student.post_comment_delete);
+// Sadece bulut deposu kullanılırsa (STORAGE_DRIVER=s3)
+router.post('/students/:id/video/yukleme-izni', student.findStudent, cloud.teacher_permit);
+router.post('/students/:id/video/tamamla', student.findStudent, cloud.teacher_done);
 
 // Ödev verme (şarkı listesi, hedef öğrenciler) ve teslimler
 router.get('/assignments', assignment.list);
@@ -99,9 +102,9 @@ router.post('/assignments/:id/delete', assignment.post_delete);
 
 // Teslim edilen videolar
 router.get('/homeworks', (req, res) => res.redirect('/admin/students'));   // eski adres
-router.get('/homeworks/:id', homework.detail);
-router.get('/homeworks/:id/video', homework.video);
-router.post('/homeworks/:id/feedback', homework.post_feedback);
-router.post('/homeworks/:id/delete', homework.post_delete);
+router.get('/homeworks/:id', homework.findHomework, homework.detail);
+router.get('/homeworks/:id/video', homework.findHomework, homework.video);
+router.post('/homeworks/:id/feedback', homework.findHomework, homework.post_feedback);
+router.post('/homeworks/:id/delete', homework.findHomework, homework.post_delete);
 
 module.exports = router;

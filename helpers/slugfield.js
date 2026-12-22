@@ -1,33 +1,20 @@
-// SLUGIFY: Başlıktan SEO uyumlu URL üretir.
-// "Çiftetelli Ritmi Nasıl Çalınır?"  ->  "ciftetelli-ritmi-nasil-calinir"
-// Arama motorları /duyurular/5 yerine /duyurular/ciftetelli-ritmi-nasil-calinir
-// gibi anlamlı linkleri daha iyi anlar ve kullanıcı da linkten içeriği tahmin eder.
+// SLUGIFY: başlıktan anlamlı adres üretir (SEO)
+// "Çiftetelli Ritmi Nasıl Çalınır?" -> "ciftetelli-ritmi-nasil-calinir"
 const slugify = require('slugify');
 const { Op } = require('sequelize');
 
-const options = {
-    lower: true,       // küçük harf
-    strict: true,      // harf/rakam dışındaki karakterleri sil (?, !, . vb.)
-    locale: 'tr',      // Türkçe karakter dönüşümü: ç->c, ğ->g, ı->i, ö->o, ş->s, ü->u
-    trim: true
-};
+async function uniqueSlug(Model, text, id) {
+    // lower: küçük harf, strict: noktalama işaretlerini sil, locale: Türkçe harfleri çevir (ç->c, ş->s)
+    const base = slugify(text || '', { lower: true, strict: true, locale: 'tr' }) || 'icerik';
 
-function slugField(text) {
-    return slugify(String(text || ''), options);
-}
-
-// Aynı slug başka bir kayıtta varsa sonuna -2, -3 ... ekler (url alanı unique olduğu için)
-async function uniqueSlug(Model, text, excludeId) {
-    const base = slugField(text) || 'icerik';
+    // Aynı adres başka kayıtta varsa sonuna -2, -3 ... eklenir (url sütunu benzersizdir)
     let slug = base;
-    let i = 2;
-    while (true) {
-        const where = { url: slug };
-        if (excludeId) where.id = { [Op.ne]: excludeId };
-        const exists = await Model.findOne({ where });
-        if (!exists) return slug;
-        slug = `${base}-${i++}`;
+    let number = 2;
+    while (await Model.findOne({ where: { url: slug, id: { [Op.ne]: id || 0 } } })) {   // ne: kendisi hariç
+        slug = `${base}-${number}`;
+        number++;
     }
+    return slug;
 }
 
-module.exports = { slugField, uniqueSlug };
+module.exports = { uniqueSlug };

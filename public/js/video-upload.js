@@ -59,7 +59,7 @@ document.querySelectorAll('form[data-video-upload]').forEach(form => {
     }
     // Uygulama JSON gövde okumaz; form gibi (URLSearchParams) gönderilir, _csrf gövdededir
     async function post(url, data) {
-        const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ ...data, _csrf: form.dataset.csrf }) });
+        const r = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams({ ...data, _csrf: form.dataset.csrf }) });
         return parse(r.status, await r.text());
     }
 

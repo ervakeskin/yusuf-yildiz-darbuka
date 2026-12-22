@@ -1,45 +1,37 @@
 // İLETİŞİM SAYFASI ve FORMU
-const { ContactMessage, User } = require('../models');
+const { ContactMessage } = require('../models');
 const site = require('../helpers/site-info');
 const visitor = require('../helpers/returning-visitor');
+const formErrors = require('../helpers/form-errors');
 
-// Daha önce yazan ziyaretçinin bilgileri form alanlarına dolu gelir
+// Daha önce yazan ziyaretçinin bilgileri cookie'den gelir, form dolu açılır
 exports.get_contact = (req, res) => {
-    const r = res.locals.returning || {};
-    res.render('contact', { title: 'İletişim', site, values: { name: r.name, email: r.email, phone: r.phone, rememberMe: true }, errors: [] });
+    res.render('contact', { title: 'İletişim', site, values: { ...res.locals.returning, rememberMe: true }, errors: [] });
 };
 
-// Form POST edildiğinde: csurf token'ı zaten app.js'de doğrulandı.
-// Sequelize model doğrulaması (models/contact-message.js) hatalıysa form eski değerlerle geri döner.
-exports.post_contact = async (req, res, next) => {
+// CSRF token'ı app.js'de zaten doğrulandı. Alan kontrolleri models/contact-message.js içinde.
+exports.post_contact = async (req, res) => {
     const { name, email, phone, message, rememberMe } = req.body;
+    let saved;
     try {
-        const msg = await ContactMessage.create({ name, email, phone, message });
-
-        // "Bilgilerimi hatırla" işaretliyse bu tarayıcıda hatırla, değilse unut
-        if (rememberMe) visitor.remember(res, { name, email: msg.email, phone });
-        else visitor.forget(res);
-
-        // Daha önce yazmış mı / kayıtlı öğrenci mi? -> kişiye özel teşekkür mesajı
-        const previous = await ContactMessage.count({ where: { email: msg.email } }) - 1;
-        const user = await User.findOne({ where: { email: msg.email } });
-        const text = user
-            ? `Mesajın iletildi, ${user.fullname}. Kayıtlı öğrencimiz olarak seni tanıdık; en kısa sürede dönüş yapılacak.`
-            : previous > 0
-                ? `Tekrar yazdığın için teşekkürler, ${name}! Önceki mesajlarınla birlikte değerlendirip dönüş yapacağız.`
-                : 'Mesajınız iletildi, en kısa sürede dönüş yapılacaktır.';
-        req.session.message = { text, class: 'success' };
-        res.redirect('/iletisim');
+        saved = await ContactMessage.create({ name, email, phone, message });
     } catch (err) {
-        if (err.name === 'SequelizeValidationError') {
-            return res.status(422).render('contact', {
-                title: 'İletişim', site,
-                values: { name, email, phone, message, rememberMe },
-                errors: err.errors.map(e => e.message)
-            });
-        }
-        next(err);
+        // Form, yazılanlar kaybolmadan hata mesajlarıyla tekrar gösterilir
+        return res.status(422).render('contact', { title: 'İletişim', site, values: req.body, errors: formErrors(err) });
     }
+
+    if (rememberMe) visitor.remember(res, { name, email: saved.email, phone });
+    else visitor.forget(res);
+
+    // Özel teşekkür. Yazılan e-posta veritabanında ARANMAZ: başkasının e-postasını yazan kişi onun
+    // öğrenci olduğunu ya da adını öğrenemesin. Daha önce yazdığını bu tarayıcının cookie'sinden,
+    // öğrenci olduğunu giriş yaptığı session'dan anlarız.
+    let text = 'Mesajınız iletildi, en kısa sürede dönüş yapılacaktır.';
+    if (res.locals.returning) text = `Tekrar yazdığın için teşekkürler, ${name}! Önceki mesajlarınla birlikte değerlendirip dönüş yapacağız.`;
+    if (req.session.isAuth) text = `Mesajın iletildi, ${req.session.fullname}. En kısa sürede dönüş yapılacak.`;
+
+    req.session.message = { text, class: 'success' };
+    res.redirect('/iletisim');
 };
 
 // POST /iletisim/unut -> hatırlanan bilgileri bu tarayıcıdan sil

@@ -2,8 +2,10 @@
 // url (slug) alanı boş bırakılırsa models/announcement.js'deki hook başlıktan üretir.
 const { Announcement } = require('../../models');
 const { deleteImage } = require('../../helpers/image-upload');
+const formErrors = require('../../helpers/form-errors');
 
-const form = (body) => ({
+// Formdan alınacak alanlar
+const form = body => ({
     title: body.title,
     url: body.url,
     summary: body.summary,
@@ -11,70 +13,61 @@ const form = (body) => ({
     isHome: body.isHome === 'on'
 });
 
-exports.list = async (req, res, next) => {
-    try {
-        const announcements = await Announcement.findAll({ order: [['createdAt', 'DESC']] });
-        res.render('admin/announcement-list', { title: 'Duyuru Yönetimi', announcements });
-    } catch (err) { next(err); }
+exports.list = async (req, res) => {
+    const announcements = await Announcement.findAll({ order: [['createdAt', 'DESC']] });
+    res.render('admin/announcement-list', { title: 'Duyuru Yönetimi', announcements });
 };
 
 exports.get_create = (req, res) => {
     res.render('admin/announcement-form', { title: 'Duyuru Ekle', announcement: { isHome: true }, errors: [] });
 };
 
-exports.post_create = async (req, res, next) => {
+exports.post_create = async (req, res) => {
+    const announcement = form(req.body);
+    if (req.file) announcement.image = '/uploads/' + req.file.filename;
+    try {
+        await Announcement.create(announcement);
+    } catch (err) {
+        deleteImage(announcement.image);   // kayıt olmadıysa resim de kalmasın
+        delete announcement.image;
+        return res.status(422).render('admin/announcement-form', { title: 'Duyuru Ekle', announcement, errors: formErrors(err) });
+    }
+    req.session.message = { text: 'Duyuru eklendi.', class: 'success' };
+    res.redirect('/admin/announcements');
+};
+
+exports.get_edit = async (req, res) => {
+    const announcement = await Announcement.findByPk(req.params.id);
+    if (!announcement) return res.redirect('/admin/announcements');
+    res.render('admin/announcement-form', { title: 'Duyuru Düzenle', announcement, errors: [] });
+};
+
+exports.post_edit = async (req, res) => {
+    const announcement = await Announcement.findByPk(req.params.id);
+    if (!announcement) return res.redirect('/admin/announcements');
+
     const data = form(req.body);
+    const oldImage = announcement.image;
+    if (req.body.removeImage === 'on') data.image = null;          // "resmi kaldır" işaretliyse
+    if (req.file) data.image = '/uploads/' + req.file.filename;    // yeni resim seçildiyse
     try {
-        if (req.file) data.image = '/uploads/' + req.file.filename;
-        await Announcement.create(data);
-        req.session.message = { text: 'Duyuru eklendi.', class: 'success' };
-        res.redirect('/admin/announcements');
+        await announcement.update(data);
     } catch (err) {
-        if (req.file) deleteImage('/uploads/' + req.file.filename);
-        if (err.name === 'SequelizeValidationError') {
-            return res.status(422).render('admin/announcement-form', { title: 'Duyuru Ekle', announcement: data, errors: err.errors.map(e => e.message) });
-        }
-        next(err);
+        return res.status(422).render('admin/announcement-form', {
+            title: 'Duyuru Düzenle', announcement: { ...form(req.body), id: req.params.id }, errors: formErrors(err)
+        });
     }
+    if (announcement.image !== oldImage) deleteImage(oldImage);
+    req.session.message = { text: 'Duyuru güncellendi.', class: 'success' };
+    res.redirect('/admin/announcements');
 };
 
-exports.get_edit = async (req, res, next) => {
-    try {
-        const announcement = await Announcement.findByPk(req.params.id);
-        if (!announcement) return res.redirect('/admin/announcements');
-        res.render('admin/announcement-form', { title: 'Duyuru Düzenle', announcement, errors: [] });
-    } catch (err) { next(err); }
-};
-
-exports.post_edit = async (req, res, next) => {
-    try {
-        const announcement = await Announcement.findByPk(req.params.id);
-        if (!announcement) return res.redirect('/admin/announcements');
-        const oldImage = announcement.image;
-        announcement.set(form(req.body));
-        if (req.file) announcement.image = '/uploads/' + req.file.filename;
-        if (req.body.removeImage === 'on' && !req.file) announcement.image = null;
-        await announcement.save();
-        if (announcement.image !== oldImage) deleteImage(oldImage);
-        req.session.message = { text: 'Duyuru güncellendi.', class: 'success' };
-        res.redirect('/admin/announcements');
-    } catch (err) {
-        if (err.name === 'SequelizeValidationError') {
-            const announcement = { ...form(req.body), id: req.params.id };
-            return res.status(422).render('admin/announcement-form', { title: 'Duyuru Düzenle', announcement, errors: err.errors.map(e => e.message) });
-        }
-        next(err);
+exports.post_delete = async (req, res) => {
+    const announcement = await Announcement.findByPk(req.params.id);
+    if (announcement) {
+        await announcement.destroy();
+        deleteImage(announcement.image);
     }
-};
-
-exports.post_delete = async (req, res, next) => {
-    try {
-        const announcement = await Announcement.findByPk(req.params.id);
-        if (announcement) {
-            await announcement.destroy();
-            deleteImage(announcement.image);
-        }
-        req.session.message = { text: 'Duyuru silindi.', class: 'warning' };
-        res.redirect('/admin/announcements');
-    } catch (err) { next(err); }
+    req.session.message = { text: 'Duyuru silindi.', class: 'warning' };
+    res.redirect('/admin/announcements');
 };

@@ -1,7 +1,7 @@
 // SITE MAP
-// 1) /sitemap.xml  -> Arama motorları (Google) için XML formatında tüm sayfa linkleri.
-//    Statik sayfalar + veritabanındaki her duyuru ve albümün SLUG'lı linki dinamik eklenir.
-// 2) /site-haritasi -> İnsanlar için aynı yapının HTML hali.
+// 1) /sitemap.xml   -> arama motorları (Google) için XML
+// 2) /site-haritasi -> insanlar için HTML sayfası
+// İkisinde de sabit sayfalar + veritabanındaki her duyuru ve albümün SLUG'lı linki vardır.
 const { Announcement, GalleryAlbum } = require('../models');
 
 const staticPages = [
@@ -14,42 +14,28 @@ const staticPages = [
     { loc: '/iletisim', title: 'İletişim' }
 ];
 
-async function collect() {
-    const announcements = await Announcement.findAll({ order: [['createdAt', 'DESC']] });
-    const albums = await GalleryAlbum.findAll({ order: [['createdAt', 'ASC']] });
-    return { announcements, albums };
-}
+const getAnnouncements = () => Announcement.findAll({ order: [['createdAt', 'DESC']] });
+const getAlbums = () => GalleryAlbum.findAll({ order: [['createdAt', 'ASC']] });
 
-function escapeXml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+exports.xml = async (req, res) => {
+    const base = `${req.protocol}://${req.get('host')}`;   // ör. https://site.com
+    const day = date => date.toISOString().slice(0, 10);   // 2026-12-23
 
-exports.xml = async (req, res, next) => {
-    try {
-        const base = `${req.protocol}://${req.get('host')}`;
-        const { announcements, albums } = await collect();
-        const urls = [
-            ...staticPages.map(p => ({ loc: p.loc })),
-            ...announcements.map(a => ({ loc: '/duyurular/' + a.url, lastmod: a.updatedAt })),
-            ...albums.map(a => ({ loc: '/galeri/' + a.url, lastmod: a.updatedAt }))
-        ];
-        const body = urls.map(u =>
-            `  <url><loc>${escapeXml(base + u.loc)}</loc>` +
-            (u.lastmod ? `<lastmod>${new Date(u.lastmod).toISOString().slice(0, 10)}</lastmod>` : '') +
-            `</url>`
-        ).join('\n');
-        res.type('application/xml');
-        res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`);
-    } catch (err) {
-        next(err);
+    const urls = staticPages.map(p => `  <url><loc>${base}${p.loc}</loc></url>`);
+    for (const a of await getAnnouncements()) {
+        urls.push(`  <url><loc>${base}/duyurular/${a.url}</loc><lastmod>${day(a.updatedAt)}</lastmod></url>`);
     }
+    for (const a of await getAlbums()) {
+        urls.push(`  <url><loc>${base}/galeri/${a.url}</loc><lastmod>${day(a.updatedAt)}</lastmod></url>`);
+    }
+
+    res.type('application/xml');
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`);
 };
 
-exports.html = async (req, res, next) => {
-    try {
-        const { announcements, albums } = await collect();
-        res.render('sitemap', { title: 'Site Haritası', staticPages, announcements, albums });
-    } catch (err) {
-        next(err);
-    }
+exports.html = async (req, res) => {
+    res.render('sitemap', {
+        title: 'Site Haritası', staticPages,
+        announcements: await getAnnouncements(), albums: await getAlbums()
+    });
 };
