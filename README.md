@@ -17,6 +17,21 @@ npm start                # http://localhost:3000
 - Veritabanını sıfırlamak için: `npm run reset-db`
 - Geliştirirken otomatik yeniden başlatma: `npm run dev`
 
+## Aradığını nasıl bulursun?
+
+Adres çubuğuna bak, sonra bu sırayı izle: **route → controller → model / view**
+
+| Adres | Route dosyası | Controller klasörü | Sayfalar |
+|---|---|---|---|
+| `/`, `/duyurular`, `/galeri`, `/iletisim`... | `routes/user.js` | `controllers/` | `views/` |
+| `/auth/...` | `routes/auth.js` | `controllers/auth.js` | `views/auth/` |
+| `/ogrenci/...` | `routes/student.js` | `controllers/student.js`, `homework.js` | `views/student/` |
+| `/admin/...` | `routes/admin.js` | `controllers/admin/` | `views/admin/` |
+
+Her sayfada görünen menü, alt bilgi ve mesajlar `views/partials/` içindedir. Controller'dan önce çalışan kontroller `middlewares/`, ortak yardımcı fonksiyonlar `helpers/` klasöründedir.
+
+Controller'lardaki isimler çoğunlukla aynı düzendedir: `list` listeler, `get_create` boş formu açar, `post_create` kaydeder, `get_edit` dolu formu açar, `post_edit` günceller, `post_delete` siler.
+
 ## Değerlendirme kriterleri
 
 | Kriter | Nerede |
@@ -29,11 +44,14 @@ npm start                # http://localhost:3000
 | Admin panel & yetkilendirme | `routes/admin.js`, `middlewares/is-auth.js`, `is-admin.js`, `controllers/auth.js` |
 | CSRF | `app.js` (csurf), `views/partials/csrf.ejs` |
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
-| Ödev sistemi (ek) | Eğitmen ödev verir (`controllers/admin/assignment.js`, sınırsız şarkı, hedef öğrenci), öğrenci her şarkıya video yükler (`controllers/homework.js`), `helpers/video-storage.js` (disk veya S3/R2, buluta doğrudan yükleme), `helpers/video-compress.js` (ffmpeg ile otomatik 720p sıkıştırma), `helpers/homework-cleanup.js` |
+| Ödev sistemi (ek) | Eğitmen ödev verir: `controllers/admin/assignment.js`. Öğrenci video yükler: `controllers/homework.js`. Yetki: `middlewares/can-upload.js` |
+| Ödev videoları (ek) | Yükleme, izletme, silme: `helpers/video.js`. Yüklemeden önce tarayıcıda küçültme: `public/js/video-shrink.js`. Sunucuda küçültme: `helpers/video-compress.js`. Süresi dolanı silme: `helpers/video-cleanup.js` |
 | Öğrenci klasörleri ve genel yorum (ek) | `controllers/admin/student.js`, `models/comment.js` – öğrenci başına tek panel |
 | Öğrenci yorumları / referans (ek) | `models/review.js`, `controllers/review.js` (`/yorum-yaz`, `/yorumlar`), `controllers/admin/review.js` – yönetici onaylamadan yayınlanmaz |
 | Öğrenci hesabı açma (ek) | `controllers/admin/user.js → post_create` – kullanıcı adı ve şifreyi eğitmen verir |
 | Abonelik (ek) | `helpers/subscription.js`, admin kullanıcı düzenleme – saklama süresi aboneliğe bağlı |
+| Ders talebi (ek) | Öğrenci gönderir: `controllers/student.js → post_request`. Eğitmen onaylar: `controllers/admin/request.js` |
+| Slider | Panelden ekleme: `controllers/admin/slider.js`. Ana sayfaya gönderme: `controllers/home.js → index`. Gösterme: `views/partials/slider.ejs` |
 | İlgilenenler (ek) | `helpers/returning-visitor.js`, `controllers/admin/lead.js` |
 | Beni hatırla | `controllers/auth.js → post_login`, giriş sayfası `views/auth/login.ejs` |
 

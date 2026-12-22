@@ -3,9 +3,11 @@ const { LessonMaterial } = require('../../models');
 const formErrors = require('../../helpers/form-errors');
 
 // Formdan alınacak alanlar
-const form = body => ({
-    title: body.title, description: body.description, level: body.level, youtubeUrl: body.youtubeUrl || null
-});
+function readForm(body) {
+    return {
+        title: body.title, description: body.description, level: body.level, youtubeUrl: body.youtubeUrl || null
+    };
+}
 
 exports.list = async (req, res) => {
     const materials = await LessonMaterial.findAll({ order: [['createdAt', 'ASC']] });
@@ -17,7 +19,7 @@ exports.get_create = (req, res) => {
 };
 
 exports.post_create = async (req, res) => {
-    const material = form(req.body);
+    const material = readForm(req.body);
     try {
         await LessonMaterial.create(material);
     } catch (err) {
@@ -34,7 +36,7 @@ exports.get_edit = async (req, res) => {
 };
 
 exports.post_edit = async (req, res) => {
-    const data = form(req.body);
+    const data = readForm(req.body);
     try {
         await LessonMaterial.update(data, { where: { id: req.params.id } });
     } catch (err) {

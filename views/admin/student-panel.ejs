@@ -50,7 +50,7 @@
         <details class="card card-dark p-3 mb-3" <%= sent.length ? '' : 'open' %>>
             <summary class="fw-semibold">Yeni video gönder</summary>
             <form action="/admin/students/<%= student.id %>/video?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="mt-3"
-                  data-video-upload data-max-mb="<%= config.maxMb %>" data-direct="<%= config.directUpload ? '1' : '' %>" data-base="/admin/students/<%= student.id %>/video" data-csrf="<%= csrfToken %>">
+                  id="videoForm" data-max-mb="<%= config.maxMb %>">
                 <div class="mb-3">
                     <label class="form-label" for="title">Başlık</label>
                     <input class="form-control" id="title" name="title" minlength="2" maxlength="120" placeholder="ör. Düm-tek tekniği örneği" required>
@@ -76,6 +76,7 @@
         <% }) %>
     </div>
 </div>
+<script src="/js/video-shrink.js"></script>
 <script src="/js/video-upload.js"></script>
 <%- include('../partials/admin-bottom') %>
 </body>

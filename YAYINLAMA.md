@@ -94,43 +94,13 @@ Natro, Turhost, Güzel Hosting gibi firmaların **"Node.js destekli"** paketleri
 - **Nameserver değiştirmek:** Domainin TÜM DNS yönetimini hosting firmasına devredersin. cPanel hosting'de en kolayı budur.
 - **A / CNAME kaydı eklemek:** Nameserver registrar'da kalır, sadece "bu isim şu adrese gitsin" kaydı eklersin. Render/VPS'te kullanılır.
 
-## 7. Ödev videoları için depolama (onlarca öğrenci)
+## 7. Ödev videoları
 
-Depolama yeri `.env`'deki **STORAGE_DRIVER** ile seçilir; kod değişmez (`helpers/video-storage.js`).
+Videolar sunucunun diskinde `storage/odevler` klasöründe durur (`helpers/video.js`). Bu klasör herkese açık değildir.
 
-| | `local` (sunucu diski) | `s3` (bulut: Cloudflare R2 / Amazon S3 / Backblaze B2) |
-|---|---|---|
-| Ne zaman? | Yerelde geliştirme, birkaç öğrenci | **Yayında, onlarca/yüzlerce öğrenci** |
-| Kapasite | Hosting diskinin kotası kadar | Pratikte sınırsız, kullandığın kadar ödersin |
-| Sunucu değişince | Videolar taşınmalı | Hiçbir şey kaybolmaz |
-| İzleme trafiği | Bizim sunucudan | Doğrudan buluttan (sunucu yorulmaz) |
-| Güvenlik | Klasör public değil, controller kontrol eder | Bucket gizli; controller 10 dk geçerli imzalı adres verir |
+**Kabaca ihtiyaç:** Videolar otomatik 720p'ye küçültüldüğü için (`helpers/video-compress.js`) 5 dakikalık bir video ≈ 30-60 MB kalır. 50 öğrenci × 10 video × 50 MB ≈ 25 GB. Saklama aboneliğe bağlı olduğu için (bitince 30 gün sonra silinir) klasör sürekli büyümez.
 
-**Kabaca ihtiyaç:** Videolar otomatik 720p'ye küçültüldüğü için (helpers/video-compress.js) 5 dakikalık bir video ≈ 30-60 MB kalır. 50 öğrenci × 10 video × 50 MB ≈ 25 GB. Saklama aboneliğe bağlı olduğu için (bitince 30 gün sonra silinir) depo sürekli büyümez.
-Cloudflare R2'de ilk 10 GB ücretsiz, sonrası GB başına aylık birkaç sent; R2'de **indirme (izleme) trafiği ücretsiz** olduğu için video için en uygunu budur.
-
-### Cloudflare R2 kurulumu
-1. dash.cloudflare.com → **R2** → *Create bucket* → ad: `darbuka-odevler` (Public access **kapalı** kalsın).
-2. R2 → **Manage API tokens** → *Create API token* → izin: *Object Read & Write*, sadece bu bucket. Verilen **Access Key ID**, **Secret Access Key** ve **endpoint** adresini not al.
-3. Hosting'deki ortam değişkenlerine (veya `.env`):
-   ```
-   STORAGE_DRIVER=s3
-   S3_ENDPOINT=https://<hesap-id>.r2.cloudflarestorage.com
-   S3_REGION=auto
-   S3_BUCKET=darbuka-odevler
-   S3_ACCESS_KEY_ID=...
-   S3_SECRET_ACCESS_KEY=...
-   ```
-4. Uygulamayı yeniden başlat. Admin → Ödevler sayfasında "Depo: Bulut (S3/R2)" yazar.
-   (Amazon S3 için `S3_ENDPOINT` boş bırakılır, `S3_REGION=eu-central-1` gibi bölge yazılır.)
-
-### Bulutta doğrudan yükleme için CORS (zorunlu)
-`s3` sürücüsünde tarayıcı videoyu **doğrudan buluta** yükler (2 GB'lık video sunucudan geçmez). Bunun için bucket'ın sitenizden gelen PUT isteğine izin vermesi gerekir.
-R2 → bucket → **Settings → CORS Policy**:
-```json
-[{ "AllowedOrigins": ["https://www.siteniz.com"], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["Content-Type"], "MaxAgeSeconds": 3600 }]
-```
-(Amazon S3'te aynı ayar bucket → Permissions → CORS.) Bu ayar yapılmazsa yükleme ekranında "Bağlantı hatası" görülür.
+> ⚠️ Videoların kaybolmaması için hosting'de **kalıcı disk** gerekir. Render'ın ücretsiz planında disk kalıcı değildir.
 
 ### Otomatik sıkıştırma (ffmpeg)
 - `ffmpeg-static` paketi `npm install` sırasında işletim sistemine uygun ffmpeg'i indirir; ayrı kurulum gerekmez.
@@ -143,10 +113,9 @@ R2 → bucket → **Settings → CORS Policy**:
 | Konu | Ne yapılır |
 |---|---|
 | Saklama süreleri | `ODEV_MAX_GUN` (abonelik sürerken bir video en fazla kaç gün), `ABONELIK_BITINCE_SAKLAMA_GUN` (abonelik bitince kaç gün sonra silinir), `ODEV_MAX_MB` (tek video, varsayılan 2048). Öğrenci başına video sayısı sınırı yok. |
-| Yükleme boyutu | Disk sürücüsünde Nginx kullanılıyorsa `client_max_body_size 2100M;` ve `proxy_request_buffering off;` eklenmeli (varsayılan 1 MB). Bulut sürücüsünde video sunucudan geçmediği için gerekmez. |
-| Geçici disk | Video önce `storage/tmp`'ye gelir, buluta gönderilince silinir; sunucuda aynı anda yüklenen videolar kadar boş yer yeterli. |
-| Node sürümü | AWS SDK 2027'den itibaren **Node 22+** istiyor; hosting'de Node 22 seçin. |
-| Yedek | Veritabanı yedeklenmeli. R2/S3 kendi içinde yedekli tutar. |
+| Yükleme boyutu | Nginx kullanılıyorsa `client_max_body_size 2100M;` ve `proxy_request_buffering off;` eklenmeli (varsayılan 1 MB). |
+| Node sürümü | Node 20 veya üzeri. |
+| Yedek | Veritabanı (`data/database.sqlite`) ve `storage/odevler` klasörü yedeklenmeli. |
 
 ## 8. Kontrol
 

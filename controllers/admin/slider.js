@@ -5,14 +5,16 @@ const { deleteImage } = require('../../helpers/image-upload');
 const formErrors = require('../../helpers/form-errors');
 
 // Formdan alınacak alanlar
-const form = body => ({
-    title: body.title,
-    subtitle: body.subtitle,
-    buttonText: body.buttonText,
-    link: body.link,
-    order: parseInt(body.order) || 0,
-    isActive: body.isActive === 'on'   // checkbox işaretliyse "on" gelir
-});
+function readForm(body) {
+    return {
+        title: body.title,
+        subtitle: body.subtitle,
+        buttonText: body.buttonText,
+        link: body.link,
+        order: parseInt(body.order) || 0,
+        isActive: body.isActive === 'on'   // checkbox işaretliyse "on" gelir
+    };
+}
 
 exports.list = async (req, res) => {
     const sliders = await Slider.findAll({ order: [['order', 'ASC']] });
@@ -24,7 +26,7 @@ exports.get_create = (req, res) => {
 };
 
 exports.post_create = async (req, res) => {
-    const slider = form(req.body);
+    const slider = readForm(req.body);
     const showErrors = errors => res.status(422).render('admin/slider-form', { title: 'Slider Ekle', slider, errors });
     if (!req.file) return showErrors(['Resim seçmelisiniz.']);
 
@@ -50,14 +52,14 @@ exports.post_edit = async (req, res) => {
     const slider = await Slider.findByPk(req.params.id);
     if (!slider) return res.redirect('/admin/sliders');
 
-    const data = form(req.body);
+    const data = readForm(req.body);
     const oldImage = slider.image;
     if (req.file) data.image = '/uploads/' + req.file.filename;   // yeni resim seçildiyse
     try {
         await slider.update(data);
     } catch (err) {
         return res.status(422).render('admin/slider-form', {
-            title: 'Slider Düzenle', slider: { ...form(req.body), id: req.params.id }, errors: formErrors(err)
+            title: 'Slider Düzenle', slider: { ...readForm(req.body), id: req.params.id }, errors: formErrors(err)
         });
     }
     if (req.file) deleteImage(oldImage);

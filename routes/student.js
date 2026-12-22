@@ -6,9 +6,8 @@ const isAuth = require('../middlewares/is-auth');
 const isStudent = require('../middlewares/is-student');
 const student = require('../controllers/student');
 const homework = require('../controllers/homework');
-const cloud = require('../controllers/cloud-upload');
 const { checkAssignment, checkSubscription } = require('../middlewares/can-upload');
-const { uploadVideo } = require('../helpers/video-storage');
+const { uploadVideo } = require('../helpers/video');
 
 router.use(isAuth, isStudent);
 
@@ -26,9 +25,6 @@ router.post('/odevler/yorum', homework.post_comment);   // genel yorum
 // ödev bana açık mı -> aboneliğim aktif mi -> videoyu al (multer) -> kaydet
 router.get('/odevler/:aid/yukle', checkAssignment, homework.get_upload);
 router.post('/odevler/:aid/yukle', checkAssignment, checkSubscription, uploadVideo, homework.post_upload);
-// Sadece bulut deposu kullanılırsa (STORAGE_DRIVER=s3)
-router.post('/odevler/:aid/yukleme-izni', checkAssignment, checkSubscription, cloud.student_permit);
-router.post('/odevler/:aid/tamamla', checkAssignment, cloud.student_done);
 
 // Teslim edilen video (sahiplik kontrolüyle) ve silme
 router.get('/odevler/teslim/:id/video', homework.video);

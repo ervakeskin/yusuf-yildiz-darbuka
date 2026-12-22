@@ -15,13 +15,13 @@ const gallery = require('../controllers/admin/gallery');
 const material = require('../controllers/admin/material');
 const user = require('../controllers/admin/user');
 const message = require('../controllers/admin/message');
+const request = require('../controllers/admin/request');
 const homework = require('../controllers/admin/homework');
 const lead = require('../controllers/admin/lead');
 const assignment = require('../controllers/admin/assignment');
 const student = require('../controllers/admin/student');
 const review = require('../controllers/admin/review');
-const cloud = require('../controllers/cloud-upload');
-const { uploadVideo } = require('../helpers/video-storage');
+const { uploadVideo } = require('../helpers/video');
 
 router.use(isAuth, isAdmin);
 
@@ -68,13 +68,17 @@ router.post('/users/:id', user.post_edit);
 router.post('/users/:id/delete', user.post_delete);
 router.get('/roles', user.roles);
 
-// İletişim mesajları ve ders talepleri
+// İlgilenenler (iletişim formunu dolduranlar ve öğrenciler tek listede)
 router.get('/leads', lead.list);
-router.get('/messages', message.messages);
-router.get('/messages/:id', message.message_detail);
-router.post('/messages/:id/delete', message.message_delete);
-router.get('/requests', message.requests);
-router.post('/requests/:id/status', message.request_status);
+
+// İletişim mesajları
+router.get('/messages', message.list);
+router.get('/messages/:id', message.detail);
+router.post('/messages/:id/delete', message.post_delete);
+
+// Ders talepleri
+router.get('/requests', request.list);
+router.post('/requests/:id/status', request.post_status);
 
 // Öğrenci yorumları (referans): yayınla / gizle / sil
 router.get('/reviews', review.list);
@@ -87,9 +91,6 @@ router.get('/students/:id', student.findStudent, student.panel);
 router.post('/students/:id/video', student.findStudent, uploadVideo, student.post_video);
 router.post('/students/:id/comments', student.findStudent, student.post_comment);
 router.post('/students/:id/comments/:cid/delete', student.post_comment_delete);
-// Sadece bulut deposu kullanılırsa (STORAGE_DRIVER=s3)
-router.post('/students/:id/video/yukleme-izni', student.findStudent, cloud.teacher_permit);
-router.post('/students/:id/video/tamamla', student.findStudent, cloud.teacher_done);
 
 // Ödev verme (şarkı listesi, hedef öğrenciler) ve teslimler
 router.get('/assignments', assignment.list);

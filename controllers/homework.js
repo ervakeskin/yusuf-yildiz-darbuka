@@ -4,11 +4,11 @@
 // Güvenlik: öğrencinin kimliği formdan değil SESSION'dan alınır (req.session.userId),
 //           bu yüzden herkes sadece kendi videolarını görür ve siler.
 const { Homework, User, Role, Comment } = require('../models');
-const storage = require('../helpers/video-storage');
 const subscription = require('../helpers/subscription');
 const formErrors = require('../helpers/form-errors');
 const { visibleAssignments, songsOf } = require('../helpers/assignments');
-const { pageConfig, videoInfo, receiveVideo, deleteHomeworks } = require('../helpers/homework-video');
+const { config, videoInfo, saveHomework, uploadOk, uploadFail, sendVideo, deleteHomeworks } = require('../helpers/video');
+const compressVideos = require('../helpers/video-compress');
 
 // GET /ogrenci/odevler -> ödevlerim, her şarkıya yüklediğim videolar, eğitmenin videoları, yorumlar
 exports.list = async (req, res) => {
@@ -32,7 +32,7 @@ exports.list = async (req, res) => {
         title: 'Ödevlerim', userId: user.id, assignments,
         fromTeacher: videos.filter(v => v.sender === 'egitmen'),
         comments: await Comment.ofStudent(user.id),
-        sub: subscription.status(user), config: pageConfig
+        sub: subscription.status(user), config
     });
 };
 
@@ -41,30 +41,29 @@ exports.get_upload = async (req, res) => {
     const user = await User.findByPk(req.session.userId, { include: Role });
     res.render('student/homework-form', {
         title: 'Ödev Videosu Yükle', assignment: req.assignment, songs: req.songs,
-        values: { song: req.query.sarki }, sub: subscription.status(user), config: pageConfig
+        values: { song: req.query.sarki }, sub: subscription.status(user), config
     });
-};
-
-// Yükleme formundaki bilgileri okur
-exports.readForm = (req) => {
-    const { song, note } = req.body || {};
-    return {
-        error: req.songs.includes(song) ? null : 'Lütfen listeden bir şarkı seçin.',
-        info: {
-            userId: req.session.userId, assignmentId: req.assignment.id,
-            title: `${req.assignment.title} – ${song}`.slice(0, 120), song, note
-        },
-        message: `"${song}" videon yüklendi. Arka planda otomatik küçültülecek.`
-    };
 };
 
 // POST /ogrenci/odevler/:aid/yukle  (video multer ile geldi -> req.file)
 exports.post_upload = async (req, res) => {
-    await receiveVideo(req, res, {
-        ...exports.readForm(req),
-        backUrl: `/ogrenci/odevler/${req.assignment.id}/yukle`,
-        doneUrl: '/ogrenci/odevler'
-    });
+    const { song, note } = req.body || {};
+
+    // 1) Form doğru mu?
+    let error = req.uploadError;
+    if (!error && !req.songs.includes(song)) error = 'Lütfen listeden bir şarkı seçin.';
+    if (!error && !req.file) error = 'Lütfen bir video dosyası seçin.';
+    if (error) return uploadFail(req, res, `/ogrenci/odevler/${req.assignment.id}/yukle`, error);
+
+    // 2) Kaydı oluştur
+    const title = `${req.assignment.title} – ${song}`.slice(0, 120);
+    await saveHomework({ userId: req.session.userId, assignmentId: req.assignment.id, title, song, note }, req.file);
+
+    // 3) Arka planda küçült (await YOK: öğrenci beklemez)
+    compressVideos();
+
+    req.session.message = { text: `"${song}" videon yüklendi. Arka planda otomatik küçültülecek.`, class: 'success' };
+    uploadOk(req, res, '/ogrenci/odevler');
 };
 
 // POST /ogrenci/odevler/yorum -> eğitmene genel yorum
@@ -80,10 +79,10 @@ exports.post_comment = async (req, res) => {
 };
 
 // GET /ogrenci/odevler/teslim/:id/video -> videoyu oynatır (sadece kendi klasöründeki)
-exports.video = async (req, res, next) => {
+exports.video = async (req, res) => {
     const hw = await Homework.findOne({ where: { id: req.params.id, userId: req.session.userId } });
     if (!hw) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
-    storage.serveVideo(res, hw, next);
+    sendVideo(res, hw);
 };
 
 // POST /ogrenci/odevler/teslim/:id/delete -> sadece KENDİ gönderdiği videoyu silebilir

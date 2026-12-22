@@ -4,7 +4,7 @@
 const { User, Role } = require('../models');
 const subscription = require('../helpers/subscription');
 const { visibleAssignments, songsOf } = require('../helpers/assignments');
-const { uploadReply } = require('../helpers/homework-video');
+const { uploadFail } = require('../helpers/video');
 
 // 1) Ödev bu öğrenciye verilmiş ve hâlâ açık mı?
 exports.checkAssignment = async (req, res, next) => {
@@ -24,7 +24,7 @@ exports.checkAssignment = async (req, res, next) => {
 exports.checkSubscription = async (req, res, next) => {
     const user = await User.findByPk(req.session.userId, { include: Role });
     if (!subscription.status(user).active) {
-        return uploadReply(req, res, '/ogrenci/odevler', 'Aboneliğin aktif olmadığı için video yükleyemezsin.', 403);
+        return uploadFail(req, res, '/ogrenci/odevler', 'Aboneliğin aktif olmadığı için video yükleyemezsin.', 403);
     }
     next();
 };

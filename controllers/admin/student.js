@@ -5,7 +5,8 @@
 const { User, Role, Homework, Comment } = require('../../models');
 const subscription = require('../../helpers/subscription');
 const formErrors = require('../../helpers/form-errors');
-const { pageConfig, videoInfo, receiveVideo } = require('../../helpers/homework-video');
+const { config, videoInfo, saveHomework, uploadOk, uploadFail } = require('../../helpers/video');
+const compressVideos = require('../../helpers/video-compress');
 
 const panelUrl = req => `/admin/students/${req.params.id}`;
 
@@ -25,32 +26,38 @@ exports.list = async (req, res) => {
 
     const folders = [];
     let totalBytes = 0;
-    for (const u of users) {
-        const videos = u.homework;
-        videos.forEach(v => { totalBytes += Number(v.size); });
+    for (const user of users) {
+        const videos = user.homework;
+        for (const v of videos) totalBytes += Number(v.size);
 
-        const isStudent = u.roles.some(r => r.rolename === 'ogrenci');
-        if (!isStudent && videos.length === 0) continue;
+        const isStudent = user.roles.some(r => r.rolename === 'ogrenci');
+        if (!isStudent && videos.length === 0) continue;   // videosu olmayan yönetici listede görünmez
 
         const received = videos.filter(v => v.sender === 'ogrenci');
-        const lastComment = u.comments.at(-1);
-        const dates = [...videos, ...u.comments].map(x => x.createdAt.getTime());
+        const waiting = received.filter(v => v.status !== 'İncelendi');
+        const lastComment = user.comments[user.comments.length - 1];
+        const newComment = !!lastComment && lastComment.authorId === user.id;   // son yorumu öğrenci yazmış
+
+        // Son hareket: en yeni videonun ya da yorumun zamanı (hiç yoksa 0)
+        let last = 0;
+        for (const item of [...videos, ...user.comments]) last = Math.max(last, item.createdAt.getTime());
+
         folders.push({
-            id: u.id, fullname: u.fullname, login: u.username || u.email, sub: subscription.status(u),
-            received: received.length,
-            sent: videos.length - received.length,
-            waiting: received.filter(v => v.status !== 'İncelendi').length,
-            newComment: !!lastComment && lastComment.authorId === u.id,   // son yorumu öğrenci yazmış
-            last: Math.max(0, ...dates)                                    // son hareket zamanı
+            id: user.id, fullname: user.fullname, login: user.username || user.email,
+            sub: subscription.status(user),
+            received: received.length, sent: videos.length - received.length,
+            waiting: waiting.length, newComment, last,
+            needsCare: waiting.length > 0 || newComment
         });
     }
 
-    // İlgilenilmesi gereken öğrenciler üstte, sonra en son hareket edenler
-    const needsCare = f => (f.waiting > 0 || f.newComment ? 1 : 0);
-    folders.sort((a, b) => needsCare(b) - needsCare(a) || b.last - a.last);
+    // En son hareket edenler üstte; ilgilenilmesi gereken öğrenciler en başta
+    folders.sort((a, b) => b.last - a.last);
+    const urgent = folders.filter(f => f.needsCare);
+    const others = folders.filter(f => !f.needsCare);
 
     res.render('admin/student-list', {
-        title: 'Öğrenciler', folders, totalMb: (totalBytes / 1024 / 1024).toFixed(1), config: pageConfig
+        title: 'Öğrenciler', folders: [...urgent, ...others], totalMb: (totalBytes / 1024 / 1024).toFixed(1), config
     });
 };
 
@@ -64,24 +71,26 @@ exports.panel = async (req, res) => {
         received: videos.filter(v => v.sender === 'ogrenci'),
         sent: videos.filter(v => v.sender === 'egitmen'),
         comments: await Comment.ofStudent(student.id),
-        sub: subscription.status(student), config: pageConfig
+        sub: subscription.status(student), config
     });
 };
 
-// "Öğrenciye video gönder" formundaki bilgileri okur
-exports.readForm = (req) => {
-    const { title = '', note = '' } = req.body || {};
-    const length = title.trim().length;
-    return {
-        error: length < 2 || length > 120 ? 'Başlık 2-120 karakter olmalıdır.' : null,
-        info: { userId: req.student.id, sender: 'egitmen', title: title.trim(), note: note.trim() },
-        message: 'Video öğrenciye gönderildi. Arka planda otomatik küçültülecek.'
-    };
-};
-
-// POST /admin/students/:id/video  (video multer ile geldi -> req.file)
+// POST /admin/students/:id/video -> öğrenciye video gönder (video multer ile geldi -> req.file)
 exports.post_video = async (req, res) => {
-    await receiveVideo(req, res, { ...exports.readForm(req), backUrl: panelUrl(req), doneUrl: panelUrl(req) });
+    const body = req.body || {};
+    const title = (body.title || '').trim();
+    const note = (body.note || '').trim();
+
+    let error = req.uploadError;
+    if (!error && (title.length < 2 || title.length > 120)) error = 'Başlık 2-120 karakter olmalıdır.';
+    if (!error && !req.file) error = 'Lütfen bir video dosyası seçin.';
+    if (error) return uploadFail(req, res, panelUrl(req), error);
+
+    await saveHomework({ userId: req.student.id, sender: 'egitmen', title, note }, req.file);
+    compressVideos();   // arka planda küçült (await yok, eğitmen beklemez)
+
+    req.session.message = { text: 'Video öğrenciye gönderildi. Arka planda otomatik küçültülecek.', class: 'success' };
+    uploadOk(req, res, panelUrl(req));
 };
 
 // POST /admin/students/:id/comments -> öğrenciye genel yorum

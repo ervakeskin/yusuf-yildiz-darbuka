@@ -3,18 +3,23 @@
 // Hiç öğrenci seçilmezse ödev TÜM öğrencilere görünür.
 const { Assignment, Homework, User, Role } = require('../../models');
 const formErrors = require('../../helpers/form-errors');
-const { videoInfo, deleteHomeworks } = require('../../helpers/homework-video');
+const { videoInfo, deleteHomeworks } = require('../../helpers/video');
 
 // Formdan gelen ödev bilgileri
-const form = body => ({
-    title: (body.title || '').trim(),
-    description: (body.description || '').trim(),
-    songs: (body.songs || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('\n'),   // boş satırları at
-    dueDate: body.dueDate || null,
-    isOpen: body.isOpen === 'on'
-});
+function readForm(body) {
+    return {
+        title: (body.title || '').trim(),
+        description: (body.description || '').trim(),
+        songs: (body.songs || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('\n'),   // boş satırları at
+        dueDate: body.dueDate || null,
+        isOpen: body.isOpen === 'on'
+    };
+}
+
 // Seçilen öğrencilerin id'leri. Tek kutu seçilince metin, çok seçilince dizi gelir; concat ikisini de diziye çevirir
-const selectedStudents = body => [].concat(body.students || []).map(Number).filter(Boolean);
+function selectedStudents(body) {
+    return [].concat(body.students || []).map(Number).filter(Boolean);
+}
 
 // Ekleme ve düzenleme aynı formu kullanır
 async function renderForm(res, assignment, studentIds, errors = []) {
@@ -37,7 +42,7 @@ exports.list = async (req, res) => {
 exports.get_create = (req, res) => renderForm(res, { isOpen: true }, []);
 
 exports.post_create = async (req, res) => {
-    const data = form(req.body);
+    const data = readForm(req.body);
     const studentIds = selectedStudents(req.body);
     let assignment;
     try {
@@ -58,7 +63,7 @@ exports.get_edit = async (req, res) => {
 };
 
 exports.post_edit = async (req, res) => {
-    const data = form(req.body);
+    const data = readForm(req.body);
     const studentIds = selectedStudents(req.body);
     const assignment = await Assignment.findByPk(req.params.id);
     if (!assignment) return res.redirect('/admin/assignments');

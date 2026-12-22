@@ -13,8 +13,8 @@ const csurf = require('csurf');
 
 const { sequelize } = require('./models');
 const populate = require('./models/dummy-data');
-const { startHomeworkCleanup } = require('./helpers/homework-cleanup');
-const { resumeCompression } = require('./helpers/video-compress');
+const { startCleanup } = require('./helpers/video-cleanup');
+const compressVideos = require('./helpers/video-compress');
 
 const locals = require('./middlewares/locals');
 const visitorCounter = require('./middlewares/visitor-counter');
@@ -103,8 +103,8 @@ app.use(errorHandler);
         await sequelize.sync();     // olmayan tabloları oluşturur
         await sessionStore.sync();  // Sessions tablosu
         await populate();           // veritabanı boşsa örnek veriler (models/dummy-data.js)
-        startHomeworkCleanup();   // süresi dolan ödev videolarını siler (helpers/homework-cleanup.js)
-        resumeCompression();      // yarım kalan video sıkıştırmalarına devam (helpers/video-compress.js)
+        startCleanup();             // süresi dolan ödev videolarını siler (helpers/video-cleanup.js)
+        compressVideos();           // yarım kalan video sıkıştırmalarına devam (helpers/video-compress.js)
         const port = process.env.PORT || 3000;
         const server = app.listen(port, () => console.log(`Sunucu çalışıyor: http://localhost:${port}`));
         // Büyük video yüklemeleri uzun sürebilir: Node'un varsayılan 5 dakikalık istek sınırı 2 saate çıkarıldı

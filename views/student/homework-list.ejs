@@ -12,7 +12,7 @@
             <%- include('../partials/message') %>
             <%- include('../partials/subscription-box', { sub, config }) %>
             <p class="small text-muted-2 mb-4">
-                Video sayısı sınırı yok · tek video en fazla <%= config.maxMb >= 1024 ? (config.maxMb / 1024).toFixed(0) + ' GB' : config.maxMb + ' MB' %> · büyük videolar yüklendikten sonra otomatik küçültülür.
+                Video sayısı sınırı yok · tek video en fazla <%= config.maxMb >= 1024 ? (config.maxMb / 1024).toFixed(0) + ' GB' : config.maxMb + ' MB' %> · büyük videolar otomatik küçültülür.
                 Abonelik sürerken her video <strong><%= config.maxDays %> gün</strong> saklanır; abonelik biterse videoların ve ödev bilgilerin <strong><%= config.graceDays %> gün</strong> sonra otomatik silinir.
             </p>
 

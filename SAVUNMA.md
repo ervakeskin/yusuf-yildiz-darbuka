@@ -308,24 +308,25 @@ views/partials/slider.ejs  →  <% sliders.forEach((s, i) => { %> ... <img src="
 | Soru | Cevap / dosya |
 |---|---|
 | Ödev–teslim ilişkisi? | `Assignment.hasMany(Homework)` (bir ödevin çok teslimi), `Homework.belongsTo(User)` (teslim bir öğrencinin), `Assignment.belongsToMany(User, { through: 'assignmentStudents' })` (hedef öğrenciler). Ödev silinince teslimleri ve videoları da silinir. |
-| Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Yükleme adreslerinin önünde `middlewares/can-upload.js → checkAssignment` çalışır: ödev bu öğrenciye verilmiş **ve açık** değilse 404. Şarkı da ödevin listesinde olmalı (`homework.readForm`, yoksa 422). |
+| Öğrenci başkasına verilen ödeve URL yazarak yükleyebilir mi? | Hayır. Yükleme adreslerinin önünde `middlewares/can-upload.js → checkAssignment` çalışır: ödev bu öğrenciye verilmiş **ve açık** değilse 404. Şarkı da ödevin listesinde olmalı (`homework.post_upload`, yoksa 422). |
 | Şarkı sayısı neden sınırsız? | Şarkılar ayrı tablo yerine `songs` metin alanında satır satır tutulur (`songList()` metodu diziye çevirir). Eğitmen istediği kadar satır yazar. |
 
 | Soru | Cevap / dosya |
 |---|---|
-| Video nerede saklanıyor? | Sunucunun diskinde `storage/odevler/` klasöründe (`helpers/storage/local.js`). Veritabanında sadece dosya adı, boyut, tarih tutulur. Controller'lar `helpers/video-storage.js` fonksiyonlarını çağırır (`saveVideo`, `serveVideo`, `deleteVideo`). İstenirse `.env`'de `STORAGE_DRIVER=s3` yazılarak bulut deposuna (Cloudflare R2 / Amazon S3) geçilir: `helpers/storage/s3.js`. |
+| Video nerede saklanıyor? | Sunucunun diskinde `storage/odevler/` klasöründe. Veritabanında sadece dosya adı, boyut, tarih tutulur. Yükleme, izletme ve silme fonksiyonlarının hepsi `helpers/video.js` içindedir (`uploadVideo`, `saveHomework`, `sendVideo`, `deleteVideo`). |
 | Neden `public/uploads` değil? | `public` altındaki her dosya adresi bilen herkese açıktır. `storage` klasörü **statik sunulmaz**; video sadece `GET /ogrenci/odevler/teslim/:id/video` route'undan, **sahiplik kontrolüyle** (`where: { id, userId: req.session.userId }`) gelir. Başka öğrencinin id'sini yazan 404 alır, giriş yapmayan login'e gider. Admin `/admin/homeworks/:id/video` ile hepsini izler. |
-| Video nasıl oynatılıyor? | Önce controller yetkiyi kontrol eder. Disk: `res.sendFile` HTTP **Range** isteğini destekler (206) → video tamamı inmeden oynar, ileri sarılabilir. Bulut: bucket herkese kapalıdır; controller **10 dakika geçerli imzalı (presigned) adres** üretip tarayıcıyı oraya yönlendirir (302). Video trafiği bizim sunucudan değil buluttan akar. |
-| Ne kadar saklanıyor? | **Aboneliğe bağlı** (`helpers/subscription.js`). Silinme tarihi = min(yükleme + `ODEV_MAX_GUN` (90), abonelik bitişi + `ABONELIK_BITINCE_SAKLAMA_GUN` (30)). Abonelik sürdükçe videolar durur, bitince 30 gün sonra video + ödev bilgileri (başlık, not, geri bildirim) silinir. `helpers/homework-cleanup.js` sunucu açılınca ve **6 saatte bir** bu kuralı uygular; kaydı olmayan sahipsiz videoları ve yarım kalan geçici yüklemeleri de temizler. |
+| Video nasıl oynatılıyor? | Önce controller yetkiyi kontrol eder, sonra `helpers/video.js → sendVideo` dosyayı `res.sendFile` ile gönderir. `sendFile` HTTP **Range** isteğini destekler (206) → video tamamı inmeden oynar, ileri sarılabilir. |
+| Ne kadar saklanıyor? | **Aboneliğe bağlı** (`helpers/subscription.js`). Silinme tarihi = min(yükleme + `ODEV_MAX_GUN` (90), abonelik bitişi + `ABONELIK_BITINCE_SAKLAMA_GUN` (30)). Abonelik sürdükçe videolar durur, bitince 30 gün sonra video + ödev bilgileri (başlık, not, geri bildirim) silinir. `helpers/video-cleanup.js` sunucu açılınca ve **6 saatte bir** bu kuralı uygular; kaydı olmayan dosyaları (ör. yarım kalan yükleme) da temizler. |
 | Videolar çok büyük, ne yapıldı? | 1) Tek video **2 GB**'a kadar (`ODEV_MAX_MB=2048`). 2) **Otomatik sıkıştırma** (`helpers/video-compress.js`): yüklenen video arka planda **ffmpeg** ile 720p H.264 MP4'e çevrilir (en uzun kenar 1280, CRF 28, `faststart`). Testte 25 saniyelik 1080p video **36.7 MB → 1.9 MB** oldu. 3) Saklama süresi dolunca silme. Admin listesinde toplam MB ve orijinal boyut görünür. |
-| Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır ve `enqueue(id)` ile **sıraya** girer; öğrenci beklemez. Sıra bir Promise zinciridir: `queue = queue.then(() => compressOne(id))` → her video bir öncekinin bitmesini bekler, aynı anda tek video işlenir. `compressOne` ffmpeg programını çalıştırır; yeni dosya en az %10 küçükse eskisinin yerine geçer, değilse ya da hata olursa **orijinal kalır**. Sunucu kapanıp açılırsa yarım kalanlar yeniden sıraya alınır (`resumeCompression`). 15 MB altına dokunulmaz. |
-| Bulutta sıkıştırma? | Aynı kod: video buluttan `storage/islem`'e indirilir (`fetchToTemp`), sıkıştırılır, geri yüklenir (`save`). |
-| 2 GB video sunucuyu yormaz mı? | Diskte multer dosyayı belleğe almadan parça parça diske yazar; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. Bulut kullanılırsa video **sunucudan hiç geçmez** (`controllers/cloud-upload.js`): 1) `permit` kontrol eder ve 2 saat geçerli **imzalı adres** verir, 2) tarayıcı videoyu doğrudan buluta yükler, 3) `done` videonun gerçekten orada olduğunu doğrulayıp kaydeder. Bu bölüm şu an **kapalı**, isteğe bağlı bir eklentidir. |
-| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` türü (`helpers/video-storage.js → isVideo`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı`. Böylece kimse başka dosyanın üzerine yazamaz. |
+| Sıkıştırma nasıl çalışıyor? | Kayıt `videoStatus='İşleniyor'` ile açılır, controller `compressVideos()` fonksiyonunu `await` yazmadan çağırır; öğrenci beklemez. Fonksiyon bir `while` döngüsüdür: veritabanından "İşleniyor" durumundaki ilk videoyu alır, küçültür, "Hazır" yapar, sıradakine geçer. `working` değişkeni aynı anda ikinci bir döngü başlamasını engeller. Yeni dosya en az %10 küçükse eskisinin yerine geçer, değilse ya da hata olursa **orijinal kalır**. Sıra veritabanında durduğu için sunucu kapanıp açılınca yarım kalanlar devam eder. 15 MB altına dokunulmaz. |
+| 2 GB video sunucuyu yormaz mı? | multer dosyayı belleğe almadan parça parça diske yazar; Node'un 5 dakikalık istek sınırı `app.js`'te 2 saate çıkarıldı. |
+| Hangi dosyalar kabul? | `.mp4 .webm .mov .m4v .3gp .mkv` uzantısı **ve** `video/*` türü (`helpers/video.js → fileFilter`). Dosya adı öğrenciden alınmaz: `userId-zaman-rastgele.uzantı`. Böylece kimse başka dosyanın üzerine yazamaz. |
 | CSRF? | Form `multipart/form-data` olduğu için body multer'dan önce okunamaz → token action adresinde `?_csrf=`. Token'sız gönderim 403. |
-| Hata olursa dosya? | `helpers/homework-video.js → receiveVideo`: form hatalıysa geçici dosya silinir (`discardTemp`), doğruysa `saveVideo` + `saveHomework` çalışır. |
+| Hata olursa dosya? | `helpers/video.js → uploadFail`: form hatalıysa yüklenen dosya silinir ve hata mesajı döner. Doğruysa `saveHomework` kaydı oluşturur, `uploadOk` başarı cevabını verir. |
+| Yüklemeyi nasıl hızlandırdın? | Beklemenin sebebi büyük dosyanın internetten gitmesiydi. `public/js/video-shrink.js` 10 MB'tan büyük videoyu **yüklemeden önce** öğrencinin tarayıcısında 720p'ye küçültür (Mediabunny kütüphanesi). Tarayıcı desteklemezse orijinal video yüklenir, sunucuda küçültülür. |
+| Promise nerede kullandın? | `controllers/home.js` (`Promise.all`: üç sorgu aynı anda), `helpers/video-compress.js → runFfmpeg` ve `public/js/video-upload.js → uploadVideo` (`new Promise`, resolve/reject), `public/js/video-upload.js → sendForm` (`.then().then().catch()` zinciri: küçült → yükle → yönlendir). `async/await` de Promise'i beklemenin kısa yazımıdır. |
 | Yükleme yüzdesi? | `public/js/video-upload.js` (öğrenci ve eğitmen formlarında ortak) formu XMLHttpRequest ile gönderir, `upload.onprogress` ile ilerleme çubuğu gösterir. |
-| Onlarca öğrenci olunca? | Disk yetmezse `STORAGE_DRIVER=s3` yapılır, bilgiler `.env`'e yazılır; **kod değişmez**. Kurulum: `YAYINLAMA.md` bölüm 7. |
+| Onlarca öğrenci olunca? | Videolar 720p'ye küçültüldüğü ve süresi dolanlar silindiği için disk yavaş dolar. Yetmezse hosting'in diski büyütülür ya da videolar bir bulut deposuna taşınır; bunun için sadece `helpers/video.js` değişir. |
 
 ---
 
@@ -412,7 +413,6 @@ Akış: öğrenciye `/yorum-yaz` linki gönderilir → puan, ad ve yorum yazar �
 | Öğrenci paneli | `GET /ogrenci` | `student.dashboard` | `materials`, `requests` | `student/dashboard.ejs` |
 | Ödev ver (admin) | `GET/POST /admin/assignments(/create, /:id/edit)` | `admin/assignment.*` | `assignment`, `students` | `admin/assignment-*.ejs` |
 | Ödevlerim | `GET /ogrenci/odevler`, `GET/POST /ogrenci/odevler/:aid/yukle` | `homework.*` | `assignments` (şarkılar + teslimler), `fromTeacher`, `comments`, `config` | `student/homework-*.ejs` |
-| Buluta doğrudan yükleme (kapalı) | `POST .../yukleme-izni`, `.../tamamla` (JSON cevap) | `cloud-upload.*` | imzalı yükleme adresi | `public/js/video-upload.js` |
 | Ödev videosu | `GET /ogrenci/odevler/teslim/:id/video` | `homework.video` | video dosyası (res.sendFile, Range) | `<video>` etiketi |
 | Admin | `/admin/...` | `controllers/admin/*` | listeler / formlar | `views/admin/*` |
 | Her sayfa | (middleware) | `locals`, sayaçlar | `isAuth`, `isAdmin`, `csrfToken`, `visitors`, `onlineCount` | `partials/nav.ejs`, `footer.ejs` |
@@ -475,7 +475,7 @@ C: Bootstrap 5 ızgara/bileşenleri (CDN) üzerine **kendi temamız** (`public/c
 C: Ödev `assignments` tablosuna yazılır. Öğrenci `/ogrenci/odevler`'e girince `helpers/assignments.js → visibleAssignments` hedef öğrenci listesi boş olan (herkese) ya da bu öğrenciyi içeren ödevleri getirir. Yükleme isteğinde aynı kontrol sunucuda tekrar yapılır (`middlewares/can-upload.js`); butonu gizlemek tek başına güvenlik değildir.
 
 **S: Büyük videoları nasıl küçülttünüz?**
-C: `helpers/video-compress.js`: yükleme bitince kaydın id'si sıraya eklenir, arka planda ffmpeg ile 720p H.264 MP4'e çevrilir (sırayla, aynı anda tek video). Öğrenci beklemez; bitince dosya değiştirilir, eski silinir. Küçülmezse ya da hata olursa orijinal kalır.
+C: `helpers/video-compress.js`: yükleme bitince `compressVideos()` çağrılır, arka planda ffmpeg ile 720p H.264 MP4'e çevrilir (sırayla, aynı anda tek video). Öğrenci beklemez; bitince dosya değiştirilir, eski silinir. Küçülmezse ya da hata olursa orijinal kalır.
 
 ## 14. Demo senaryosu (sunumda sırayla göster)
 

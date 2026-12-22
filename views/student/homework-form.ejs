@@ -8,16 +8,15 @@
             <p class="small text-muted-2 mb-4">
                 MP4, MOV, WEBM, M4V, 3GP · en fazla <strong><%= config.maxMb >= 1024 ? (config.maxMb / 1024).toFixed(0) + ' GB' : config.maxMb + ' MB' %></strong> ·
                 abonelik: <strong class="<%= sub.active ? 'text-success' : 'text-danger' %>"><%= sub.label %></strong><br>
-                Telefonundan çektiğin videoyu olduğu gibi yükleyebilirsin; büyük videolar yüklendikten sonra otomatik küçültülür.
+                Telefonundan çektiğin videoyu olduğu gibi yükleyebilirsin; büyük videolar yüklenmeden önce otomatik küçültülür.
             </p>
             <%- include('../partials/message') %>
             <% if (!sub.active) { %>
                 <div class="alert alert-warning">Video yüklemek için <strong>aktif abonelik</strong> gerekir. Aboneliğini yenilemek için eğitmene <a href="https://wa.me/905376887699" target="_blank" rel="noopener">WhatsApp</a>'tan yazabilirsin.</div>
             <% } else { %>
-            <%# DİSK: multipart formda body multer'dan önce okunamaz; CSRF token adres satırında (?_csrf=) gönderilir.
-                BULUT: aynı form JavaScript ile önce imzalı adres alır, videoyu doğrudan buluta gönderir. %>
+            <%# Dosyalı (multipart) formda body multer'dan önce okunamaz; CSRF token adres satırında (?_csrf=) gönderilir. %>
             <form action="/ogrenci/odevler/<%= assignment.id %>/yukle?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"
-                  data-video-upload data-max-mb="<%= config.maxMb %>" data-direct="<%= config.directUpload ? '1' : '' %>" data-base="/ogrenci/odevler/<%= assignment.id %>" data-csrf="<%= csrfToken %>">
+                  id="videoForm" data-max-mb="<%= config.maxMb %>">
                 <div class="mb-3">
                     <label class="form-label" for="song">Şarkı</label>
                     <select class="form-select" id="song" name="song" required>
@@ -36,6 +35,7 @@
     </div>
 </main>
 <%- include('../partials/footer') %>
+<script src="/js/video-shrink.js"></script>
 <script src="/js/video-upload.js"></script>
 </body>
 </html>

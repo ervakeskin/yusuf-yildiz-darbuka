@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt');
 const { User, Role, LessonRequest, ContactMessage, Homework } = require('../../models');
 const subscription = require('../../helpers/subscription');
 const formErrors = require('../../helpers/form-errors');
-const { deleteHomeworks } = require('../../helpers/homework-video');
+const { deleteHomeworks } = require('../../helpers/video');
 
 const MIN_PASSWORD = 6;
 

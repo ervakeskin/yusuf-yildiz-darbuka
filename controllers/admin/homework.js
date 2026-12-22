@@ -1,8 +1,7 @@
 // ADMIN: TEK VİDEO İŞLEMLERİ  (/admin/homeworks/:id/...) -> izleme, geri bildirim, silme
 // Admin bütün videoları görebilir, bu yüzden burada userId şartı yoktur.
 const { Homework } = require('../../models');
-const storage = require('../../helpers/video-storage');
-const { deleteHomeworks } = require('../../helpers/homework-video');
+const { sendVideo, deleteHomeworks } = require('../../helpers/video');
 
 // MIDDLEWARE: adresteki :id'ye ait videoyu bulur -> req.homework (routes/admin.js)
 exports.findHomework = async (req, res, next) => {
@@ -16,7 +15,7 @@ exports.detail = (req, res) => {
     res.redirect(`/admin/students/${req.homework.userId}#video-${req.homework.id}`);
 };
 
-exports.video = (req, res, next) => storage.serveVideo(res, req.homework, next);
+exports.video = (req, res) => sendVideo(res, req.homework);
 
 // Geri bildirim yazılınca durum "İncelendi" olur ve öğrenci panelinde görünür
 exports.post_feedback = async (req, res) => {
