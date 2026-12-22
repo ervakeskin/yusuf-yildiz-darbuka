@@ -9,7 +9,7 @@ exports.list = async (req, res) => {
     res.render('admin/message-list', { title: 'İletişim Mesajları', messages, filterEmail: email });
 };
 
-exports.detail = async (req, res) => {
+exports.detail = async (req, res) => {   // GET /admin/messages/:id
     const msg = await ContactMessage.findByPk(req.params.id);
     if (!msg) return res.redirect('/admin/messages');
     await msg.update({ isRead: true });   // açılınca okundu sayılır
@@ -21,7 +21,7 @@ exports.detail = async (req, res) => {
     res.render('admin/message-detail', { title: 'Mesaj', msg, history, user });
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/messages/:id/delete
     await ContactMessage.destroy({ where: { id: req.params.id } });
     req.session.message = { text: 'Mesaj silindi.', class: 'warning' };
     res.redirect('/admin/messages');

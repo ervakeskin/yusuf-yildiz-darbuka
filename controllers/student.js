@@ -36,7 +36,7 @@ exports.get_request = (req, res) => {
     res.render('student/request', { title: 'Ders Talebi', values: {}, errors: [] });
 };
 
-exports.post_request = async (req, res) => {
+exports.post_request = async (req, res) => {   // POST /ogrenci/ders-talebi
     const { level, preferredTime, note } = req.body;
     try {
         await LessonRequest.create({ level, preferredTime, note, userId: req.session.userId });
@@ -53,7 +53,7 @@ exports.get_profile = async (req, res) => {
     res.render('student/profile', { title: 'Profilim', user, errors: [] });
 };
 
-exports.post_profile = async (req, res) => {
+exports.post_profile = async (req, res) => {   // POST /ogrenci/profil
     const { fullname, currentPassword, newPassword } = req.body;
     const user = await User.findByPk(req.session.userId);
     const showErrors = errors => res.status(422).render('student/profile', { title: 'Profilim', user, errors });

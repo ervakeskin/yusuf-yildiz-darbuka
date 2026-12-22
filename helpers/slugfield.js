@@ -1,5 +1,5 @@
 // SLUGIFY: başlıktan anlamlı adres üretir (SEO)
-// "Çiftetelli Ritmi Nasıl Çalınır?" -> "ciftetelli-ritmi-nasil-calinir"
+// "Çiftetelli Ritmi Nasıl Çalınır?" -> "ciftetelli-ritmi-nasil-calinir"   Kullanan: models/announcement.js ve gallery-album.js (hook)
 const slugify = require('slugify');
 const { Op } = require('sequelize');
 

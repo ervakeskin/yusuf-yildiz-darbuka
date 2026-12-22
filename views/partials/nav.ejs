@@ -40,8 +40,8 @@
         </div>
     </div>
 </nav>
-<%# Geri butonu: ana sayfa dışındaki her sayfada üst seviyeye döner (backUrl -> middlewares/locals.js).
-    Ekranın sol altında SABİT durur (position: fixed), sayfa ne kadar kaydırılırsa kaydırılsın erişilebilir. %>
-<% if (backUrl) { %>
-    <a href="<%= backUrl %>" class="back-float" title="Bir üst sayfaya dön"><i class="bi bi-arrow-left"></i><span> Geri</span></a>
+<%# Geri butonu (partials/back.ejs) menünün altında, başlığın üstünde durur; sayfa kayınca da ekranda kalır.
+    Admin sayfalarında sol menü olduğu için buton burada değil admin-top.ejs içinde eklenir (adminPage). %>
+<% if (backUrl && typeof adminPage === 'undefined') { %>
+    <div class="container back-bar"><%- include('back') %></div>
 <% } %>

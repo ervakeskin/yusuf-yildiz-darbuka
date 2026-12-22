@@ -11,14 +11,14 @@ exports.findHomework = async (req, res, next) => {
 };
 
 // Videonun öğrenci klasöründeki yerine götürür
-exports.detail = (req, res) => {
+exports.detail = (req, res) => {   // GET /admin/homeworks/:id
     res.redirect(`/admin/students/${req.homework.userId}#video-${req.homework.id}`);
 };
 
-exports.video = (req, res) => sendVideo(res, req.homework);
+exports.video = (req, res) => sendVideo(res, req.homework);   // GET /admin/homeworks/:id/video
 
 // Geri bildirim yazılınca durum "İncelendi" olur ve öğrenci panelinde görünür
-exports.post_feedback = async (req, res) => {
+exports.post_feedback = async (req, res) => {   // POST /admin/homeworks/:id/feedback
     const hw = req.homework;
     const feedback = (req.body.feedback || '').trim();
     if (hw.sender === 'ogrenci') {
@@ -32,7 +32,7 @@ exports.post_feedback = async (req, res) => {
     res.redirect(`/admin/students/${hw.userId}#video-${hw.id}`);
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/homeworks/:id/delete
     await deleteHomeworks({ id: req.homework.id });
     req.session.message = { text: 'Video silindi.', class: 'warning' };
     res.redirect(`/admin/students/${req.homework.userId}`);

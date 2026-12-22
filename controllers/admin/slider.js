@@ -16,16 +16,16 @@ function readForm(body) {
     };
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/sliders
     const sliders = await Slider.findAll({ order: [['order', 'ASC']] });
     res.render('admin/slider-list', { title: 'Slider Yönetimi', sliders });
 };
 
-exports.get_create = (req, res) => {
+exports.get_create = (req, res) => {   // GET /admin/sliders/create
     res.render('admin/slider-form', { title: 'Slider Ekle', slider: { isActive: true, order: 0 }, errors: [] });
 };
 
-exports.post_create = async (req, res) => {
+exports.post_create = async (req, res) => {   // POST /admin/sliders/create
     const slider = readForm(req.body);
     const showErrors = errors => res.status(422).render('admin/slider-form', { title: 'Slider Ekle', slider, errors });
     if (!req.file) return showErrors(['Resim seçmelisiniz.']);
@@ -42,13 +42,13 @@ exports.post_create = async (req, res) => {
     res.redirect('/admin/sliders');
 };
 
-exports.get_edit = async (req, res) => {
+exports.get_edit = async (req, res) => {   // GET /admin/sliders/:id
     const slider = await Slider.findByPk(req.params.id);
     if (!slider) return res.redirect('/admin/sliders');
     res.render('admin/slider-form', { title: 'Slider Düzenle', slider, errors: [] });
 };
 
-exports.post_edit = async (req, res) => {
+exports.post_edit = async (req, res) => {   // POST /admin/sliders/:id
     const slider = await Slider.findByPk(req.params.id);
     if (!slider) return res.redirect('/admin/sliders');
 
@@ -67,7 +67,7 @@ exports.post_edit = async (req, res) => {
     res.redirect('/admin/sliders');
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/sliders/:id/delete
     const slider = await Slider.findByPk(req.params.id);
     if (slider) {
         await slider.destroy();

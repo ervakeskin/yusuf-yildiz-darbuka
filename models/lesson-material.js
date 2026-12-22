@@ -1,4 +1,4 @@
-// DERS MATERYALİ MODELİ - sadece giriş yapmış öğrencilerin gördüğü içerikler
+// DERS MATERYALİ MODELİ - sadece giriş yapmış öğrencilerin gördüğü içerikler. Ekleyen: controllers/admin/material.js, gösteren: controllers/student.js -> dashboard
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

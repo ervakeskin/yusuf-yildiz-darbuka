@@ -1,6 +1,6 @@
-<%- include('head') %>
+<%- include('head') %> <%# Admin sayfalarının üstü ve sol menüsü. Alt kısmı: admin-bottom.ejs %>
 <link href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-<%- include('nav') %>
+<%- include('nav', { adminPage: true }) %>
 <main class="py-4">
     <div class="container-fluid px-lg-4">
         <div class="row g-4">
@@ -29,4 +29,5 @@
                 </div>
             </aside>
             <section class="col-lg-10">
+                <% if (backUrl) { %><div class="back-bar mb-3"><%- include('back') %></div><% } %>
                 <%- include('message') %>

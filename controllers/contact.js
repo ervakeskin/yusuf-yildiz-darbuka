@@ -5,12 +5,12 @@ const visitor = require('../helpers/returning-visitor');
 const formErrors = require('../helpers/form-errors');
 
 // Daha önce yazan ziyaretçinin bilgileri cookie'den gelir, form dolu açılır
-exports.get_contact = (req, res) => {
+exports.get_contact = (req, res) => {   // GET /iletisim
     res.render('contact', { title: 'İletişim', site, values: { ...res.locals.returning, rememberMe: true }, errors: [] });
 };
 
 // CSRF token'ı app.js'de zaten doğrulandı. Alan kontrolleri models/contact-message.js içinde.
-exports.post_contact = async (req, res) => {
+exports.post_contact = async (req, res) => {   // POST /iletisim
     const { name, email, phone, message, rememberMe } = req.body;
     let saved;
     try {

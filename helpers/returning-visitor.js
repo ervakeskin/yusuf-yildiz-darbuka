@@ -1,6 +1,6 @@
 // İLGİLENEN ZİYARETÇİYİ HATIRLAMA
 // İletişim formunu "Bilgilerimi hatırla" işaretli gönderenin adı, e-postası ve telefonu tarayıcısında
-// 1 yıllık bir cookie'de tutulur. Tekrar gelince form dolu açılır. "Beni unut" derse silinir.
+// 1 yıllık bir cookie'de tutulur. Tekrar gelince form dolu açılır. "Beni unut" derse silinir. Yazan: controllers/contact.js, okuyan: middlewares/locals.js
 const COOKIE = 'ilgilenen';
 const ONE_YEAR = 365 * 24 * 60 * 60 * 1000;
 

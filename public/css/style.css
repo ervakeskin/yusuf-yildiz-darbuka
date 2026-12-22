@@ -176,12 +176,14 @@ footer h6 { font-size: .8rem; letter-spacing: 1.2px; text-transform: uppercase; 
 .ck-editor__editable { min-height: 260px; color: #111; }
 .chart-bar { background: var(--brand); border-radius: 2px 2px 0 0; min-height: 4px; }
 table.dataTable { color: #e9e6df; }
-/* Sabit geri butonu (sol alt) */
-.back-float { position: fixed; left: 20px; bottom: 20px; z-index: 1000; display: inline-flex; align-items: center; gap: .35rem;
-    height: 46px; padding: 0 1.1rem; border-radius: 999px; background: #1c1c1cf0; color: var(--paper); border: 1.5px solid #ffffff3a;
+/* Geri butonu: başlığın üstünde. sticky: sayfa kayınca menünün altında kalır */
+.back-bar { position: sticky; top: 84px; z-index: 900; pointer-events: none; }
+.container.back-bar { margin-top: 16px; }
+.back-float { pointer-events: auto; display: inline-flex; align-items: center; gap: .35rem;
+    height: 42px; padding: 0 1.1rem; border-radius: 999px; background: #1c1c1c; color: var(--brand); border: 1.5px solid var(--brand);
     font-weight: 600; text-decoration: none; box-shadow: 0 4px 14px #0007; }
 .back-float:hover { background: var(--brand); color: #1d1d1d; border-color: var(--brand); }
-@media (max-width: 575.98px) { .back-float { left: 14px; bottom: 16px; height: 44px; padding: 0 .95rem; } .whatsapp-float { right: 14px; bottom: 16px; } }
+@media (max-width: 575.98px) { .whatsapp-float { right: 14px; bottom: 16px; } }
 
 
 /* ---------- Responsive ---------- */

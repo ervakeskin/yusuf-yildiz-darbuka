@@ -2,7 +2,7 @@
 // Eğitmen admin panelinden ödev açar. Bir ödevde İSTEDİĞİ KADAR şarkı olabilir (sınır yok):
 // "songs" alanında her satır bir şarkıdır. Ödev açık (isOpen) olduğu sürece öğrencide görünür.
 // Hedef öğrenci seçilmezse ödev TÜM öğrencilere, seçilirse sadece onlara görünür
-// (ara tablo: assignmentStudents -> models/index.js).
+// (ara tablo: assignmentStudents -> models/index.js). Ekleyen: controllers/admin/assignment.js, gösteren: controllers/homework.js -> list
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

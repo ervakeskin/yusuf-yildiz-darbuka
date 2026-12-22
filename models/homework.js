@@ -1,7 +1,7 @@
 // ÖDEV TESLİMİ (VİDEO) MODELİ
 // Öğrencinin bir ödeve (Assignment) yüklediği video. Bir ödevin her şarkısı için ayrı video
-// yüklenebilir (song alanı). Videonun KENDİSİ veritabanında değil, depoda (disk veya bulut) durur;
-// burada sadece dosya adı ve bilgileri tutulur.
+// yüklenebilir (song alanı). Videonun KENDİSİ veritabanında değil, storage/odevler klasöründe durur;
+// burada sadece dosya adı ve bilgileri tutulur. Kaydı oluşturan: helpers/video.js -> saveHomework
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

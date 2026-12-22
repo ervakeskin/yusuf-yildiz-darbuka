@@ -16,7 +16,7 @@ function dateError(start, end) {
     return null;
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/users
     const users = await User.findAll({ include: Role, order: [['createdAt', 'ASC']] });
     users.forEach((u) => { u.sub = subscription.status(u); });
     res.render('admin/user-list', { title: 'Kullanıcılar', users });
@@ -29,7 +29,7 @@ exports.get_create = (req, res) => {
     res.render('admin/user-create', { title: 'Öğrenci Ekle', values: { fullname, email, phone }, errors: [], created: null });
 };
 
-exports.post_create = async (req, res) => {
+exports.post_create = async (req, res) => {   // POST /admin/users/create
     const { fullname, username, email, phone, password, subscriptionStart, subscriptionEnd } = req.body;
     const showErrors = errors =>
         res.status(422).render('admin/user-create', { title: 'Öğrenci Ekle', values: req.body, errors, created: null });
@@ -68,7 +68,7 @@ exports.post_create = async (req, res) => {
 };
 
 // ---------------- DÜZENLEME ----------------
-exports.get_edit = async (req, res) => {
+exports.get_edit = async (req, res) => {   // GET /admin/users/:id
     const user = await User.findByPk(req.params.id, { include: Role });
     if (!user) return res.redirect('/admin/users');
 
@@ -84,7 +84,7 @@ exports.get_edit = async (req, res) => {
     });
 };
 
-exports.post_edit = async (req, res) => {
+exports.post_edit = async (req, res) => {   // POST /admin/users/:id
     const { fullname, username, email, phone, newPassword, subscriptionStart, subscriptionEnd } = req.body;
     const user = await User.findByPk(req.params.id);
     if (!user) return res.redirect('/admin/users');
@@ -128,7 +128,7 @@ exports.post_edit = async (req, res) => {
     res.redirect('/admin/users');
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/users/:id/delete
     const userId = Number(req.params.id);
     if (userId === req.session.userId) {
         req.session.message = { text: 'Kendi hesabınızı silemezsiniz.', class: 'danger' };
@@ -141,7 +141,7 @@ exports.post_delete = async (req, res) => {
     res.redirect('/admin/users');
 };
 
-exports.roles = async (req, res) => {
+exports.roles = async (req, res) => {   // GET /admin/roles
     const roles = await Role.findAll({ include: User });
     res.render('admin/role-list', { title: 'Roller', roles });
 };

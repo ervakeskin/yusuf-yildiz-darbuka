@@ -17,7 +17,7 @@ const staticPages = [
 const getAnnouncements = () => Announcement.findAll({ order: [['createdAt', 'DESC']] });
 const getAlbums = () => GalleryAlbum.findAll({ order: [['createdAt', 'ASC']] });
 
-exports.xml = async (req, res) => {
+exports.xml = async (req, res) => {   // GET /sitemap.xml
     const base = `${req.protocol}://${req.get('host')}`;   // ör. https://site.com
     const day = date => date.toISOString().slice(0, 10);   // 2026-12-23
 
@@ -33,7 +33,7 @@ exports.xml = async (req, res) => {
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`);
 };
 
-exports.html = async (req, res) => {
+exports.html = async (req, res) => {   // GET /site-haritasi
     res.render('sitemap', {
         title: 'Site Haritası', staticPages,
         announcements: await getAnnouncements(), albums: await getAlbums()

@@ -1,4 +1,4 @@
-// Sitede birden fazla yerde kullanılan sabit tanıtım bilgileri.
+// Sitede birden fazla yerde kullanılan sabit tanıtım bilgileri. Kullanan: controllers/home.js ve contact.js
 // Kaynak: youtube.com/@yusufyildizmusic (Hakkında + Popüler videolar) ve instagram.com/yusufyildizmusic
 // (Aralık 2026 itibarıyla). Video kapakları i.ytimg.com'dan, fotoğraflar Instagram'dan alınıp
 // public/img/foto klasörüne kaydedildi.

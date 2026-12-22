@@ -1,6 +1,6 @@
 // GENEL YORUM MODELİ
 // Belirli bir videoya bağlı olmayan, eğitmen ile öğrenci arasındaki yazışma.
-// studentId: hangi öğrencinin klasörü, authorId: yazan kişi (öğrencinin kendisi ya da eğitmen).
+// studentId: hangi öğrencinin klasörü, authorId: yazan kişi (öğrencinin kendisi ya da eğitmen). Yazan: controllers/homework.js ve controllers/admin/student.js -> post_comment
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

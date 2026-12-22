@@ -1,1 +1,1 @@
-<span class="stars" role="img" aria-label="5 üzerinden <%= rating %> yıldız"><% for (let i = 1; i <= 5; i++) { %><i class="bi <%= i <= rating ? 'bi-star-fill' : 'bi-star' %>" aria-hidden="true"></i><% } %></span>
+<span class="stars" role="img" aria-label="5 üzerinden <%= rating %> yıldız"><% for (let i = 1; i <= 5; i++) { %><i class="bi <%= i <= rating ? 'bi-star-fill' : 'bi-star' %>" aria-hidden="true"></i><% } %></span> <%# Puanı 5 yıldızla gösterir. Kullanan: review-card.ejs ve admin/review-list.ejs %>

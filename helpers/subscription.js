@@ -2,7 +2,7 @@
 // - Abonelik bitiş tarihi bugün ya da sonrasıysa AKTİF: ödev yükler, materyalleri görür.
 // - Bittiyse yeni video yükleyemez; eski videoları graceDays gün daha saklanır, sonra silinir.
 // - Abonelik sürse bile bir video en fazla maxDays gün saklanır.
-// - Admin her zaman aktif sayılır.
+// - Admin her zaman aktif sayılır. Kullanan: middlewares/can-upload.js, helpers/video.js ve abonelik gösteren controller'lar
 const DAY = 24 * 60 * 60 * 1000;   // bir gün (milisaniye)
 
 const config = {

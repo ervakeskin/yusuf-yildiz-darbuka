@@ -1,4 +1,4 @@
-// İLETİŞİM MESAJI MODELİ - ziyaretçinin iletişim formundan gönderdiği mesajlar
+// İLETİŞİM MESAJI MODELİ - ziyaretçinin iletişim formundan gönderdiği mesajlar. Kaydeden: controllers/contact.js, okuyan: controllers/admin/message.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

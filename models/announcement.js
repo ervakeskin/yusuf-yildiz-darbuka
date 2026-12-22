@@ -1,4 +1,4 @@
-// DUYURU-HABER MODELİ
+// DUYURU-HABER MODELİ - ekleyen: controllers/admin/announcement.js, gösteren: controllers/announcement.js ve home.js
 // url alanı başlıktan slugify ile otomatik üretilir (beforeValidate hook).
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');

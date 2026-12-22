@@ -1,4 +1,4 @@
-// GALERİ ALBÜMÜ MODELİ - resimler albümlere ayrılır (/galeri/:slug)
+// GALERİ ALBÜMÜ MODELİ - resimler albümlere ayrılır (/galeri/:slug). Ekleyen: controllers/admin/gallery.js, gösteren: controllers/gallery.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 const { uniqueSlug } = require('../helpers/slugfield');

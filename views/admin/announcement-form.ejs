@@ -1,4 +1,4 @@
-<%- include('../partials/admin-top') %>
+<%- include('../partials/admin-top') %> <%# Açan: controllers/admin/announcement.js -> get_create, post_create, get_edit, post_edit %>
 <h1 class="mb-4"><%= title %></h1>
 <%- include('../partials/errors') %>
 <form action="/admin/announcements/<%= announcement.id ? announcement.id : 'create' %>?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="card card-dark p-4" style="max-width: 960px">

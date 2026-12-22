@@ -1,7 +1,7 @@
 // REFERANS YORUMU MODELİ
 // Öğrencilerin /yorum-yaz linkinden bıraktığı, sitede herkese görünen yorumlar.
 // (models/comment.js ile karışmasın: o, eğitmen ile öğrenci arasındaki ÖZEL yazışmadır.)
-// Her yorum 'Bekliyor' olarak kaydedilir; yönetici 'Yayında' yapmadan sitede görünmez.
+// Her yorum 'Bekliyor' olarak kaydedilir; yönetici 'Yayında' yapmadan sitede görünmez. Kaydeden: controllers/review.js, onaylayan: controllers/admin/review.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

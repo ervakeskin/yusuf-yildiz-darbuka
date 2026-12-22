@@ -21,7 +21,7 @@ function setStage(person, sub) {
     }
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/leads
     // Anahtarı e-posta olan bir nesne: { 'can@example.com': { name, phone, messages, ... } }
     const people = {};
     function findPerson(email) {

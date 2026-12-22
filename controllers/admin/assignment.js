@@ -45,7 +45,7 @@ async function renderForm(res, assignment, studentIds, errors = []) {
     });
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/assignments
     const assignments = await Assignment.findAll({
         include: [{ model: User, as: 'students' }, { model: Homework, as: 'homeworks' }],
         order: [['isOpen', 'DESC'], ['createdAt', 'DESC']]
@@ -53,9 +53,9 @@ exports.list = async (req, res) => {
     res.render('admin/assignment-list', { title: 'Ödev Ver', assignments });
 };
 
-exports.get_create = (req, res) => renderForm(res, { isOpen: true }, []);
+exports.get_create = (req, res) => renderForm(res, { isOpen: true }, []);   // GET /admin/assignments/create
 
-exports.post_create = async (req, res) => {
+exports.post_create = async (req, res) => {   // POST /admin/assignments/create
     const data = readForm(req.body);
     const studentIds = selectedStudents(req.body);
     let assignment;
@@ -70,13 +70,13 @@ exports.post_create = async (req, res) => {
     res.redirect(`/admin/assignments/${assignment.id}`);
 };
 
-exports.get_edit = async (req, res) => {
+exports.get_edit = async (req, res) => {   // GET /admin/assignments/:id/edit
     const assignment = await Assignment.findByPk(req.params.id, { include: { model: User, as: 'students' } });
     if (!assignment) return res.redirect('/admin/assignments');
     await renderForm(res, assignment, assignment.students.map(s => s.id));
 };
 
-exports.post_edit = async (req, res) => {
+exports.post_edit = async (req, res) => {   // POST /admin/assignments/:id/edit
     const data = readForm(req.body);
     const studentIds = selectedStudents(req.body);
     const assignment = await Assignment.findByPk(req.params.id);
@@ -131,7 +131,7 @@ exports.detail = async (req, res) => {
 };
 
 // Ödev silinince teslim edilen videolar da silinir
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/assignments/:id/delete
     await deleteHomeworks({ assignmentId: req.params.id });
     const deleted = await Assignment.destroy({ where: { id: req.params.id } });
     if (deleted) req.session.message = { text: 'Ödev ve tüm teslim videoları silindi.', class: 'warning' };

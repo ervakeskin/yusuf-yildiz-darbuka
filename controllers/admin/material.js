@@ -9,16 +9,16 @@ function readForm(body) {
     };
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/materials
     const materials = await LessonMaterial.findAll({ order: [['createdAt', 'ASC']] });
     res.render('admin/material-list', { title: 'Ders Materyalleri', materials });
 };
 
-exports.get_create = (req, res) => {
+exports.get_create = (req, res) => {   // GET /admin/materials/create
     res.render('admin/material-form', { title: 'Materyal Ekle', material: { level: 'Başlangıç' }, errors: [] });
 };
 
-exports.post_create = async (req, res) => {
+exports.post_create = async (req, res) => {   // POST /admin/materials/create
     const material = readForm(req.body);
     try {
         await LessonMaterial.create(material);
@@ -29,13 +29,13 @@ exports.post_create = async (req, res) => {
     res.redirect('/admin/materials');
 };
 
-exports.get_edit = async (req, res) => {
+exports.get_edit = async (req, res) => {   // GET /admin/materials/:id
     const material = await LessonMaterial.findByPk(req.params.id);
     if (!material) return res.redirect('/admin/materials');
     res.render('admin/material-form', { title: 'Materyal Düzenle', material, errors: [] });
 };
 
-exports.post_edit = async (req, res) => {
+exports.post_edit = async (req, res) => {   // POST /admin/materials/:id
     const data = readForm(req.body);
     try {
         await LessonMaterial.update(data, { where: { id: req.params.id } });
@@ -48,7 +48,7 @@ exports.post_edit = async (req, res) => {
     res.redirect('/admin/materials');
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/materials/:id/delete
     await LessonMaterial.destroy({ where: { id: req.params.id } });
     req.session.message = { text: 'Materyal silindi.', class: 'warning' };
     res.redirect('/admin/materials');

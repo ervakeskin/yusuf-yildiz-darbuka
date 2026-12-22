@@ -104,7 +104,7 @@ exports.post_comment = async (req, res) => {
     res.redirect(panelUrl(req) + '#yorumlar');
 };
 
-exports.post_comment_delete = async (req, res) => {
+exports.post_comment_delete = async (req, res) => {   // POST /admin/students/:id/comments/:cid/delete
     await Comment.destroy({ where: { id: req.params.cid, studentId: req.params.id } });
     res.redirect(panelUrl(req) + '#yorumlar');
 };

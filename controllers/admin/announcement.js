@@ -15,16 +15,16 @@ function readForm(body) {
     };
 }
 
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /admin/announcements
     const announcements = await Announcement.findAll({ order: [['createdAt', 'DESC']] });
     res.render('admin/announcement-list', { title: 'Duyuru Yönetimi', announcements });
 };
 
-exports.get_create = (req, res) => {
+exports.get_create = (req, res) => {   // GET /admin/announcements/create
     res.render('admin/announcement-form', { title: 'Duyuru Ekle', announcement: { isHome: true }, errors: [] });
 };
 
-exports.post_create = async (req, res) => {
+exports.post_create = async (req, res) => {   // POST /admin/announcements/create
     const announcement = readForm(req.body);
     if (req.file) announcement.image = '/uploads/' + req.file.filename;
     try {
@@ -38,13 +38,13 @@ exports.post_create = async (req, res) => {
     res.redirect('/admin/announcements');
 };
 
-exports.get_edit = async (req, res) => {
+exports.get_edit = async (req, res) => {   // GET /admin/announcements/:id
     const announcement = await Announcement.findByPk(req.params.id);
     if (!announcement) return res.redirect('/admin/announcements');
     res.render('admin/announcement-form', { title: 'Duyuru Düzenle', announcement, errors: [] });
 };
 
-exports.post_edit = async (req, res) => {
+exports.post_edit = async (req, res) => {   // POST /admin/announcements/:id
     const announcement = await Announcement.findByPk(req.params.id);
     if (!announcement) return res.redirect('/admin/announcements');
 
@@ -64,7 +64,7 @@ exports.post_edit = async (req, res) => {
     res.redirect('/admin/announcements');
 };
 
-exports.post_delete = async (req, res) => {
+exports.post_delete = async (req, res) => {   // POST /admin/announcements/:id/delete
     const announcement = await Announcement.findByPk(req.params.id);
     if (announcement) {
         await announcement.destroy();

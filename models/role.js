@@ -1,5 +1,5 @@
 // ROL MODELİ - roles tablosu ("admin", "ogrenci")
-// User <-> Role arasında çoka-çok (many-to-many) ilişki vardır: models/index.js
+// User <-> Role arasında çoka-çok (many-to-many) ilişki vardır: models/index.js. Rolü session'a yazan: controllers/auth.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

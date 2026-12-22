@@ -1,5 +1,5 @@
 // ÖĞRENCİNİN GÖREBİLECEĞİ ÖDEVLER
-// Ödevde hiç öğrenci seçilmemişse herkese, seçilmişse sadece o öğrencilere görünür.
+// Ödevde hiç öğrenci seçilmemişse herkese, seçilmişse sadece o öğrencilere görünür. Kullanan: controllers/homework.js, student.js ve middlewares/can-upload.js
 const { Assignment, User } = require('../models');
 
 async function visibleAssignments(userId) {

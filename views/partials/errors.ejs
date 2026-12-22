@@ -1,4 +1,4 @@
-<% if (typeof errors !== 'undefined' && errors.length) { %>
+<% if (typeof errors !== 'undefined' && errors.length) { %> <%# Form hataları: controller'ın gönderdiği errors dizisi (helpers/form-errors.js) %>
     <div class="alert alert-danger">
         <ul class="mb-0">
             <% errors.forEach(e => { %><li><%= e %></li><% }) %>

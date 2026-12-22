@@ -1,4 +1,4 @@
-// SLIDER MODELİ - ana sayfadaki kayan görseller (admin panelinden yönetilir)
+// SLIDER MODELİ - ana sayfadaki kayan görseller (admin panelinden yönetilir). Ekleyen: controllers/admin/slider.js, gösteren: controllers/home.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 

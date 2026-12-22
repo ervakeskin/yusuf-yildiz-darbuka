@@ -7,7 +7,7 @@ const {
 const ONE_DAY = 24 * 60 * 60 * 1000;
 const dayText = daysAgo => new Date(Date.now() - daysAgo * ONE_DAY).toISOString().slice(0, 10);   // '2026-12-23'
 
-exports.index = async (req, res) => {
+exports.index = async (req, res) => {   // GET /admin
     // Grafik: son 7 günün ziyaretçi sayısı (o gün kayıt yoksa 0)
     const chart = [];
     for (let i = 6; i >= 0; i--) {

@@ -1,6 +1,6 @@
 // WHATSAPP LİNKİ
 // https://wa.me/905321112233?text=... adresi WhatsApp'ı o kişiyle, mesaj yazılı halde açar.
-// Mesajı site göndermez; eğitmen WhatsApp'ta "Gönder"e basar. Bu yüzden ücretli bir servis gerekmez.
+// Mesajı site göndermez; eğitmen WhatsApp'ta "Gönder"e basar. Bu yüzden ücretli bir servis gerekmez. Kullanan: controllers/admin/assignment.js -> detail
 function whatsappLink(phone, text) {
     let number = (phone || '').replace(/\D/g, '');        // sadece rakamlar kalsın
     if (!number) return null;                             // telefon yazılmamış

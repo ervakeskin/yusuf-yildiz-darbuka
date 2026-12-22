@@ -1,6 +1,6 @@
 // RESİM YÜKLEME (multer)
 // Formdan gelen dosyayı public/uploads klasörüne kaydeder.
-// Form mutlaka enctype="multipart/form-data" olmalıdır, yoksa dosya sunucuya gelmez.
+// Form mutlaka enctype="multipart/form-data" olmalıdır, yoksa dosya sunucuya gelmez. Kullanan: routes/admin.js (upload), controllers/admin/ (deleteImage)
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');

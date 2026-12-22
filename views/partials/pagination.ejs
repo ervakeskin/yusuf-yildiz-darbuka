@@ -1,4 +1,4 @@
-<% if (totalPages > 1) { %>
+<% if (totalPages > 1) { %> <%# Sayfa numaraları: controllers/announcement.js -> list (currentPage, totalPages) %>
 <nav class="mt-5">
     <ul class="pagination justify-content-center">
         <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>"><a class="page-link" href="?page=<%= currentPage - 1 %>">&laquo;</a></li>

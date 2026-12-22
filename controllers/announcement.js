@@ -6,7 +6,7 @@ const PAGE_SIZE = 6;   // bir sayfada kaç duyuru
 
 // /duyurular?page=2 -> sayfalı liste
 // 2. sayfa için: ilk 6 kaydı atla (offset), sonraki 6 kaydı al (limit)
-exports.list = async (req, res) => {
+exports.list = async (req, res) => {   // GET /duyurular
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const { rows, count } = await Announcement.findAndCountAll({
         order: [['createdAt', 'DESC']], limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE

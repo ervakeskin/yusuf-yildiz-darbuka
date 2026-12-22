@@ -1,4 +1,4 @@
-// DERS TALEBİ MODELİ - öğrencinin panelden gönderdiği birebir ders başvurusu
+// DERS TALEBİ MODELİ - öğrencinin panelden gönderdiği birebir ders başvurusu. Kaydeden: controllers/student.js -> post_request, onaylayan: controllers/admin/request.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
