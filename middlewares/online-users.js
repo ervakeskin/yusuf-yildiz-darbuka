@@ -1,7 +1,8 @@
 // ONLINE KULLANICI SAYISI
 // Session'lar veritabanındaki "Sessions" tablosunda durur. Her sayfa açılışında session'a lastSeen
 // yazılır; session değiştiği için satırın updatedAt sütunu yenilenir.
-// Online = son 5 dakika içinde güncellenmiş session sayısı.
+// Online = GİRİŞ YAPMIŞ ve son 5 dakika içinde güncellenmiş session sayısı (ziyaretçiler sayılmaz).
+// Çıkışta session silindiği için (controllers/auth.js -> post_logout) sayı hemen düşer.
 const { Op } = require('sequelize');
 const isBrowser = require('../helpers/is-browser');
 
@@ -13,9 +14,9 @@ module.exports = sessionStore => async (req, res, next) => {
     const count = await sessionStore.sessionModel.count({
         where: {
             updatedAt: { [Op.gt]: new Date(Date.now() - FIVE_MINUTES) },   // gt: daha büyük (daha yeni)
-            data: { [Op.like]: '%"lastSeen"%' }                            // botları sayma
+            data: { [Op.like]: '%"isAuth":true%' }                         // sadece giriş yapanlar
         }
     });
-    res.locals.onlineCount = Math.max(count, 1);   // ilk ziyarette kendi session'ı henüz yazılmamıştır
+    res.locals.onlineCount = count;   // footer.ejs ve admin panelinde gösterilir
     next();
 };
