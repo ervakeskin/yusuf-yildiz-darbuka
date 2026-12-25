@@ -16,7 +16,7 @@
                 <td class="text-nowrap">
                     <% if (l.user) { %><a href="/admin/users/<%= l.user.id %>" class="btn btn-sm btn-outline-brand" title="Kullanıcı / abonelik"><i class="bi bi-person-gear"></i></a><% } else { %><a href="/admin/users/create?fullname=<%= encodeURIComponent(l.name) %>&email=<%= encodeURIComponent(l.email) %>&phone=<%= encodeURIComponent(l.phone || '') %>" class="btn btn-sm btn-brand" title="Öğrenci hesabı aç"><i class="bi bi-person-plus"></i></a><% } %>
                     <% if (l.messages) { %><a href="/admin/messages?email=<%= encodeURIComponent(l.email) %>" class="btn btn-sm btn-outline-secondary" title="Mesajları"><i class="bi bi-envelope"></i></a><% } %>
-                    <% if (l.phone) { %><a href="https://wa.me/<%= ('90' + l.phone.replace(/\D/g, '').replace(/^90/, '').replace(/^0/, '')) %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="WhatsApp"><i class="bi bi-whatsapp"></i></a><% } %>
+                    <% if (l.whatsapp) { %><a href="<%= l.whatsapp %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="WhatsApp"><i class="bi bi-whatsapp"></i></a><% } %>
                 </td>
             </tr>
         <% }) %>

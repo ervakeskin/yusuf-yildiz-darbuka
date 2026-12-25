@@ -1,14 +1,19 @@
 // ADMIN: ÖĞRENCİ KLASÖRLERİ  (/admin/students)
-// Her öğrencinin bir klasörü vardır; gelen videolar, gönderilen videolar ve yorumlar tek sayfadadır.
+// Her öğrencinin bir klasörü vardır; içinde videolar ve mesajlar tek bir sohbet olarak görünür.
 // "Klasör" diskte değildir: homeworks tablosu userId'ye göre süzülür. sender sütunu yönü belirtir:
 //   'ogrenci' -> öğrenciden geldi,  'egitmen' -> eğitmen gönderdi
 const { User, Role, Homework, Comment } = require('../../models');
 const subscription = require('../../helpers/subscription');
 const formErrors = require('../../helpers/form-errors');
-const { config, videoInfo, saveHomework, uploadOk, uploadFail } = require('../../helpers/video');
+const { config, saveHomework, uploadOk, uploadFail } = require('../../helpers/video');
 const compressVideos = require('../../helpers/video-compress');
+const { chatOf, markAnswered } = require('../../helpers/chat');
+const whatsappLink = require('../../helpers/whatsapp');
 
 const panelUrl = req => `/admin/students/${req.params.id}`;
+
+// "Video iste" butonunun ve WhatsApp'ın hazır mesajı
+const reminderText = student => `Merhaba ${student.fullname}, yeni çalışma videonu bekliyorum.`;
 
 // MIDDLEWARE: adresteki :id'ye ait öğrenciyi bulur -> req.student (routes/admin.js)
 exports.findStudent = async (req, res, next) => {
@@ -34,77 +39,78 @@ exports.list = async (req, res) => {
         if (!isStudent && videos.length === 0) continue;   // videosu olmayan yönetici listede görünmez
 
         const received = videos.filter(v => v.sender === 'ogrenci');
-        const waiting = received.filter(v => v.status !== 'İncelendi');
-        const lastComment = user.comments[user.comments.length - 1];
-        const newComment = !!lastComment && lastComment.authorId === user.id;   // son yorumu öğrenci yazmış
 
-        // Son hareket: en yeni videonun ya da yorumun zamanı (hiç yoksa 0)
-        let last = 0;
-        for (const item of [...videos, ...user.comments]) last = Math.max(last, item.createdAt.getTime());
+        // Son hareket: en yeni video ya da mesaj (hiç yoksa undefined)
+        const last = [...videos, ...user.comments].sort((a, b) => b.createdAt - a.createdAt)[0];
+        // Son yazan öğrenciyse cevap bekliyordur ("İncelendi": eğitmen o videoya zaten cevap vermiş)
+        const fromStudent = !!last && (last.sender === 'ogrenci' || last.authorId === user.id);
 
         folders.push({
             id: user.id, fullname: user.fullname, login: user.username || user.email,
             sub: subscription.status(user),
             received: received.length, sent: videos.length - received.length,
-            waiting: waiting.length, newComment, last,
-            needsCare: waiting.length > 0 || newComment
+            last: last ? last.createdAt.getTime() : 0,
+            waiting: fromStudent && last.status !== 'İncelendi'
         });
     }
 
-    // En son hareket edenler üstte; ilgilenilmesi gereken öğrenciler en başta
+    // En son hareket edenler üstte; cevap bekleyen öğrenciler en başta
     folders.sort((a, b) => b.last - a.last);
-    const urgent = folders.filter(f => f.needsCare);
-    const others = folders.filter(f => !f.needsCare);
+    const urgent = folders.filter(f => f.waiting);
+    const others = folders.filter(f => !f.waiting);
 
     res.render('admin/student-list', {
         title: 'Öğrenciler', folders: [...urgent, ...others], totalMb: (totalBytes / 1024 / 1024).toFixed(1), config
     });
 };
 
-// GET /admin/students/:id -> öğrencinin paneli
+// GET /admin/students/:id -> öğrenciyle sohbet
 exports.panel = async (req, res) => {
     const student = req.student;
-    const homeworks = await Homework.findAll({ where: { userId: student.id }, order: [['createdAt', 'DESC']] });
-    const videos = homeworks.map(hw => videoInfo(hw, student));
+    const link = `${req.protocol}://${req.get('host')}/ogrenci/sohbet`;
     res.render('admin/student-panel', {
-        title: student.fullname, student,
-        received: videos.filter(v => v.sender === 'ogrenci'),
-        sent: videos.filter(v => v.sender === 'egitmen'),
-        comments: await Comment.ofStudent(student.id),
+        title: student.fullname, student, items: await chatOf(student),
+        whatsapp: whatsappLink(student.phone, `${reminderText(student)}\nBuradan gönderebilirsin: ${link}`),
         sub: subscription.status(student), config
     });
 };
 
 // POST /admin/students/:id/video -> öğrenciye video gönder (video multer ile geldi -> req.file)
 exports.post_video = async (req, res) => {
-    const body = req.body || {};
-    const title = (body.title || '').trim();
-    const note = (body.note || '').trim();
+    const note = ((req.body || {}).note || '').trim();
 
     let error = req.uploadError;
-    if (!error && (title.length < 2 || title.length > 120)) error = 'Başlık 2-120 karakter olmalıdır.';
     if (!error && !req.file) error = 'Lütfen bir video dosyası seçin.';
     if (error) return uploadFail(req, res, panelUrl(req), error);
 
-    await saveHomework({ userId: req.student.id, sender: 'egitmen', title, note }, req.file);
+    await saveHomework({ userId: req.student.id, sender: 'egitmen', title: 'Video', note }, req.file);
+    await markAnswered(req.student.id);
     compressVideos();   // arka planda küçült (await yok, eğitmen beklemez)
 
-    req.session.message = { text: 'Video öğrenciye gönderildi. Arka planda otomatik küçültülecek.', class: 'success' };
+    req.session.message = { text: 'Video gönderildi.', class: 'success' };
     uploadOk(req, res, panelUrl(req));
 };
 
-// POST /admin/students/:id/comments -> öğrenciye genel yorum
+// POST /admin/students/:id/comments -> öğrenciye mesaj
 exports.post_comment = async (req, res) => {
     try {
         await Comment.create({ studentId: req.student.id, authorId: req.session.userId, text: req.body.text });
+        await markAnswered(req.student.id);
     } catch (err) {
         req.session.message = { text: formErrors(err).join(' '), class: 'danger' };
-        return res.redirect(panelUrl(req));
     }
-    res.redirect(panelUrl(req) + '#yorumlar');
+    res.redirect(panelUrl(req));
+};
+
+// POST /admin/students/:id/video-iste -> hazır hatırlatma mesajını sohbete yazar
+exports.post_ask_video = async (req, res) => {
+    await Comment.create({ studentId: req.student.id, authorId: req.session.userId, text: reminderText(req.student) });
+    await markAnswered(req.student.id);
+    req.session.message = { text: 'Hatırlatma sohbete yazıldı.', class: 'success' };
+    res.redirect(panelUrl(req));
 };
 
 exports.post_comment_delete = async (req, res) => {   // POST /admin/students/:id/comments/:cid/delete
     await Comment.destroy({ where: { id: req.params.cid, studentId: req.params.id } });
-    res.redirect(panelUrl(req) + '#yorumlar');
+    res.redirect(panelUrl(req));
 };

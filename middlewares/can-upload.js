@@ -24,7 +24,7 @@ exports.checkAssignment = async (req, res, next) => {
 exports.checkSubscription = async (req, res, next) => {
     const user = await User.findByPk(req.session.userId, { include: Role });
     if (!subscription.status(user).active) {
-        return uploadFail(req, res, '/ogrenci/odevler', 'Aboneliğin aktif olmadığı için video yükleyemezsin.', 403);
+        return uploadFail(req, res, '/ogrenci/sohbet', 'Aboneliğin aktif olmadığı için video yükleyemezsin.', 403);
     }
     next();
 };

@@ -15,6 +15,7 @@ const Homework = require('./homework');
 const Assignment = require('./assignment');
 const Comment = require('./comment');
 const Review = require('./review');
+const Setting = require('./setting');
 
 // Kullanıcı <-> Rol: çoka-çok. Ara tablo "userRoles" otomatik oluşur (userId, roleId).
 // Böylece user.getRoles(), user.addRole(), role.getUsers() gibi metotlar gelir.
@@ -42,12 +43,12 @@ Homework.belongsTo(Assignment, { foreignKey: 'assignmentId' });
 Assignment.belongsToMany(User, { through: 'assignmentStudents', as: 'students' });
 User.belongsToMany(Assignment, { through: 'assignmentStudents', as: 'assignments' });
 
-// Öğrenci 1 - N Genel yorum (öğrenci klasöründeki yazışma). Yazan kişi ayrıca tutulur.
+// Öğrenci 1 - N Sohbet mesajı. Yazan kişi ayrıca tutulur.
 User.hasMany(Comment, { as: 'comments', foreignKey: 'studentId', onDelete: 'CASCADE' });
 Comment.belongsTo(User, { as: 'student', foreignKey: 'studentId' });
 Comment.belongsTo(User, { as: 'author', foreignKey: 'authorId', onDelete: 'CASCADE' });
 
 module.exports = {
     sequelize, User, Role, Slider, Announcement, GalleryAlbum, GalleryImage,
-    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework, Assignment, Comment, Review
+    LessonMaterial, LessonRequest, ContactMessage, Visit, Homework, Assignment, Comment, Review, Setting
 };

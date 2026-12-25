@@ -1,8 +1,10 @@
 // ÖĞRENCİNİN GÖREBİLECEĞİ ÖDEVLER
 // Ödevde hiç öğrenci seçilmemişse herkese, seçilmişse sadece o öğrencilere görünür. Kullanan: controllers/homework.js, student.js ve middlewares/can-upload.js
 const { Assignment, User } = require('../models');
+const { isMenuOpen } = require('./admin-menu');
 
 async function visibleAssignments(userId) {
+    if (!await isMenuOpen('/admin/assignments')) return [];   // "Ödev Ver" bölümü kapalı (Yönetim -> Ayarlar)
     const all = await Assignment.findAll({
         include: { model: User, as: 'students', attributes: ['id'] },
         order: [['isOpen', 'DESC'], ['createdAt', 'DESC']]

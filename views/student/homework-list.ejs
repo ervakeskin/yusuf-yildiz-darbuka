@@ -4,7 +4,7 @@
     <header class="page-header">
         <div class="container">
             <h1 class="mb-0">Ödevlerim</h1>
-            <p class="text-muted-2 mb-0">Ödevlerin, eğitmenin sana gönderdiği videolar ve yorumlar burada. Her şarkı için çalışma videonu yükle, eğitmen izleyip geri bildirim versin.</p>
+            <p class="text-muted-2 mb-0">Her şarkı için çalışma videonu yükle, eğitmen izleyip sohbetten cevap versin.</p>
         </div>
     </header>
     <section class="section">
@@ -16,25 +16,6 @@
                 Abonelik sürerken her video <strong><%= config.maxDays %> gün</strong> saklanır; abonelik biterse videoların ve ödev bilgilerin <strong><%= config.graceDays %> gün</strong> sonra otomatik silinir.
             </p>
 
-            <% if (fromTeacher.length) { %>
-                <h2 class="section-title h3 mb-3">Eğitmenimden Gelen Videolar</h2>
-                <div class="row g-3 mb-5">
-                    <% fromTeacher.forEach(v => { %>
-                        <div class="col-md-6 col-xl-4">
-                            <div class="card card-dark h-100">
-                                <video class="w-100 rounded-top bg-black" controls preload="metadata" src="/ogrenci/odevler/teslim/<%= v.id %>/video" style="aspect-ratio: 16/9"></video>
-                                <div class="p-3">
-                                    <strong><%= v.title %></strong>
-                                    <div class="small text-muted-2"><%= new Date(v.createdAt).toLocaleDateString('tr-TR') %> · <i class="bi bi-hourglass-split"></i> <%= v.daysLeft %> gün kaldı</div>
-                                    <% if (v.note) { %><p class="small mt-2 mb-0" style="white-space: pre-line"><%= v.note %></p><% } %>
-                                </div>
-                            </div>
-                        </div>
-                    <% }) %>
-                </div>
-            <% } %>
-
-            <h2 class="section-title h3 mb-3">Ödevler</h2>
             <% if (!assignments.length) { %>
                 <div class="card card-dark p-4 text-center text-muted-2"><i class="bi bi-music-note-list fs-1 text-brand"></i>Şu an sana verilmiş açık bir ödev yok. Eğitmen ödev verdiğinde burada görünecek.</div>
             <% } %>
@@ -84,6 +65,7 @@
                                                     <% } %>
                                                     <form action="/ogrenci/odevler/teslim/<%= h.id %>/delete" method="POST" class="mt-auto pt-2" onsubmit="return confirm('Bu video silinsin mi?')">
                                                         <%- include('../partials/csrf') %>
+                                                        <input type="hidden" name="page" value="odevler">
                                                         <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
                                                     </form>
                                                 </div>
@@ -98,10 +80,6 @@
                 </div>
             <% }) %>
 
-            <h2 class="section-title h3 mt-5 mb-3" id="yorumlar">Genel Yorumlar</h2>
-            <div class="card card-dark p-3 p-md-4">
-                <%- include('../partials/comment-thread', { comments, action: '/ogrenci/odevler/yorum', studentId: userId, canDelete: false, placeholder: 'Eğitmenine yaz...' }) %>
-            </div>
         </div>
     </section>
 </main>

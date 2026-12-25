@@ -52,7 +52,7 @@ Kullanıcı adı: <%= created.username %>
         <div class="row g-3 mb-3">
             <div class="col-sm-6">
                 <label class="form-label" for="phone">Telefon <span class="text-muted-2 small">(isteğe bağlı)</span></label>
-                <input class="form-control" id="phone" name="phone" value="<%= values.phone || '' %>" placeholder="05xx xxx xx xx">
+                <%- include('../partials/phone-field', { phone: values.phone }) %>
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="email">E-posta <span class="text-muted-2 small">(isteğe bağlı)</span></label>
@@ -68,7 +68,7 @@ Kullanıcı adı: <%= created.username %>
                 <label class="form-label" for="subscriptionEnd">Abonelik bitişi</label>
                 <input type="date" class="form-control" id="subscriptionEnd" name="subscriptionEnd" value="<%= values.subscriptionEnd || '' %>">
             </div>
-            <div class="form-text">Boş bırakılırsa öğrenci giriş yapabilir ama ödev videosu yükleyemez.</div>
+            <div class="form-text">Boş bırakılırsa öğrenci giriş yapabilir ama video gönderemez.</div>
         </div>
         <div>
             <button class="btn btn-brand">Hesabı Aç</button>

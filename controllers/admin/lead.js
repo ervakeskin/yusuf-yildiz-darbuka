@@ -3,6 +3,7 @@
 // Böylece eğitmen "bu kişi daha önce yazmış mı, hesabı var mı, aboneliği sürüyor mu?" sorusunu tek ekranda görür.
 const { ContactMessage, User, Role, LessonRequest } = require('../../models');
 const subscription = require('../../helpers/subscription');
+const whatsappLink = require('../../helpers/whatsapp');
 
 // Kişinin durumunu ve rozet rengini belirler. sub: abonelik durumu (hesabı yoksa null)
 function setStage(person, sub) {
@@ -57,6 +58,7 @@ exports.list = async (req, res) => {   // GET /admin/leads
     for (const person of leads) {
         person.sub = person.user ? subscription.status(person.user) : null;
         setStage(person, person.sub);
+        person.whatsapp = whatsappLink(person.phone);
         person.first = new Date(Math.min(...person.dates));
         person.last = new Date(Math.max(...person.dates));
     }

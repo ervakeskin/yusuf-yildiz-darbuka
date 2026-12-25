@@ -4,6 +4,8 @@ const { LessonMaterial, LessonRequest, User, Role } = require('../models');
 const subscription = require('../helpers/subscription');
 const formErrors = require('../helpers/form-errors');
 const { visibleAssignments } = require('../helpers/assignments');
+const { isMenuOpen } = require('../helpers/admin-menu');
+const { chatOf } = require('../helpers/chat');
 
 // YouTube linkindeki 11 karakterlik video kodunu bulur, sayfada oynatılabilen linke çevirir
 function toEmbed(url) {
@@ -25,8 +27,10 @@ exports.dashboard = async (req, res) => {
 
     const requests = await LessonRequest.findAll({ where: { userId }, order: [['createdAt', 'DESC']] });
     const assignments = await visibleAssignments(userId);
+    const lastItem = (await chatOf(user)).pop();   // sohbetteki son video ya da mesaj
     res.render('student/dashboard', {
         title: 'Öğrenci Paneli', materials, requests, sub,
+        teacherWrote: !!lastItem && !lastItem.fromStudent, showAssignments: await isMenuOpen('/admin/assignments'),
         openAssignments: assignments.filter(a => a.isOpen).length, config: subscription.config
     });
 };

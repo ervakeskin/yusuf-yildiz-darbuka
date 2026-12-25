@@ -1,0 +1,9 @@
+<%# Ülke kodu + telefon kutusu. Parametre: phone (kayıtlı numara). Birleştiren: helpers/phone.js -> joinPhone %>
+<% const parts = splitPhone(phone); %>
+<div class="input-group">
+    <select class="form-select" name="phoneCode" aria-label="Ülke kodu" style="flex: 0 1 45%">
+        <% phoneCodes.forEach(([code, country]) => { %><option value="<%= code %>" <%= parts.code === code ? 'selected' : '' %>><%= country %> +<%= code %></option><% }) %>
+        <option value="" <%= parts.code === '' ? 'selected' : '' %>>Diğer (+ ile yaz)</option>
+    </select>
+    <input type="tel" class="form-control" id="phone" name="phone" value="<%= parts.number %>" maxlength="30">
+</div>

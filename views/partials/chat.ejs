@@ -1,0 +1,65 @@
+<%# SOHBET: eğitmen ve öğrenci aynı ekranı kullanır (veriler: helpers/chat.js)
+    Parametreler:
+    items: videolar ve mesajlar        teacherView: bakan kişi eğitmen mi (kendi yazdıkları sağda durur)
+    messageUrl, videoUrl: form adresleri    videoBase: videonun izleme ve silme adresi
+    canSendVideo: aboneliği biten öğrencide false %>
+<div class="card card-dark chat">
+    <div class="chat-list" id="chatList" tabindex="0" aria-label="Sohbet">
+        <% items.forEach(({ fromStudent, date, video, comment }) => { const mine = teacherView ? !fromStudent : fromStudent; %>
+            <div class="chat-item <%= mine ? 'chat-mine' : 'chat-other' %>" <% if (video) { %>id="video-<%= video.id %>"<% } %>>
+                <% if (video) { %>
+                    <% if (video.title !== 'Video') { %><strong class="d-block mb-1"><%= video.title %></strong><% } %>
+                    <%# Video doğrudan dosyadan değil, yetki kontrolü yapan route'tan gelir %>
+                    <video controls preload="metadata" src="<%= videoBase %>/<%= video.id %>/video"></video>
+                    <% if (video.note) { %><div class="chat-text mt-1"><%= video.note %></div><% } %>
+                    <% if (video.feedback) { %><div class="chat-text chat-feedback mt-2"><strong>Eğitmenin yorumu:</strong> <%= video.feedback %></div><% } %>
+                <% } else { %>
+                    <div class="chat-text"><%= comment.text %></div>
+                <% } %>
+                <div class="chat-meta">
+                    <span><%= new Date(date).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) %><% if (video) { %> · <%= video.videoStatus === 'İşleniyor' ? 'küçültülüyor' : video.daysLeft + ' gün sonra silinir' %><% } %></span>
+                    <%# Eğitmen her şeyi, öğrenci sadece kendi videosunu silebilir %>
+                    <% if (teacherView || (video && mine)) { %>
+                        <form action="<%= video ? videoBase + '/' + video.id : messageUrl + '/' + comment.id %>/delete" method="POST" onsubmit="return confirm('<%= video ? 'Video kalıcı olarak silinsin mi?' : 'Mesaj silinsin mi?' %>')">
+                            <%- include('csrf') %>
+                            <button class="btn btn-link btn-sm p-0">Sil</button>
+                        </form>
+                    <% } %>
+                </div>
+            </div>
+        <% }) %>
+        <% if (!items.length) { %><p class="text-muted-2 text-center my-5">Henüz mesaj yok. İlk mesajı ya da videoyu sen gönder.</p><% } %>
+    </div>
+
+    <div class="chat-form">
+        <form action="<%= messageUrl %>" method="POST" class="d-flex gap-2 align-items-end">
+            <%- include('csrf') %>
+            <label class="visually-hidden" for="text">Mesaj</label>
+            <textarea class="form-control" id="text" name="text" rows="2" maxlength="2000" placeholder="Mesaj yaz..." required></textarea>
+            <button class="btn btn-brand"><i class="bi bi-send"></i> Gönder</button>
+        </form>
+        <% if (canSendVideo) { %>
+            <details class="mt-3">
+                <summary class="btn btn-outline-brand"><i class="bi bi-camera-video"></i> Video gönder</summary>
+                <%# Dosyalı formda body multer'dan önce okunamaz; CSRF token adres satırında (?_csrf=) gönderilir %>
+                <form action="<%= videoUrl %>?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="mt-3"
+                      id="videoForm" data-max-mb="<%= config.maxMb %>">
+                    <div class="mb-3">
+                        <label class="form-label" for="note">Videoyla birlikte yaz <span class="text-muted-2 small">(isteğe bağlı)</span></label>
+                        <textarea class="form-control" id="note" name="note" rows="2" maxlength="2000"></textarea>
+                    </div>
+                    <%- include('video-upload-fields', { buttonText: 'Videoyu gönder' }) %>
+                </form>
+            </details>
+        <% } else { %>
+            <p class="small text-muted-2 mt-3 mb-0">Video göndermek için aktif abonelik gerekir. Mesaj yazabilirsin.</p>
+        <% } %>
+    </div>
+</div>
+<script>
+    // Sohbet en son mesajdan açılsın (adreste #video-12 varsa tarayıcı o videoya gider)
+    if (!location.hash) {
+        const chatList = document.getElementById('chatList');
+        chatList.scrollTop = chatList.scrollHeight;
+    }
+</script>

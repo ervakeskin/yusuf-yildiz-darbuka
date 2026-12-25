@@ -3,6 +3,7 @@ const { ContactMessage } = require('../models');
 const site = require('../helpers/site-info');
 const visitor = require('../helpers/returning-visitor');
 const formErrors = require('../helpers/form-errors');
+const { joinPhone } = require('../helpers/phone');
 
 // Daha önce yazan ziyaretçinin bilgileri cookie'den gelir, form dolu açılır
 exports.get_contact = (req, res) => {   // GET /iletisim
@@ -11,13 +12,14 @@ exports.get_contact = (req, res) => {   // GET /iletisim
 
 // CSRF token'ı app.js'de zaten doğrulandı. Alan kontrolleri models/contact-message.js içinde.
 exports.post_contact = async (req, res) => {   // POST /iletisim
-    const { name, email, phone, message, rememberMe } = req.body;
+    const { name, email, message, rememberMe } = req.body;
+    const phone = joinPhone(req.body.phoneCode, req.body.phone);   // ülke kodu + numara
     let saved;
     try {
         saved = await ContactMessage.create({ name, email, phone, message });
     } catch (err) {
         // Form, yazılanlar kaybolmadan hata mesajlarıyla tekrar gösterilir
-        return res.status(422).render('contact', { title: 'İletişim', site, values: req.body, errors: formErrors(err) });
+        return res.status(422).render('contact', { title: 'İletişim', site, values: { ...req.body, phone }, errors: formErrors(err) });
     }
 
     if (rememberMe) visitor.remember(res, { name, email: saved.email, phone });

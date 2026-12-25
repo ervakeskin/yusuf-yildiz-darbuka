@@ -6,22 +6,8 @@
         <div class="row g-4">
             <aside class="col-lg-2">
                 <div class="list-group admin-sidebar">
-                    <% const items = [
-                        ['/admin', 'speedometer2', 'Panel'],
-                        ['/admin/sliders', 'images', 'Slider'],
-                        ['/admin/announcements', 'megaphone', 'Duyurular'],
-                        ['/admin/gallery', 'grid-3x3-gap', 'Galeri'],
-                        ['/admin/materials', 'journal-text', 'Materyaller'],
-                        ['/admin/requests', 'calendar-check', 'Ders Talepleri'],
-                        ['/admin/assignments', 'music-note-list', 'Ödev Ver'],
-                        ['/admin/students', 'folder2-open', 'Öğrenciler'],
-                        ['/admin/reviews', 'star', 'Öğrenci Yorumları'],
-                        ['/admin/leads', 'person-lines-fill', 'İlgilenenler'],
-                        ['/admin/messages', 'envelope', 'Mesajlar'],
-                        ['/admin/users', 'people', 'Kullanıcılar'],
-                        ['/admin/roles', 'shield-lock', 'Roller']
-                    ]; %>
-                    <% items.forEach(([href, icon, text]) => { %>
+                    <%# adminMenu: sadece açık bölümler (helpers/admin-menu.js, routes/admin.js) %>
+                    <% adminMenu.forEach(({ href, icon, text }) => { %>
                         <a href="<%= href %>" class="list-group-item list-group-item-action <%= (href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(href)) ? 'active' : '' %>">
                             <i class="bi bi-<%= icon %> me-2"></i><%= text %>
                         </a>

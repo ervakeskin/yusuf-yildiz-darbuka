@@ -1,6 +1,6 @@
-// ÖĞRENCİ ÖDEVLERİ  (/ogrenci/odevler/...)
-// Akış: eğitmen ödev açar (controllers/admin/assignment.js) -> ödev öğrencide görünür
-//       -> öğrenci her şarkı için video yükler -> eğitmen izler, geri bildirim yazar.
+// ÖĞRENCİNİN SOHBETİ VE ÖDEVLERİ  (/ogrenci/sohbet, /ogrenci/odevler)
+// Sohbet: öğrenci ile eğitmen birbirine video ve mesaj gönderir.
+// Ödevler: eğitmen "Ödev Ver" bölümünü açarsa kullanılır (Yönetim -> Ayarlar), her şarkı için video yüklenir.
 // Güvenlik: öğrencinin kimliği formdan değil SESSION'dan alınır (req.session.userId),
 //           bu yüzden herkes sadece kendi videolarını görür ve siler.
 const { Homework, User, Role, Comment } = require('../models');
@@ -9,13 +9,50 @@ const formErrors = require('../helpers/form-errors');
 const { visibleAssignments, songsOf } = require('../helpers/assignments');
 const { config, videoInfo, saveHomework, uploadOk, uploadFail, sendVideo, deleteHomeworks } = require('../helpers/video');
 const compressVideos = require('../helpers/video-compress');
+const { chatOf } = require('../helpers/chat');
+const { isMenuOpen } = require('../helpers/admin-menu');
 
-// GET /ogrenci/odevler -> ödevlerim, her şarkıya yüklediğim videolar, eğitmenin videoları, yorumlar
-exports.list = async (req, res) => {
+// ---------------- SOHBET ----------------
+exports.chat = async (req, res) => {   // GET /ogrenci/sohbet
     const user = await User.findByPk(req.session.userId, { include: Role });
-    const homeworks = await Homework.findAll({ where: { userId: user.id }, order: [['createdAt', 'DESC']] });
-    const videos = homeworks.map(hw => videoInfo(hw, user));
-    const myVideos = videos.filter(v => v.sender === 'ogrenci');
+    res.render('student/chat', {
+        title: 'Eğitmenimle Sohbet', items: await chatOf(user), sub: subscription.status(user), config
+    });
+};
+
+exports.post_message = async (req, res) => {   // POST /ogrenci/sohbet/mesaj
+    const userId = req.session.userId;
+    try {
+        await Comment.create({ studentId: userId, authorId: userId, text: req.body.text });
+    } catch (err) {
+        req.session.message = { text: formErrors(err).join(' '), class: 'danger' };
+    }
+    res.redirect('/ogrenci/sohbet');
+};
+
+// POST /ogrenci/sohbet/video  (abonelik kontrolünden geçti, video multer ile geldi -> req.file)
+exports.post_video = async (req, res) => {
+    const note = ((req.body || {}).note || '').trim();
+
+    let error = req.uploadError;
+    if (!error && !req.file) error = 'Lütfen bir video dosyası seçin.';
+    if (error) return uploadFail(req, res, '/ogrenci/sohbet', error);
+
+    await saveHomework({ userId: req.session.userId, sender: 'ogrenci', title: 'Video', note }, req.file);
+    compressVideos();   // arka planda küçült (await yok, öğrenci beklemez)
+
+    req.session.message = { text: 'Videon gönderildi.', class: 'success' };
+    uploadOk(req, res, '/ogrenci/sohbet');
+};
+
+// ---------------- ÖDEVLER ----------------
+
+// GET /ogrenci/odevler -> ödevlerim ve her şarkıya yüklediğim videolar
+exports.list = async (req, res) => {
+    if (!await isMenuOpen('/admin/assignments')) return res.redirect('/ogrenci/sohbet');   // bölüm kapalı
+    const user = await User.findByPk(req.session.userId, { include: Role });
+    const homeworks = await Homework.findAll({ where: { userId: user.id, sender: 'ogrenci' }, order: [['createdAt', 'DESC']] });
+    const myVideos = homeworks.map(hw => videoInfo(hw, user));
 
     const assignments = [];
     for (const a of await visibleAssignments(user.id)) {
@@ -29,10 +66,7 @@ exports.list = async (req, res) => {
     }
 
     res.render('student/homework-list', {
-        title: 'Ödevlerim', userId: user.id, assignments,
-        fromTeacher: videos.filter(v => v.sender === 'egitmen'),
-        comments: await Comment.ofStudent(user.id),
-        sub: subscription.status(user), config
+        title: 'Ödevlerim', assignments, sub: subscription.status(user), config
     });
 };
 
@@ -66,19 +100,7 @@ exports.post_upload = async (req, res) => {
     uploadOk(req, res, '/ogrenci/odevler');
 };
 
-// POST /ogrenci/odevler/yorum -> eğitmene genel yorum
-exports.post_comment = async (req, res) => {
-    const userId = req.session.userId;
-    try {
-        await Comment.create({ studentId: userId, authorId: userId, text: req.body.text });
-    } catch (err) {
-        req.session.message = { text: formErrors(err).join(' '), class: 'danger' };
-        return res.redirect('/ogrenci/odevler');
-    }
-    res.redirect('/ogrenci/odevler#yorumlar');
-};
-
-// GET /ogrenci/odevler/teslim/:id/video -> videoyu oynatır (sadece kendi klasöründeki)
+// GET /ogrenci/odevler/teslim/:id/video -> videoyu oynatır (sohbetteki ve ödevlerdeki, sadece kendisininki)
 exports.video = async (req, res) => {
     const hw = await Homework.findOne({ where: { id: req.params.id, userId: req.session.userId } });
     if (!hw) return res.status(404).render('error/404', { title: 'Video Bulunamadı' });
@@ -89,5 +111,5 @@ exports.video = async (req, res) => {
 exports.post_delete = async (req, res) => {
     const deleted = await deleteHomeworks({ id: req.params.id, userId: req.session.userId, sender: 'ogrenci' });
     if (deleted) req.session.message = { text: 'Video silindi.', class: 'warning' };
-    res.redirect('/ogrenci/odevler');
+    res.redirect(req.body.page === 'odevler' ? '/ogrenci/odevler' : '/ogrenci/sohbet');   // hangi sayfadan silindiyse
 };

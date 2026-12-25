@@ -21,11 +21,16 @@ const lead = require('../controllers/admin/lead');
 const assignment = require('../controllers/admin/assignment');
 const student = require('../controllers/admin/student');
 const review = require('../controllers/admin/review');
+const setting = require('../controllers/admin/setting');
 const { uploadVideo } = require('../helpers/video');
 
-router.use(isAuth, isAdmin);
+router.use(isAuth, isAdmin, setting.loadMenu);   // loadMenu: sol menüdeki açık bölümler
 
 router.get('/', dashboard.index);
+
+// Ayarlar: menüde hangi bölümler görünsün
+router.get('/settings', setting.get_settings);
+router.post('/settings', setting.post_settings);
 
 // Slider (upload.single('image') -> formdaki name="image" dosyasını req.file'a koyar)
 router.get('/sliders', slider.list);
@@ -85,10 +90,11 @@ router.get('/reviews', review.list);
 router.post('/reviews/:id/status', review.post_status);
 router.post('/reviews/:id/delete', review.post_delete);
 
-// Öğrenci klasörleri: gönderilen/gelen videolar, geri bildirim ve genel yorumlar tek panelde
+// Öğrenci klasörleri: eğitmenle öğrencinin sohbeti (videolar ve mesajlar)
 router.get('/students', student.list);
 router.get('/students/:id', student.findStudent, student.panel);
 router.post('/students/:id/video', student.findStudent, uploadVideo, student.post_video);
+router.post('/students/:id/video-iste', student.findStudent, student.post_ask_video);   // hazır hatırlatma
 router.post('/students/:id/comments', student.findStudent, student.post_comment);
 router.post('/students/:id/comments/:cid/delete', student.post_comment_delete);
 
@@ -105,7 +111,6 @@ router.post('/assignments/:id/delete', assignment.post_delete);
 router.get('/homeworks', (req, res) => res.redirect('/admin/students'));   // eski adres
 router.get('/homeworks/:id', homework.findHomework, homework.detail);
 router.get('/homeworks/:id/video', homework.findHomework, homework.video);
-router.post('/homeworks/:id/feedback', homework.findHomework, homework.post_feedback);
 router.post('/homeworks/:id/delete', homework.findHomework, homework.post_delete);
 
 module.exports = router;

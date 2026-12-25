@@ -20,7 +20,7 @@
     </div>
     <div class="mb-4">
         <label class="form-label" for="phone">Telefon</label>
-        <input class="form-control" id="phone" name="phone" value="<%= user.phone || '' %>" placeholder="05xx xxx xx xx">
+        <%- include('../partials/phone-field', { phone: user.phone }) %>
     </div>
 
     <%# ABONELİK: ödev yükleme, materyaller ve saklama süresi buna bağlı (helpers/subscription.js) %>

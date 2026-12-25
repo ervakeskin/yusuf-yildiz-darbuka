@@ -5,6 +5,7 @@ const { User, Role, LessonRequest, ContactMessage, Homework } = require('../../m
 const subscription = require('../../helpers/subscription');
 const formErrors = require('../../helpers/form-errors');
 const { deleteHomeworks } = require('../../helpers/video');
+const { joinPhone } = require('../../helpers/phone');
 
 const MIN_PASSWORD = 6;
 
@@ -30,9 +31,10 @@ exports.get_create = (req, res) => {
 };
 
 exports.post_create = async (req, res) => {   // POST /admin/users/create
-    const { fullname, username, email, phone, password, subscriptionStart, subscriptionEnd } = req.body;
+    const { fullname, username, email, password, subscriptionStart, subscriptionEnd } = req.body;
+    const phone = joinPhone(req.body.phoneCode, req.body.phone);   // ülke kodu + numara
     const showErrors = errors =>
-        res.status(422).render('admin/user-create', { title: 'Öğrenci Ekle', values: req.body, errors, created: null });
+        res.status(422).render('admin/user-create', { title: 'Öğrenci Ekle', values: { ...req.body, phone }, errors, created: null });
 
     const errors = [];
     if (!(username || '').trim()) errors.push('Kullanıcı adı boş bırakılamaz.');
@@ -85,7 +87,8 @@ exports.get_edit = async (req, res) => {   // GET /admin/users/:id
 };
 
 exports.post_edit = async (req, res) => {   // POST /admin/users/:id
-    const { fullname, username, email, phone, newPassword, subscriptionStart, subscriptionEnd } = req.body;
+    const { fullname, username, email, newPassword, subscriptionStart, subscriptionEnd } = req.body;
+    const phone = joinPhone(req.body.phoneCode, req.body.phone);
     const user = await User.findByPk(req.params.id);
     if (!user) return res.redirect('/admin/users');
 

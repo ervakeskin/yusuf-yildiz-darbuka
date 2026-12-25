@@ -2,6 +2,7 @@
 // res.locals'a yazılan her değer BÜTÜN .ejs sayfalarında kullanılabilir; her controller'da tekrar
 // göndermeye gerek kalmaz. Örn: nav.ejs içinde <% if (isAuth) { %> ile menü değişir.
 const visitor = require('../helpers/returning-visitor');
+const { phoneCodes, splitPhone } = require('../helpers/phone');
 
 // "Geri" butonunun adresi: "/admin/sliders/3" -> "/admin/sliders",  "/egitmen" -> "/"
 function parentPath(path) {
@@ -22,6 +23,10 @@ module.exports = (req, res, next) => {
     // Sayfa bilgisi
     res.locals.currentPath = req.path;                    // menüde aktif sayfayı işaretlemek için
     res.locals.backUrl = parentPath(req.path);
+
+    // Telefon kutusu için (views/partials/phone-field.ejs)
+    res.locals.phoneCodes = phoneCodes;
+    res.locals.splitPhone = splitPhone;
 
     // Cookie'lerden gelenler
     res.locals.rememberEmail = req.cookies.rememberEmail || '';   // "Beni hatırla"

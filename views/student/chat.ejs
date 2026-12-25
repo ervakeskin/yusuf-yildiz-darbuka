@@ -1,0 +1,26 @@
+<%- include('../partials/head') %> <%# Açan: controllers/homework.js -> chat %>
+<%- include('../partials/nav') %>
+<main>
+    <header class="page-header">
+        <div class="container">
+            <h1 class="mb-0">Eğitmenimle Sohbet</h1>
+            <p class="text-muted-2 mb-0">Eğitmenin sana buradan video ve mesaj gönderir, sen de aynı yerden cevap verirsin.</p>
+        </div>
+    </header>
+    <section class="section pt-4">
+        <div class="container" style="max-width: 900px">
+            <%- include('../partials/message') %>
+            <% if (!sub.active) { %><%- include('../partials/subscription-box', { sub, config }) %><% } %>
+            <%- include('../partials/chat', {
+                items, teacherView: false, canSendVideo: sub.active,
+                messageUrl: '/ogrenci/sohbet/mesaj', videoUrl: '/ogrenci/sohbet/video', videoBase: '/ogrenci/odevler/teslim'
+            }) %>
+        </div>
+    </section>
+</main>
+<%- include('../partials/footer') %>
+<script src="/js/form-lock.js"></script>
+<script src="/js/video-shrink.js"></script>
+<script src="/js/video-upload.js"></script>
+</body>
+</html>

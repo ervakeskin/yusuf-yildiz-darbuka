@@ -46,7 +46,8 @@ Controller'lardaki isimler çoğunlukla aynı düzendedir: `list` listeler, `get
 | Slugify | `helpers/slugfield.js`, `models/announcement.js` |
 | Ödev sistemi (ek) | Eğitmen ödev verir: `controllers/admin/assignment.js`. Öğrenci video yükler: `controllers/homework.js`. Yetki: `middlewares/can-upload.js` |
 | Ödev videoları (ek) | Yükleme, izletme, silme: `helpers/video.js`. Yüklemeden önce tarayıcıda küçültme: `public/js/video-shrink.js`. Sunucuda küçültme: `helpers/video-compress.js`. Süresi dolanı silme: `helpers/video-cleanup.js` |
-| Öğrenci klasörleri ve genel yorum (ek) | `controllers/admin/student.js`, `models/comment.js` – öğrenci başına tek panel |
+| Öğrenciyle sohbet: video ve mesaj (ek) | `helpers/chat.js`, `controllers/admin/student.js` (eğitmen), `controllers/homework.js` (öğrenci), `views/partials/chat.ejs` |
+| Menü ayarları (ek) | `helpers/admin-menu.js`, `controllers/admin/setting.js` – kullanılmayan bölümler kapatılır |
 | Öğrenci yorumları / referans (ek) | `models/review.js`, `controllers/review.js` (`/yorum-yaz`, `/yorumlar`), `controllers/admin/review.js` – yönetici onaylamadan yayınlanmaz |
 | Öğrenci hesabı açma (ek) | `controllers/admin/user.js → post_create` – kullanıcı adı ve şifreyi eğitmen verir |
 | Ödev hatırlatma (ek) | Yüklemeyenler: `controllers/admin/assignment.js → detail`. WhatsApp linki: `helpers/whatsapp.js` |
